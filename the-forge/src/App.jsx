@@ -5,7 +5,7 @@ import Login from './pages/Login';
 import AuthCallback from './pages/AuthCallback';
 import Dashboard from './pages/Dashboard';
 import CreateCharacter from './components/Characters/CreateCharacter';
-import CharacterSheet from './Pages/CharacterSheet'
+import CharacterSheet from './pages/CharacterSheet'
 
 export default function App() {
     return (

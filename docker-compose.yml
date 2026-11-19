@@ -1,0 +1,54 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_DATABASE}
+      POSTGRES_USER: ${DB_USERNAME}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME} -d ${DB_DATABASE}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+  back-forge:
+    build: ./back-forge
+    restart: unless-stopped
+    env_file: ./back-forge/.env
+    environment:
+      DB_CONNECTION: pgsql
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_DATABASE: ${DB_DATABASE}
+      DB_USERNAME: ${DB_USERNAME}
+      DB_PASSWORD: ${DB_PASSWORD}
+      AUTORUN_ENABLED: "true"
+      AUTORUN_LARAVEL_MIGRATION: "true"
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8000:8080"  
+
+  the-forge:
+    build:
+      context: ./the-forge
+      args:
+        VITE_API_URL: http://localhost:8000/api
+    restart: unless-stopped
+    depends_on:
+      - back-forge
+    ports:
+      - "3000:80"
+
+  el-compedio:
+    build: ./El-Compedio
+    restart: unless-stopped
+    depends_on:
+      - back-forge
+    ports:
+      - "4200:80"
+volumes:
+  pgdata: 

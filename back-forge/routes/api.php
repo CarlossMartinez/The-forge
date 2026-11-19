@@ -21,6 +21,11 @@ use App\Http\Controllers\Api\spellController;
 use App\Http\Controllers\Api\passiveController;
 use App\Http\Controllers\Api\featController;
 
+
+// ruta de test para la api
+Route::get('/test', function () {
+    return response()->json(['message' => 'API is working!'], 200);
+});
 // para autenticar
 Route::get('/auth/github', [AuthController::class, 'redirectToGithub']);
 Route::get('/auth/github/callback', [AuthController::class, 'handleGithubCallback']);

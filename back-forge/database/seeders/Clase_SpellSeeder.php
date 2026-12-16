@@ -15,7 +15,7 @@ class Clase_SpellSeeder extends Seeder
      */
     public function run(): void
     {
-        $files = File::files(public_path('data/clase_spell'));
+        $files = File::files(public_path('Data/clase_spell'));
         
         if(!$files) return;
 

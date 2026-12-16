@@ -15,7 +15,7 @@ class FolderSeeder extends Seeder
      */
     public function run(): void
     {
-        $files = File::files(public_path('data/folders'));
+        $files = File::files(public_path('Data/folders'));
         
         if(!$files) return;
 

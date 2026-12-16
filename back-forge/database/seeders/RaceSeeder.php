@@ -15,7 +15,7 @@ class RaceSeeder extends Seeder
      */
     public function run(): void
     {
-        $files = File::files(public_path('data/races'));
+        $files = File::files(public_path('Data/races'));
         
         if(!$files) return;
 

@@ -15,7 +15,7 @@ class Character_ProeficiencieSeeder extends Seeder
      */
     public function run(): void
     {
-        $files = File::files(public_path('data/character_proeficiencie'));
+        $files = File::files(public_path('Data/character_proeficiencie'));
         
         if(!$files) return;
 

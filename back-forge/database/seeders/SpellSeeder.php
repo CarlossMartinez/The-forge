@@ -15,7 +15,7 @@ class SpellSeeder extends Seeder
      */
     public function run(): void
     {
-        $files = File::files(public_path('data/spells'));
+        $files = File::files(public_path('Data/spells'));
         
         if(!$files) return;
 

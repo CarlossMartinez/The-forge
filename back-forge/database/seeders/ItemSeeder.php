@@ -15,7 +15,7 @@ class ItemSeeder extends Seeder
      */
     public function run(): void
     {
-        $files = File::files(public_path('data/items'));
+        $files = File::files(public_path('Data/items'));
         
         if(!$files) return;
 

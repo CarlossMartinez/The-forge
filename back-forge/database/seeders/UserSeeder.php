@@ -15,7 +15,7 @@ class UserSeeder extends Seeder
      */
     public function run(): void
     {
-        $files = File::files(public_path('data/users'));
+        $files = File::files(public_path('Data/users'));
         
         if(!$files) return;
 

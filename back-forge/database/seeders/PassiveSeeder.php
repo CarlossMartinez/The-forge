@@ -15,7 +15,7 @@ class PassiveSeeder extends Seeder
      */
     public function run(): void
     {
-        $files = File::files(public_path('data/passives'));
+        $files = File::files(public_path('Data/passives'));
         
         if(!$files) return;
 

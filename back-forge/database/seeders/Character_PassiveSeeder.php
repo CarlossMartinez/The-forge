@@ -15,7 +15,7 @@ class Character_PassiveSeeder extends Seeder
      */
     public function run(): void
     {
-        $files = File::files(public_path('data/character_passive'));
+        $files = File::files(public_path('Data/character_passive'));
         
         if(!$files) return;
 

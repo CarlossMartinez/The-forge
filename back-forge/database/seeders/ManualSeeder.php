@@ -15,7 +15,7 @@ class ManualSeeder extends Seeder
      */
     public function run(): void
     {
-        $files = File::files(public_path('data/manuals'));
+        $files = File::files(public_path('Data/manuals'));
         
         if(!$files) return;
 

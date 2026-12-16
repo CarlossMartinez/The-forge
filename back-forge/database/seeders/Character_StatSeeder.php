@@ -15,7 +15,7 @@ class Character_StatSeeder extends Seeder
      */
     public function run(): void
     {
-        $files = File::files(public_path('data/character_stat'));
+        $files = File::files(public_path('Data/character_stat'));
         
         if(!$files) return;
 

@@ -15,7 +15,7 @@ class BackgroundSeeder extends Seeder
      */
     public function run(): void
     {
-        $files = File::files(public_path('data/backgrounds'));
+        $files = File::files(public_path('Data/backgrounds'));
         
         if(!$files) return;
 

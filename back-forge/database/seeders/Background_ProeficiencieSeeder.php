@@ -15,7 +15,7 @@ class Background_ProeficiencieSeeder extends Seeder
      */
     public function run(): void
     {
-        $files = File::files(public_path('data/background_proeficiencie'));
+        $files = File::files(public_path('Data/background_proeficiencie'));
         
         if(!$files) return;
 

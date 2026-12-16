@@ -15,7 +15,7 @@ class Clase_ProeficiencieSeeder extends Seeder
      */
     public function run(): void
     {
-        $files = File::files(public_path('data/classes_proeficiencies'));
+        $files = File::files(public_path('Data/classes_proeficiencies'));
         
         if(!$files) return;
 

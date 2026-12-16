@@ -15,7 +15,7 @@ class StatSeeder extends Seeder
      */
     public function run(): void
     {
-        $files = File::files(public_path('data/stats'));
+        $files = File::files(public_path('Data/stats'));
         
         if(!$files) return;
 

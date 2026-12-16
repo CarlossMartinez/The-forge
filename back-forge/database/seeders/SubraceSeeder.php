@@ -15,7 +15,7 @@ class SubraceSeeder extends Seeder
      */
     public function run(): void
     {
-        $files = File::files(public_path('data/subraces'));
+        $files = File::files(public_path('Data/subraces'));
         
         if(!$files) return;
 

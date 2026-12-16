@@ -15,7 +15,7 @@ class Subclass_SpellSeeder extends Seeder
      */
     public function run(): void
     {
-        $files = File::files(public_path('data/subclass_spell'));
+        $files = File::files(public_path('Data/subclass_spell'));
         
         if(!$files) return;
 

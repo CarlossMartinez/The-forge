@@ -15,7 +15,7 @@ class Subclass_PassiveSeeder extends Seeder
      */
     public function run(): void
     {
-        $files = File::files(public_path('data/subclass_passive'));
+        $files = File::files(public_path('Data/subclass_passive'));
         
         if(!$files) return;
 

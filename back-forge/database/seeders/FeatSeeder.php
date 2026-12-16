@@ -15,7 +15,7 @@ class FeatSeeder extends Seeder
      */
     public function run(): void
     {
-        $files = File::files(public_path('data/feats'));
+        $files = File::files(public_path('Data/feats'));
         
         if(!$files) return;
 

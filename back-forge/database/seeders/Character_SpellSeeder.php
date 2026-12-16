@@ -15,7 +15,7 @@ class Character_SpellSeeder extends Seeder
      */
     public function run(): void
     {
-        $files = File::files(public_path('data/character_spell'));
+        $files = File::files(public_path('Data/character_spell'));
         
         if(!$files) return;
 

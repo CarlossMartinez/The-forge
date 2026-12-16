@@ -15,7 +15,7 @@ class ClaseSeeder extends Seeder
      */
     public function run(): void
     {
-        $files = File::files(public_path('data/classes'));
+        $files = File::files(public_path('Data/classes'));
         
         if(!$files) return;
 

@@ -15,7 +15,7 @@ class Character_ItemSeeder extends Seeder
      */
     public function run(): void
     {
-        $files = File::files(public_path('data/character_item'));
+        $files = File::files(public_path('Data/character_item'));
         
         if(!$files) return;
 

@@ -15,7 +15,7 @@ class Character_FeatSeeder extends Seeder
      */
     public function run(): void
     {
-        $files = File::files(public_path('data/character_feat'));
+        $files = File::files(public_path('Data/character_feat'));
         
         if(!$files) return;
 

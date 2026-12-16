@@ -4,7 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use App\Models\user;
+use App\Models\User;
 use App\Models\Race;
 use App\Models\Subrace;
 use App\Models\Background;
@@ -34,7 +34,7 @@ class Character extends Model
 
     public function user()
     {
-        return $this->belongsTo(user::class);
+        return $this->belongsTo(User::class);
     }
 
     public function race()

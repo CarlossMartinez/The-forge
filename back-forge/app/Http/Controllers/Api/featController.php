@@ -4,7 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
-use App\Models\feat;
+use App\Models\Feat;
 use App\Http\Requests\StoreFeatRequest;
 use App\Http\Requests\UpdateFeatRequest;
 
@@ -12,13 +12,13 @@ class featController extends Controller
 {
     public function index()
     {
-        $feats = feat::all();
+        $feats = Feat::all();
         return response()->json($feats, 200);
     }
 
     public function show($id)
     {
-        $feat = feat::find($id);
+        $feat = Feat::find($id);
         if (!$feat) {       
             return response()->json(['message' => ' Feat no encontrada'], 404);
         }
@@ -28,14 +28,14 @@ class featController extends Controller
     public function store(StoreFeatRequest $request)
     {
         $validatedData = $request->validated();
-        $feat = feat::create($validatedData);
+        $feat = Feat::create($validatedData);
 
         return response()->json(['message' => 'Feat creado exitosamente', 'feat' => $feat], 201);
     }
 
     public function update(UpdateFeatRequest $request, $id)
     {
-        $feat = feat::find($id);
+        $feat = Feat::find($id);
         if (!$feat) {
             return response()->json(['message' => 'Feat no encontrada'], 404);
         }
@@ -48,7 +48,7 @@ class featController extends Controller
 
     public function destroy($id)
     {
-        $feat = feat::find($id);
+        $feat = Feat::find($id);
         if (!$feat) {
             return response()->json(['message' => 'Feat no encontrada'], 404);
         }
@@ -59,7 +59,7 @@ class featController extends Controller
 
     public function getFeatByManual($manual_code)
     {
-        $feats = feat::where('manual_code', $manual_code)->get();
+        $feats = Feat::where('manual_code', $manual_code)->get();
 
         if ($feats->isEmpty()) {
             return response()->json(['message' => 'No se encontraron feats para este manual'], 200);

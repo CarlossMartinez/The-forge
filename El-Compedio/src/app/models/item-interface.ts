@@ -4,7 +4,8 @@ export interface Item{
     description : string,
     type : string,
     rarity : string,
-    wheight : number,
-    value : number,
+    // ! antes ponía "wheight", la columna en la BD es "weight"
+    weight : number | null,
+    value : number | null,
     manual_code : string,
 }

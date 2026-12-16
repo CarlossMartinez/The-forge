@@ -1,4 +1,5 @@
-export interface Feat{
+// ! antes exportaba "Feat" (copy-paste), ahora es Spell
+export interface Spell{
     id : number,
     name : string,
     description : string,

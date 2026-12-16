@@ -10,3 +10,6 @@ export const manualSections = [
     'passives',
     'stats'
 ] as const; 
+
+// * Tipo con los nombres de las secciones: 'spells' | 'races' | ...
+export type ManualSection = typeof manualSections[number];

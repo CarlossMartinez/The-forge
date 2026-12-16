@@ -1,0 +1,23 @@
+<header class="border-b border-stone-800 bg-stone-950/90 backdrop-blur sticky top-0 z-20">
+  <nav class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
+    <a routerLink="/" class="font-serif text-lg font-bold uppercase tracking-wide text-amber-500">El Compendio</a>
+
+    <div class="flex items-center gap-5 text-sm">
+      <a routerLink="/" [routerLinkActiveOptions]="{ exact: true }" routerLinkActive="text-amber-400"
+        class="text-stone-400 hover:text-stone-100">Manuales</a>
+
+      @if (auth.usuario(); as user) {
+        <a routerLink="/editor" routerLinkActive="text-amber-400" class="text-stone-400 hover:text-stone-100">Mis manuales</a>
+        <div class="flex items-center gap-2">
+          @if (user.image) {
+            <img [src]="user.image" alt="" class="h-7 w-7 rounded-full border border-stone-700" />
+          }
+          <span class="hidden text-stone-300 sm:inline">{{ user.username }}</span>
+        </div>
+        <button (click)="auth.logout()" class="text-xs uppercase tracking-wider text-stone-500 hover:text-red-400">Salir</button>
+      } @else {
+        <a routerLink="/login" class="btn-secundario">Iniciar sesión</a>
+      }
+    </div>
+  </nav>
+</header>

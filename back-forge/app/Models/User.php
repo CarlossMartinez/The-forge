@@ -24,6 +24,7 @@ class User extends Authenticatable
         'image',
         'role_id',
         'github_id',
+        'google_id',
     ];
     /**
      * The attributes that should be hidden for serialization.

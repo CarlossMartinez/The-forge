@@ -15,9 +15,22 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->api(prepend: [
             \Laravel\Sanctum\Http\Middleware\EnsureFrontendRequestsAreStateful::class,
         ]);
+        // Comprueba que el manual que se edita es del usuario logueado (El-Compedio)
+        $middleware->alias([
+            'manual.owner' => \App\Http\Middleware\EnsureManualOwner::class,
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(function ($request, $e) {
             return $request->is('api/*');
+        });
+        // ? Las FK son "restrict": si borro una raza con subrazas (o algo que usa un personaje)
+        // ? Postgres lanza 23503. En vez de un 500 devuelvo un 409 con un mensaje entendible.
+        $exceptions->render(function (\Illuminate\Database\QueryException $e, $request) {
+            if ($request->is('api/*') && $e->getCode() === '23503') {
+                return response()->json([
+                    'message' => 'No se puede borrar porque otros elementos dependen de él (subrazas, subclases, personajes...)',
+                ], 409);
+            }
         });
     })->create();

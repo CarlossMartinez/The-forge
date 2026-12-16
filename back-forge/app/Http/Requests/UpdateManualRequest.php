@@ -13,7 +13,9 @@ class UpdateManualRequest extends FormRequest
 
     public function rules(): array
     {
-        $manualCode = $this->route('manual');
+        // ! La ruta usa route model binding, así que esto es un Manual y no un string
+        $manual = $this->route('manual');
+        $manualCode = $manual instanceof \App\Models\Manual ? $manual->manual_code : $manual;
 
         return [
             'name'        => 'sometimes|string|unique:manuals,name,' . $manualCode . ',manual_code',

@@ -5,7 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Subrace;
-use App\Http\Requests\StoreSubRaceRequest;
+use App\Http\Requests\StoreSubraceRequest;
 use App\Http\Requests\UpdateSubraceRequest;
 
 class subraceController extends Controller
@@ -65,7 +65,7 @@ class subraceController extends Controller
 
     public function getSubraceByManual($manual_code)
     {
-        $subrace = Subrace::where('manual_code', $manual_code);
+        $subrace = Subrace::where('manual_code', $manual_code)->get();
         if (!$subrace) {
             return response()->json(['message' => 'Subraza no encontrada'], 404);
         }

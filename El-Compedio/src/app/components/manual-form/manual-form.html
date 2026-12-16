@@ -1,0 +1,72 @@
+<div class="mx-auto max-w-2xl">
+  <a [routerLink]="esEdicion ? ['/editor', manualCode] : ['/editor']" class="text-sm text-stone-500 hover:text-stone-300">← Volver</a>
+  <h1 class="titulo-pagina mt-2 mb-6">{{ esEdicion ? 'Editar manual' : 'Nuevo manual' }}</h1>
+
+  @if (cargando()) {
+    <p class="text-stone-500">Cargando…</p>
+  } @else {
+    <form [formGroup]="form" (ngSubmit)="guardar()" class="card space-y-5">
+      <div>
+        <label class="campo-label" for="name">Nombre</label>
+        <input id="name" class="campo-input" formControlName="name" maxlength="50" placeholder="Guía del Aventurero" />
+        @if (invalido('name')) {
+          <p class="campo-error">El nombre es obligatorio (máx. 50 caracteres)</p>
+        }
+      </div>
+
+      <div>
+        <label class="campo-label" for="manual_code">Código</label>
+        <input id="manual_code" class="campo-input font-mono" formControlName="manual_code" (input)="marcarCodigoManual()" placeholder="GUIA_DEL_AVENTURERO" />
+        @if (esEdicion) {
+          <p class="mt-1 text-xs text-stone-500">El código identifica al manual y no se puede cambiar.</p>
+        } @else if (invalido('manual_code')) {
+          <p class="campo-error">Obligatorio. Solo letras, números, «-» y «_».</p>
+        } @else {
+          <p class="mt-1 text-xs text-stone-500">Identificador único. Se genera a partir del nombre.</p>
+        }
+      </div>
+
+      <div>
+        <label class="campo-label" for="description">Descripción</label>
+        <textarea id="description" class="campo-input min-h-28" formControlName="description" maxlength="1000"></textarea>
+        <div class="flex justify-between">
+          @if (invalido('description')) {
+            <p class="campo-error">La descripción es obligatoria</p>
+          } @else { <span></span> }
+          <span class="mt-1 text-xs text-stone-600">{{ form.controls.description.value.length }}/1000</span>
+        </div>
+      </div>
+
+      <div class="grid gap-5 sm:grid-cols-2">
+        <div>
+          <label class="campo-label" for="system">Sistema</label>
+          <input id="system" class="campo-input" formControlName="system" maxlength="50" />
+        </div>
+        <div>
+          <label class="campo-label" for="manual_type">Tipo</label>
+          <select id="manual_type" class="campo-input" formControlName="manual_type">
+            @for (tipo of tipos; track tipo.valor) {
+              <option [value]="tipo.valor">{{ tipo.etiqueta }}</option>
+            }
+          </select>
+        </div>
+      </div>
+
+      <label class="flex items-center gap-3 text-sm text-stone-300">
+        <input type="checkbox" formControlName="is_active" class="h-4 w-4 accent-amber-600" />
+        Manual activo (visible en el creador de personajes)
+      </label>
+
+      @if (error()) {
+        <p class="rounded-lg border border-red-900 bg-red-950/40 px-4 py-3 text-sm text-red-300">{{ error() }}</p>
+      }
+
+      <div class="flex justify-end gap-3 border-t border-stone-800 pt-5">
+        <a [routerLink]="esEdicion ? ['/editor', manualCode] : ['/editor']" class="btn-secundario">Cancelar</a>
+        <button type="submit" class="btn-primario" [disabled]="guardando()">
+          {{ guardando() ? 'Guardando…' : (esEdicion ? 'Guardar cambios' : 'Crear manual') }}
+        </button>
+      </div>
+    </form>
+  }
+</div>

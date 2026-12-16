@@ -5,7 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Subclass;
-use App\Http\Requests\StoreSubClassRequest;
+use App\Http\Requests\StoreSubclassRequest;
 use App\Http\Requests\UpdateSubclassRequest;
 
 class subclassController extends Controller

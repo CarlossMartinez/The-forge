@@ -3,45 +3,117 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\User;
 use Illuminate\Http\Request;
+use Laravel\Socialite\Facades\Socialite;
+use Laravel\Socialite\Contracts\User as SocialUser;
 
 class AuthController extends Controller
 {
-    public function redirectToGithub()
+    /**
+     * Proveedores OAuth permitidos y la columna de users donde guardo su id
+     */
+    private const PROVEEDORES = [
+        'github' => 'github_id',
+        'google' => 'google_id',
+    ];
+
+    /**
+     * ? Varias apps usan este back (the-forge en :3000 y El-Compedio en :4200).
+     * ? El front manda ?app=compedio y lo guardo en el "state" de OAuth para saber a dónde volver.
+     */
+    private function urlFront(?string $app): string
     {
-        return response()->json([
-        'url' => \Laravel\Socialite\Facades\Socialite::driver('github')
-                    ->stateless()
-                    ->with(['allow_signup' => 'true'])
-                    ->redirect()
-                    ->getTargetUrl() . '&login=true'
-    ]);
+        return $app === 'compedio'
+            ? env('COMPEDIO_URL', 'http://localhost:4200')
+            : env('FRONTEND_URL');
     }
 
-    public function handleGithubCallback()
+    public function redirectToGithub(Request $request)
     {
-        try {
-            $githubUser = \Laravel\Socialite\Facades\Socialite::driver('github')
-                            ->stateless()
-                            ->user();
+        return $this->redirectTo('github', $request);
+    }
 
-            $user = \App\Models\User::updateOrCreate(
-                ['github_id' => $githubUser->getId()],
-                [
-                    'username' => $githubUser->getNickname() ?? $githubUser->getName(),
-                    'email'    => $githubUser->getEmail(),
-                    'image'    => $githubUser->getAvatar(),
-                    'role_id'  => 1,
-                ]
-            );
+    public function redirectToGoogle(Request $request)
+    {
+        return $this->redirectTo('google', $request);
+    }
+
+    public function handleGithubCallback(Request $request)
+    {
+        return $this->handleCallback('github', $request);
+    }
+
+    public function handleGoogleCallback(Request $request)
+    {
+        return $this->handleCallback('google', $request);
+    }
+
+    /**
+     * Devuelve la URL del proveedor para que el front redirija al usuario
+     */
+    private function redirectTo(string $proveedor, Request $request)
+    {
+        $parametros = ['state' => $request->query('app', 'forge')];
+        if ($proveedor === 'github') {
+            $parametros['allow_signup'] = 'true';
+        }
+
+        $driver = Socialite::driver($proveedor)->stateless()->with($parametros);
+
+        return response()->json([
+            'url' => $driver->redirect()->getTargetUrl(),
+        ]);
+    }
+
+    private function handleCallback(string $proveedor, Request $request)
+    {
+        $front = $this->urlFront($request->query('state'));
+
+        try {
+            $socialUser = Socialite::driver($proveedor)->stateless()->user();
+
+            $user = $this->buscarOCrearUsuario($proveedor, $socialUser);
 
             $token = $user->createToken('auth_token')->plainTextToken;
 
-            return redirect(env('FRONTEND_URL') . '/auth/callback?token=' . $token);
-
+            return redirect($front . '/auth/callback?token=' . $token);
         } catch (\Exception $e) {
-            return redirect(env('FRONTEND_URL') . '/login?error=true');
+            report($e);
+            return redirect($front . '/login?error=true');
         }
+    }
+
+    /**
+     * ? Busco primero por el id del proveedor y si no por email,
+     * ? así la misma persona puede entrar con GitHub o con Google y es el mismo usuario.
+     */
+    private function buscarOCrearUsuario(string $proveedor, SocialUser $socialUser): User
+    {
+        $columna = self::PROVEEDORES[$proveedor];
+
+        $user = User::where($columna, $socialUser->getId())->first();
+
+        if (!$user && $socialUser->getEmail()) {
+            $user = User::where('email', $socialUser->getEmail())->first();
+        }
+
+        $datos = [
+            $columna   => $socialUser->getId(),
+            'username' => $socialUser->getNickname() ?? $socialUser->getName() ?? 'user_' . $socialUser->getId(),
+            'image'    => $socialUser->getAvatar(),
+        ];
+
+        if ($user) {
+            // ! No toco el role_id: antes se ponía 1 (admin) en cada login
+            $user->update($datos);
+            return $user;
+        }
+
+        return User::create($datos + [
+            'email'   => $socialUser->getEmail(),
+            'role_id' => 3, // user
+        ]);
     }
 
     public function logout(Request $request)

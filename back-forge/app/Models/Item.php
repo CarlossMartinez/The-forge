@@ -16,7 +16,7 @@ class Item extends Model
         'description',
         'type',
         'rarity',
-        'wheight',
+        'weight', // ! antes 'wheight': la columna es weight y no se guardaba
         'value',
         'manual_code',
     ];

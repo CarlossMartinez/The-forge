@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use App\Models\Manual;
 use App\Http\Requests\StoreManualRequest;
 use App\Http\Requests\UpdateManualRequest;
@@ -54,6 +55,11 @@ class manualController extends Controller
     {
         $validatedData = $request->validated();
 
+        // ? El dueño es siempre quien está logueado (un admin sí puede indicar otro user_id)
+        if ((int) $request->user()->role_id !== 1 || !isset($validatedData['user_id'])) {
+            $validatedData['user_id'] = $request->user()->id;
+        }
+
         $manual = Manual::create($validatedData);
 
         return response()->json(['message' => 'Manual creado exitosamente', 'manual' => $manual], 201);
@@ -69,15 +75,79 @@ class manualController extends Controller
     {
         $validatedData = $request->validated();
 
+        // ! Solo un admin puede cambiar el dueño de un manual
+        if ((int) $request->user()->role_id !== 1) {
+            unset($validatedData['user_id']);
+        }
+
         $manual->update($validatedData);
 
         return response()->json(['message' => 'Manual actualizado exitosamente', 'manual' => $manual], 200);
+    }
+
+    /**
+     * ? Elimina el manual y TODO su contenido (clases, razas, conjuros...).
+     * ? Como todas las FK son "restrict" hay que borrar en orden: primero las tablas pivote,
+     * ? luego subclases/subrazas, luego el resto y por último el manual. Todo en una transacción:
+     * ? si algo falla (por ejemplo, un personaje usa una raza del manual) no se borra nada.
+     */
+    public function destroy(Manual $manual)
+    {
+        $code = $manual->manual_code;
+
+        // Si hay personajes creados con este manual no lo dejo borrar (sería perder sus fichas)
+        if (DB::table('characters')->where('manual_code', $code)->exists()) {
+            return response()->json([
+                'message' => 'No se puede eliminar: hay personajes creados con este manual. Desactívalo en su lugar.',
+            ], 409);
+        }
+
+        DB::transaction(function () use ($code) {
+            $ids = fn (string $tabla) => DB::table($tabla)->where('manual_code', $code)->pluck('id');
+
+            $clases = $ids('clases');
+            $subclases = $ids('subclasses');
+            $razas = $ids('races');
+            $subrazas = $ids('subraces');
+            $conjuros = $ids('spells');
+            $pasivas = $ids('passives');
+            $trasfondos = $ids('backgrounds');
+            $competencias = $ids('proeficiencies');
+
+            // 1. Tablas pivote que apuntan a elementos de este manual
+            DB::table('clase_passive')->whereIn('clase_id', $clases)->orWhereIn('passive_id', $pasivas)->delete();
+            DB::table('clase_spell')->whereIn('clase_id', $clases)->orWhereIn('spell_id', $conjuros)->delete();
+            DB::table('clase_proeficiencie')->whereIn('clase_id', $clases)->orWhereIn('proeficiencie_id', $competencias)->delete();
+            DB::table('subclass_passive')->whereIn('subclass_id', $subclases)->orWhereIn('passive_id', $pasivas)->delete();
+            DB::table('subclass_spell')->whereIn('subclass_id', $subclases)->orWhereIn('spell_id', $conjuros)->delete();
+            DB::table('race_passive')->whereIn('race_id', $razas)->orWhereIn('passive_id', $pasivas)->delete();
+            DB::table('subrace_passive')->whereIn('subrace_id', $subrazas)->orWhereIn('passive_id', $pasivas)->delete();
+            DB::table('background_proeficiencie')->whereIn('background_id', $trasfondos)->orWhereIn('proeficiencie_id', $competencias)->delete();
+
+            // 2. Hijos que dependen de otras tablas del manual
+            DB::table('subclasses')->where('manual_code', $code)->delete();
+            DB::table('subraces')->where('manual_code', $code)->delete();
+
+            // 3. El resto de secciones
+            foreach (['clases', 'races', 'spells', 'passives', 'feats', 'items', 'backgrounds', 'stats', 'proeficiencies'] as $tabla) {
+                DB::table($tabla)->where('manual_code', $code)->delete();
+            }
+
+            // 4. El manual
+            DB::table('manuals')->where('manual_code', $code)->delete();
+        });
+
+        return response()->json(['message' => 'Manual eliminado correctamente'], 200);
     }
 
     public function fullManual($manual_code){
         $manual =  Manual::with(['spells', 'races', 'feats', 'backgrounds', 'classes', 'subclasses', 'subraces', 'items', 'passives', 'stats'])
             ->where('manual_code', $manual_code)
             ->first();
+
+        if (!$manual) {
+            return response()->json(['message' => 'Manual no encontrado'], 404);
+        }
 
         foreach (['spells', 'races', 'feats', 'backgrounds', 'classes', 'subclasses', 'subraces', 'items', 'passives', 'stats'] as $r) {
             $manual->$r->each(function ($item) {

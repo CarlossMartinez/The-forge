@@ -4,7 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
-use App\Models\passive;
+use App\Models\Passive;
 use App\Http\Requests\StorePassiveRequest;
 use App\Http\Requests\UpdatePassiveRequest;
 
@@ -12,13 +12,13 @@ class passiveController extends Controller
 {
     public function index()
     {
-        $passives = passive::all();
+        $passives = Passive::all();
         return response()->json($passives, 200);
     }
 
     public function show($id)
     {
-        $passive = passive::find($id);
+        $passive = Passive::find($id);
         if (!$passive) {       
             return response()->json(['message' => 'Pasiva no encontrada'], 404);
         }
@@ -29,14 +29,14 @@ class passiveController extends Controller
     {
         $validatedData = $request->validated();
 
-        $passive = passive::create($validatedData);
+        $passive = Passive::create($validatedData);
 
         return response()->json(['message' => 'Pasiva creado exitosamente', 'passive' => $passive], 201);
     }
 
     public function update(UpdatePassiveRequest $request, $id)
     {
-        $passive = passive::find($id);
+        $passive = Passive::find($id);
         if (!$passive) {
             return response()->json(['message' => 'Pasiva no encontrada'], 404);
         }
@@ -48,7 +48,7 @@ class passiveController extends Controller
 
     public function destroy($id)
     {
-        $passive = passive::find($id);
+        $passive = Passive::find($id);
         if (!$passive) {
             return response()->json(['message' => 'Pasiva no encontrada'], 404);
         }
@@ -58,7 +58,7 @@ class passiveController extends Controller
 
     public function getPassiveByManual($manual_code)
     {
-        $passives = passive::where('manual_code', $manual_code)->get();
+        $passives = Passive::where('manual_code', $manual_code)->get();
         return response()->json($passives, 200);
     }
 }

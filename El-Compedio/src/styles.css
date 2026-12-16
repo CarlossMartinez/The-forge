@@ -1,3 +1,49 @@
 /* You can add global styles to this file, and also import other style files */
 
 @import 'tailwindcss';
+
+/*
+ * ? Misma paleta que the-forge (stone + amber) para que las dos apps se vean de la misma familia.
+ * ? Clases reutilizables para no repetir 20 utilidades en cada botón.
+ */
+@layer base {
+  body {
+    @apply min-h-screen bg-stone-950 text-stone-200 antialiased;
+  }
+}
+
+@layer components {
+  .btn-primario {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-amber-600 px-4 py-2 text-sm font-medium text-stone-950 transition hover:bg-amber-500 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-secundario {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-amber-700/60 px-4 py-2 text-sm text-amber-500 transition hover:border-amber-500 hover:bg-amber-950/20 hover:text-amber-400 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-peligro {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-red-800/60 px-4 py-2 text-sm text-red-400 transition hover:border-red-500 hover:bg-red-950/30 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-icono {
+    @apply rounded px-2 py-1 text-xs text-stone-400 transition hover:bg-stone-800 hover:text-stone-100;
+  }
+  .btn-login {
+    @apply flex w-full items-center justify-center gap-3 rounded-lg border border-amber-700/60 bg-stone-950 px-5 py-3.5 text-xs font-medium uppercase tracking-wider text-amber-500 shadow-lg transition hover:border-amber-500 hover:bg-amber-950/20 hover:text-amber-400 active:scale-[0.98] disabled:opacity-50;
+  }
+  .card {
+    @apply rounded-xl border border-stone-800 bg-stone-900 p-5;
+  }
+  .campo-label {
+    @apply mb-1 block text-xs font-medium uppercase tracking-wider text-stone-400;
+  }
+  .campo-input {
+    @apply w-full rounded-lg border border-stone-700 bg-stone-950 px-3 py-2 text-sm text-stone-100 placeholder-stone-600 outline-none transition focus:border-amber-600 focus:ring-1 focus:ring-amber-600 disabled:opacity-60;
+  }
+  .campo-error {
+    @apply mt-1 text-xs text-red-400;
+  }
+  .badge {
+    @apply inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs;
+  }
+  .titulo-pagina {
+    @apply font-serif text-2xl font-bold uppercase tracking-wide text-stone-100;
+  }
+}

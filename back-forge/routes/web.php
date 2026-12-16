@@ -58,7 +58,7 @@ Route::get('/auth/github/callback', function () {
     $token = $user->createToken('auth')->plainTextToken;
 
     // Redirigir al frontend con el token
-    return redirect("http://localhost:5173/login-success?token=$token"); //Aquí tengo que cambiar el URL
+    return redirect("http://localhost:3000/login-success?token=$token"); //Aquí tengo que cambiar el URL
 });
 
 

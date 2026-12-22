@@ -50,5 +50,47 @@ services:
       - back-forge
     ports:
       - "4200:80"
+
+  # Crea en Postgres el usuario de solo lectura que usa n8n y termina.
+  n8n-db-init:
+    image: postgres:16-alpine
+    restart: on-failure:5
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PGHOST: db
+      PGDATABASE: ${DB_DATABASE}
+      PGUSER: ${DB_USERNAME}
+      PGPASSWORD: ${DB_PASSWORD}
+      N8N_DB_PASSWORD: ${N8N_DB_PASSWORD:?Falta N8N_DB_PASSWORD en el archivo .env (ver n8n/README.md)}
+    volumes:
+      - ./n8n/crear-usuario-lectura.sh:/crear-usuario-lectura.sh:ro
+    entrypoint: ["sh", "/crear-usuario-lectura.sh"]
+
+  n8n:
+    image: n8nio/n8n:2.49.9
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+      n8n-db-init:
+        condition: service_started
+    environment:
+      FORGE_DB: ${DB_DATABASE}
+      FORGE_DB_PASSWORD: ${N8N_DB_PASSWORD}
+      N8N_LISTEN_ADDRESS: 0.0.0.0
+      WEBHOOK_URL: http://localhost:5678/
+      GENERIC_TIMEZONE: Europe/Madrid
+      TZ: Europe/Madrid
+    # Solo accesible desde este ordenador
+    ports:
+      - "127.0.0.1:5678:5678"
+    volumes:
+      - n8n_data:/home/node/.n8n
+      - ./n8n:/forge:ro
+    entrypoint: ["sh", "/forge/arranque.sh"]
+
 volumes:
-  pgdata: 
+  pgdata:
+  n8n_data:

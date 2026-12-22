@@ -1,0 +1,325 @@
+{
+  "id": "forgePanelAnalis",
+  "name": "Panel de análisis de The-Forge",
+  "active": false,
+  "nodes": [
+    {
+      "id": "n0",
+      "name": "Abrir panel",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "forge-panel",
+      "parameters": {
+        "path": "panel",
+        "responseMode": "responseNode",
+        "options": {}
+      }
+    },
+    {
+      "id": "n1",
+      "name": "Resumen",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        220,
+        0
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "credentials": {
+        "postgres": {
+          "id": "forgePostgresRO",
+          "name": "The-Forge (solo lectura)"
+        }
+      },
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT\n  (SELECT count(*) FROM characters WHERE enabled)::int AS personajes,\n  (SELECT count(*) FROM users)::int AS usuarios,\n  (SELECT count(DISTINCT user_id) FROM characters WHERE enabled)::int AS usuarios_con_personaje,\n  (SELECT round(avg(level), 1) FROM characters WHERE enabled)::float AS nivel_medio,\n  (SELECT count(*) FROM manuals WHERE is_active)::int AS manuales_activos;",
+        "options": {}
+      }
+    },
+    {
+      "id": "n2",
+      "name": "Clases",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        440,
+        0
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "credentials": {
+        "postgres": {
+          "id": "forgePostgresRO",
+          "name": "The-Forge (solo lectura)"
+        }
+      },
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT cl.name AS nombre,\n       count(DISTINCT c.id)::int AS total,\n       round(avg(cc.level), 1)::float AS nivel_medio\nFROM clases cl\nJOIN character_clase cc ON cc.clase_id = cl.id\nJOIN characters c ON c.id = cc.character_id AND c.enabled\nGROUP BY cl.id, cl.name\nORDER BY total DESC, nombre;",
+        "options": {}
+      }
+    },
+    {
+      "id": "n3",
+      "name": "Razas",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        660,
+        0
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "credentials": {
+        "postgres": {
+          "id": "forgePostgresRO",
+          "name": "The-Forge (solo lectura)"
+        }
+      },
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT coalesce(r.name, 'Sin raza') AS nombre, count(*)::int AS total\nFROM characters c\nLEFT JOIN races r ON r.id = c.race_id\nWHERE c.enabled\nGROUP BY 1\nORDER BY total DESC, nombre;",
+        "options": {}
+      }
+    },
+    {
+      "id": "n4",
+      "name": "Caracteristicas",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        880,
+        0
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "credentials": {
+        "postgres": {
+          "id": "forgePostgresRO",
+          "name": "The-Forge (solo lectura)"
+        }
+      },
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT s.name AS nombre,\n       round(avg(cs.value), 1)::float AS media,\n       min(cs.value)::int AS minimo,\n       max(cs.value)::int AS maximo\nFROM stats s\nJOIN character_stat cs ON cs.stat_id = s.id\nJOIN characters c ON c.id = cs.character_id AND c.enabled\nGROUP BY s.id, s.name\nORDER BY s.id;",
+        "options": {}
+      }
+    },
+    {
+      "id": "n5",
+      "name": "Objetos",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        1100,
+        0
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "credentials": {
+        "postgres": {
+          "id": "forgePostgresRO",
+          "name": "The-Forge (solo lectura)"
+        }
+      },
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT i.name AS nombre, i.rarity AS rareza,\n       sum(ci.quantity)::int AS unidades,\n       count(DISTINCT c.id)::int AS total\nFROM items i\nJOIN character_item ci ON ci.item_id = i.id\nJOIN characters c ON c.id = ci.character_id AND c.enabled\nGROUP BY i.id, i.name, i.rarity\nORDER BY total DESC, unidades DESC, nombre\nLIMIT 10;",
+        "options": {}
+      }
+    },
+    {
+      "id": "n6",
+      "name": "Hechizos",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        1320,
+        0
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "credentials": {
+        "postgres": {
+          "id": "forgePostgresRO",
+          "name": "The-Forge (solo lectura)"
+        }
+      },
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT s.name AS nombre, s.level::int AS nivel, count(DISTINCT c.id)::int AS total\nFROM spells s\nJOIN character_spell cs ON cs.spell_id = s.id\nJOIN characters c ON c.id = cs.character_id AND c.enabled\nGROUP BY s.id, s.name, s.level\nORDER BY total DESC, nombre\nLIMIT 10;",
+        "options": {}
+      }
+    },
+    {
+      "id": "n7",
+      "name": "Revision de datos",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        1540,
+        0
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "credentials": {
+        "postgres": {
+          "id": "forgePostgresRO",
+          "name": "The-Forge (solo lectura)"
+        }
+      },
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Personajes con datos que no cuadran\nWITH p AS (\n  SELECT c.*,\n    (SELECT sum(cc.level) FROM character_clase cc WHERE cc.character_id = c.id) AS nivel_clases,\n    (SELECT count(DISTINCT cs.stat_id) FROM character_stat cs WHERE cs.character_id = c.id) AS n_stats,\n    (SELECT sr.race_id FROM subraces sr WHERE sr.id = c.subrace_id) AS raza_de_subraza\n  FROM characters c WHERE c.enabled\n)\nSELECT id::int, name AS personaje, 'No tiene ninguna clase' AS problema FROM p WHERE nivel_clases IS NULL\nUNION ALL\nSELECT id::int, name, format('Su nivel es %s, pero sus clases suman %s', level, nivel_clases) FROM p WHERE nivel_clases <> level\nUNION ALL\nSELECT id::int, name, format('Tiene %s puntos de vida y su máximo es %s', hp_current, hp_max) FROM p WHERE hp_current > hp_max\nUNION ALL\nSELECT id::int, name, format('Tiene %s de 6 características', n_stats) FROM p WHERE n_stats < 6\nUNION ALL\nSELECT id::int, name, 'Su subraza no pertenece a su raza' FROM p WHERE raza_de_subraza <> race_id\nORDER BY personaje, problema;",
+        "options": {}
+      }
+    },
+    {
+      "id": "n8",
+      "name": "Montar pagina",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1760,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// Junta los resultados de las consultas y monta la página del panel.\nconst filas = (nodo) => $(nodo).all().map(i => i.json).filter(f => Object.keys(f).length);\nconst esc = (v) => String(v ?? '').replace(/[&<>\"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',\"'\":'&#39;'}[c]));\nconst num = (v) => v == null ? '–' : Number(v).toLocaleString('es-ES');\n\nconst barras = (titulo, nota, datos, valor, etiqueta) => {\n  const max = Math.max(1, ...datos.map(d => d[valor]));\n  const cuerpo = datos.length\n    ? datos.map(d => `<tr><th scope=\"row\">${esc(d.nombre)}</th><td class=\"b\"><div style=\"width:${100 * d[valor] / max}%\"></div></td><td class=\"v\">${etiqueta(d)}</td></tr>`).join('')\n    : '<tr><td>Todavía no hay datos.</td></tr>';\n  return `<section><h2>${titulo}</h2><p>${nota}</p><table>${cuerpo}</table></section>`;\n};\nconst extra = (t) => ` <small>${t}</small>`;\n\nconst r = filas('Resumen')[0] ?? {};\nconst problemas = filas('Revision de datos');\nconst cifras = [\n  ['Personajes', r.personajes], ['Usuarios', r.usuarios], ['Usuarios con personaje', r.usuarios_con_personaje],\n  ['Nivel medio', r.nivel_medio], ['Manuales activos', r.manuales_activos],\n].map(([t, v]) => `<div><dt>${t}</dt><dd>${num(v)}</dd></div>`).join('');\n\nconst html = `<!DOCTYPE html>\n<html lang=\"es\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>Panel de The-Forge</title>\n<style>\n:root{color-scheme:light dark;--f:#fafaf9;--c:#fff;--t:#1c1917;--s:#57534e;--l:#e7e5e4;--b:#b45309}\n@media(prefers-color-scheme:dark){:root{--f:#171412;--c:#211d1a;--t:#f5f5f4;--s:#a8a29e;--l:#3b3531;--b:#d97706}}\n*{box-sizing:border-box}body{margin:0;background:var(--f);color:var(--t);font:15px/1.5 system-ui,sans-serif}\nmain{max-width:1080px;margin:auto;padding:32px 20px}h1{font-size:26px;margin:0}h2{font-size:17px;margin:0}\np,small,dt{color:var(--s)}p{margin:2px 0 14px;font-size:14px}\ndl{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:20px;margin:24px 0;padding:18px 0;border-block:1px solid var(--l)}\ndt{font-size:13px}dd{margin:0;font-size:28px;font-weight:600}\n.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:16px}\nsection{background:var(--c);border:1px solid var(--l);border-radius:8px;padding:18px;margin-bottom:0}\ntable{width:100%;border-collapse:collapse}th{font-weight:400;text-align:left;padding:5px 10px 5px 0;width:34%}\ntd{padding:5px 0}.b div{height:12px;min-width:2px;background:var(--b);border-radius:0 3px 3px 0}\n.v{width:34%;padding-left:10px;font-variant-numeric:tabular-nums}.r{margin-top:16px}.r th{width:30%}\n</style></head><body><main>\n<h1>Panel de The-Forge</h1><p>Datos leídos el ${esc($now.setLocale('es').toFormat(\"d 'de' LLLL 'a las' HH:mm\"))}. Recarga la página para actualizarlos.</p>\n<dl>${cifras}</dl>\n<div class=\"g\">\n${barras('Clases más jugadas', 'Personajes que tienen cada clase', filas('Clases'), 'total', d => num(d.total) + extra('nivel medio ' + num(d.nivel_medio)))}\n${barras('Razas más elegidas', 'Personajes de cada raza', filas('Razas'), 'total', d => num(d.total))}\n${barras('Características', 'Valor medio entre todos los personajes', filas('Caracteristicas'), 'media', d => num(d.media) + extra('de ' + num(d.minimo) + ' a ' + num(d.maximo)))}\n${barras('Objetos más comunes', 'Personajes que llevan cada objeto', filas('Objetos'), 'total', d => num(d.total) + extra(num(d.unidades) + ' uds.'))}\n${barras('Hechizos más usados', 'Personajes que conocen cada hechizo', filas('Hechizos'), 'total', d => num(d.total) + extra('nivel ' + num(d.nivel)))}\n</div>\n<section class=\"r\"><h2>Datos por revisar</h2><p>Personajes con información que no cuadra</p><table>${\n  problemas.length ? problemas.map(p => `<tr><th scope=\"row\">${esc(p.personaje)} <small>#${esc(p.id)}</small></th><td>${esc(p.problema)}</td></tr>`).join('') : '<tr><td>Todo cuadra.</td></tr>'\n}</table></section>\n</main></body></html>`;\nreturn [{ json: { html } }];"
+      }
+    },
+    {
+      "id": "n9",
+      "name": "Mostrar panel",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1980,
+        0
+      ],
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.html }}",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "text/html; charset=utf-8"
+              }
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Abrir panel": {
+      "main": [
+        [
+          {
+            "node": "Resumen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resumen": {
+      "main": [
+        [
+          {
+            "node": "Clases",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Clases": {
+      "main": [
+        [
+          {
+            "node": "Razas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Razas": {
+      "main": [
+        [
+          {
+            "node": "Caracteristicas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Caracteristicas": {
+      "main": [
+        [
+          {
+            "node": "Objetos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Objetos": {
+      "main": [
+        [
+          {
+            "node": "Hechizos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Hechizos": {
+      "main": [
+        [
+          {
+            "node": "Revision de datos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Revision de datos": {
+      "main": [
+        [
+          {
+            "node": "Montar pagina",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Montar pagina": {
+      "main": [
+        [
+          {
+            "node": "Mostrar panel",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

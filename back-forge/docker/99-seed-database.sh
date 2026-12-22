@@ -1,14 +1,17 @@
 #!/bin/sh
 # Rellena la base de datos con los JSON de public/Data solo si aún está vacía.
 # Se ejecuta tras las migraciones automáticas (AUTORUN_LARAVEL_MIGRATION).
+# La imagen carga este script con "set -e": cualquier error sin controlar
+# para el contenedor, así que los fallos se capturan y solo se avisan.
 cd /var/www/html || exit 1
 
-ROLES=$(php -r 'require "vendor/autoload.php"; $app = require "bootstrap/app.php"; $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap(); echo Illuminate\Support\Facades\DB::table("roles")->count();' 2>/dev/null)
+ROLES=$(php -r 'require "vendor/autoload.php"; $app = require "bootstrap/app.php"; $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap(); echo Illuminate\Support\Facades\DB::table("roles")->count();' 2>/dev/null) || ROLES=""
 
 if [ "$ROLES" = "0" ]; then
     echo "🌱 Base de datos vacía: ejecutando seeders..."
-    php artisan db:seed --force
+    php artisan db:seed --force || echo "⚠️  Los seeders han fallado. El contenedor arranca igualmente; revisa el log de arriba."
+elif [ -z "$ROLES" ]; then
+    echo "⚠️  No se pudo consultar la tabla roles: se omiten los seeders."
 else
     echo "⏭️  Base de datos ya poblada (roles=$ROLES): se omiten los seeders."
 fi
- 

@@ -62,6 +62,49 @@ class Character extends Model
         return $this->belongsTo(Manual::class, 'manual_code', 'manual_code');
     }
 
+    // ? Todos los manuales que usa. "manual" (characters.manual_code) es solo el principal.
+    public function manuals()
+    {
+        return $this->belongsToMany(Manual::class, 'character_manual', 'character_id', 'manual_code');
+    }
+
+    /**
+     * ? Guarda los manuales elegidos más los de todo lo que ya usa el personaje, así nunca
+     * ? tiene algo de un manual que no aparece en su lista. Sin $elegidos conserva los que tenía.
+     */
+    public function sincronizaManuales(?array $elegidos = null): void
+    {
+        $actual = $this->fresh();
+        $subclases = Subclass::findMany($actual->clases->pluck('pivot.subclass_id')->filter());
+
+        $enUso = collect([$actual->race, $actual->subrace, $actual->background])
+            ->concat($actual->clases)
+            ->concat($subclases)
+            ->concat($actual->items)
+            ->concat($actual->spells)
+            ->concat($actual->feats)
+            ->concat($actual->passives)
+            ->concat($actual->proeficiencies)
+            ->filter()
+            ->pluck('manual_code');
+
+        $codigos = collect($elegidos ?? [$actual->manual_code, ...$actual->manuals->modelKeys()])
+            ->concat($enUso)
+            ->unique()
+            ->values();
+
+        if ($codigos->isEmpty()) {
+            $codigos->push($actual->manual_code);
+        }
+
+        // El principal tiene que ser uno de la lista
+        if (!$codigos->contains($actual->manual_code)) {
+            $this->update(['manual_code' => $codigos->first()]);
+        }
+
+        $this->manuals()->sync($codigos->all());
+    }
+
     public function stats()
     {
         return $this->belongsToMany(Stat::class, 'character_stat')

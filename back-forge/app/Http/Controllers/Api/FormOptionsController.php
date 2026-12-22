@@ -9,43 +9,59 @@ use App\Models\Background;
 use App\Models\Clase;
 use App\Models\Subclass;
 use App\Models\Manual;
-use App\Models\Stat;
 
+/**
+ * ? Opciones para crear personajes. Solo salen las de manuales que el usuario puede usar
+ * ? (ver Manual::scopeUsablesPor) y cada una dice de qué manual es.
+ */
 class FormOptionsController extends Controller
 {
-    public function index() 
+    public function index()
     {
         return response()->json([
-            'races'       => Race::all()->map->only('id', 'name'),
-            'subraces'    => Subrace::all()->map->only('id', 'name', 'race_id'),
-            'backgrounds' => Background::all()->map->only('id', 'name'),
-            'classes'     => Clase::all()->map->only('id', 'name', 'hit_die'),
-            'subclasses'  => Subclass::all()->map->only('id', 'name', 'clase_id'),
-            'manuals'     => Manual::all()->map->only('manual_code', 'name', 'description'),
+            'races'       => $this->opciones(Race::class, ['id', 'name']),
+            'subraces'    => $this->opciones(Subrace::class, ['id', 'name', 'race_id']),
+            'backgrounds' => $this->opciones(Background::class, ['id', 'name']),
+            'classes'     => $this->opciones(Clase::class, ['id', 'name', 'hit_die']),
+            'subclasses'  => $this->opciones(Subclass::class, ['id', 'name', 'clase_id']),
+            'manuals'     => $this->opciones(Manual::class, ['name', 'description']),
         ]);
     }
-    public function races()       
-    { 
-        return response()->json(Race::all()->map->only('id', 'name')); 
+
+    public function races()
+    {
+        return response()->json($this->opciones(Race::class, ['id', 'name']));
     }
-    public function subraces()    
-    { 
-        return response()->json(Subrace::all()->map->only('id', 'name', 'race_id')); 
+
+    public function subraces()
+    {
+        return response()->json($this->opciones(Subrace::class, ['id', 'name', 'race_id']));
     }
-    public function backgrounds() 
-    { 
-        return response()->json(Background::all()->map->only('id', 'name')); 
+
+    public function backgrounds()
+    {
+        return response()->json($this->opciones(Background::class, ['id', 'name']));
     }
-    public function classes()     
-    { 
-        return response()->json(Clase::all()->map->only('id', 'name')); 
+
+    public function classes()
+    {
+        return response()->json($this->opciones(Clase::class, ['id', 'name']));
     }
-    public function subclasses()  
-    { 
-        return response()->json(Subclass::all()->map->only('id', 'name', 'clase_id')); 
+
+    public function subclasses()
+    {
+        return response()->json($this->opciones(Subclass::class, ['id', 'name', 'clase_id']));
     }
-    public function manuals()     
-    { 
-        return response()->json(Manual::all()->map->only('manual_code', 'name', 'description')); 
+
+    public function manuals()
+    {
+        return response()->json($this->opciones(Manual::class, ['name', 'description']));
+    }
+
+    private function opciones(string $modelo, array $campos)
+    {
+        return $modelo::whereIn('manual_code', Manual::usablesPor(request()->user())->select('manual_code'))
+            ->get()
+            ->map->only([...$campos, 'manual_code']);
     }
 }

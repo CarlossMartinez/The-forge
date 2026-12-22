@@ -90,6 +90,7 @@ class userController extends Controller
                 'clases.subclass',
                 'subclass',
                 'manual',
+                'manuals',
 
                 'stats',
 

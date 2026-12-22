@@ -49,6 +49,7 @@ class CharacterResource extends JsonResource
             'image'        => $this->image,
             'enabled'      => $this->enabled,
             'manual_code'  => $this->manual_code,
+            'manuals'      => $this->whenLoaded('manuals', fn () => $this->manuals->map->only('manual_code', 'name')),
             'subrace_name' => $subraceName,
             'user'         => new UserResource($this->whenLoaded('user')),
             'race'         => new RaceResource($this->whenLoaded('race')),

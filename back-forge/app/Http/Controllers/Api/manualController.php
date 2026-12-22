@@ -95,10 +95,11 @@ class manualController extends Controller
     {
         $code = $manual->manual_code;
 
-        // Si hay personajes creados con este manual no lo dejo borrar (sería perder sus fichas)
-        if (DB::table('characters')->where('manual_code', $code)->exists()) {
+        // Si algún personaje usa este manual (aunque no sea el principal) no lo dejo borrar: perdería parte de su ficha
+        if (DB::table('characters')->where('manual_code', $code)->exists()
+            || DB::table('character_manual')->where('manual_code', $code)->exists()) {
             return response()->json([
-                'message' => 'No se puede eliminar: hay personajes creados con este manual. Desactívalo en su lugar.',
+                'message' => 'No se puede eliminar: hay personajes que usan este manual. Desactívalo en su lugar.',
             ], 409);
         }
 

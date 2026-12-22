@@ -15,7 +15,7 @@ beforeEach(function () {
 });
 
 test('las opciones del formulario dicen de qué clase es cada subclase', function () {
-    $esperada = ['id' => $this->sub->id, 'name' => 'Sub', 'clase_id' => $this->clase->id];
+    $esperada = ['id' => $this->sub->id, 'name' => 'Sub', 'clase_id' => $this->clase->id, 'manual_code' => 'M'];
 
     $this->getJson('/api/subclasses')->assertOk()->assertExactJson([$esperada]);
     $this->getJson('/api/form-options')->assertOk()->assertJsonPath('subclasses', [$esperada]);

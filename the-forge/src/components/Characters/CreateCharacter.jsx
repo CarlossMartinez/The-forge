@@ -35,7 +35,7 @@ export default function CreateCharacter() {
     const [background,  setBackground]  = useState('');
     const [clas,        setClas]        = useState('');
     const [subclass,    setSubclass]    = useState('');
-    const [manual,      setManual]      = useState('');
+    const [manualCodes, setManualCodes] = useState([]);
  
     const [races,       setRaces]       = useState([]);
     const [subraces,    setSubraces]    = useState([]);
@@ -72,8 +72,10 @@ export default function CreateCharacter() {
                     api.get('/stats'),
                 ]);
                 setRaces(optionsRes.data.races);
+                setSubraces(optionsRes.data.subraces);
                 setBackgrounds(optionsRes.data.backgrounds);
                 setClasses(optionsRes.data.classes);
+                setSubclasses(optionsRes.data.subclasses);
                 setManuals(optionsRes.data.manuals);
                 setStatsOptions(statsRes.data);
                 const init = {};
@@ -88,21 +90,28 @@ export default function CreateCharacter() {
         loadOptions();
     }, []);
  
-    useEffect(() => {
-        if (!race) { setSubraces([]); setSubrace(''); return; }
-        api.get('/subraces')
-            .then(res => setSubraces(res.data.filter(s => s.race_id == race)))
-            .catch(() => setSubraces([]));
-        setSubrace('');
-    }, [race]);
- 
-    useEffect(() => {
-        if (!clas) { setSubclasses([]); setSubclass(''); return; }
-        api.get('/subclasses')
-            .then(res => setSubclasses(res.data.filter(s => s.clase_id == clas)))
-            .catch(() => setSubclasses([]));
-        setSubclass('');
-    }, [clas]);
+    // Sin ningún manual marcado se ofrece el contenido de todos
+    const deManuales = (opciones, codigos = manualCodes) =>
+        codigos.length ? opciones.filter(o => codigos.includes(o.manual_code)) : opciones;
+    const etiqueta = (o) => manualCodes.length === 1 ? o.name : `${o.name} (${o.manual_code})`;
+
+    function eligeRaza(id) { setRace(id); setSubrace(''); }
+    function eligeClase(id) { setClas(id); setSubclass(''); }
+
+    function alternaManual(codigo) {
+        const codigos = manualCodes.includes(codigo)
+            ? manualCodes.filter(c => c !== codigo)
+            : [...manualCodes, codigo];
+        setManualCodes(codigos);
+
+        // Quita lo que estuviera elegido de un manual que ya no se ofrece
+        const sigue = (opciones, id) => deManuales(opciones, codigos).some(o => o.id == id);
+        if (!sigue(races, race)) eligeRaza('');
+        else if (!sigue(subraces, subrace)) setSubrace('');
+        if (!sigue(classes, clas)) eligeClase('');
+        else if (!sigue(subclasses, subclass)) setSubclass('');
+        if (!sigue(backgrounds, background)) setBackground('');
+    }
  
     async function guardaPersonaje(e) {
         e.preventDefault();
@@ -115,7 +124,7 @@ export default function CreateCharacter() {
                 background_id: background || null,
                 clase_id: clas || null,
                 subclass_id: subclass || null,
-                manual_code: manual || null,
+                manual_codes: manualCodes,
                 level, experience: xp,
                 hp_max: parseInt(hpMax),
                 hp_current: parseInt(hpCurrent),
@@ -148,12 +157,18 @@ export default function CreateCharacter() {
                     {/* Básicos */}
                     <section className="space-y-4">
                         <p className="text-xs text-stone-500 uppercase tracking-widest border-b border-stone-800 pb-1">General</p>
-                        <Field label="Manual">
-                            <select value={manual} onChange={e => setManual(e.target.value)} className={selectCls}>
-                                <option value="">— Selecciona manual —</option>
-                                {manuals.map(m => <option key={m.manual_code} value={m.manual_code}>{m.manual_code} — {m.name}</option>)}
-                            </select>
-                        </Field>
+                        <fieldset className="flex flex-col gap-1">
+                            <legend className="text-xs text-stone-500 uppercase tracking-wider mb-1">Manuales</legend>
+                            <div className="bg-stone-900 border border-stone-700 rounded px-3 py-2 max-h-44 overflow-y-auto space-y-1.5">
+                                {manuals.map(m => (
+                                    <label key={m.manual_code} className="flex items-center gap-2 text-sm text-stone-100 cursor-pointer">
+                                        <input type="checkbox" checked={manualCodes.includes(m.manual_code)} onChange={() => alternaManual(m.manual_code)} className="accent-amber-600" />
+                                        {m.manual_code} — {m.name}
+                                    </label>
+                                ))}
+                            </div>
+                            <p className="text-xs text-stone-500">Marca uno o varios para combinar su contenido. Si no marcas ninguno, puedes elegir de todos.</p>
+                        </fieldset>
                         <Field label="Nombre *">
                             <input type="text" value={name} onChange={e => setName(e.target.value)} placeholder="Varis Thornwood" required className={inputCls} />
                         </Field>
@@ -177,34 +192,34 @@ export default function CreateCharacter() {
                         <p className="text-xs text-stone-500 uppercase tracking-widest border-b border-stone-800 pb-1">Raza y Clase</p>
                         <div className="grid grid-cols-2 gap-4">
                             <Field label="Raza">
-                                <select value={race} onChange={e => setRace(e.target.value)} className={selectCls}>
+                                <select value={race} onChange={e => eligeRaza(e.target.value)} className={selectCls}>
                                     <option value="">— Raza —</option>
-                                    {races.map(r => <option key={r.id} value={r.id}>{r.name}</option>)}
+                                    {deManuales(races).map(r => <option key={r.id} value={r.id}>{etiqueta(r)}</option>)}
                                 </select>
                             </Field>
                             <Field label="Subraza">
                                 <select value={subrace} onChange={e => setSubrace(e.target.value)} disabled={!race} className={`${selectCls} disabled:opacity-40`}>
                                     <option value="">— Subraza —</option>
-                                    {subraces.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
+                                    {deManuales(subraces).filter(s => s.race_id == race).map(s => <option key={s.id} value={s.id}>{etiqueta(s)}</option>)}
                                 </select>
                             </Field>
                             <Field label="Clase">
-                                <select value={clas} onChange={e => setClas(e.target.value)} className={selectCls}>
+                                <select value={clas} onChange={e => eligeClase(e.target.value)} className={selectCls}>
                                     <option value="">— Clase —</option>
-                                    {classes.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+                                    {deManuales(classes).map(c => <option key={c.id} value={c.id}>{etiqueta(c)}</option>)}
                                 </select>
                             </Field>
                             <Field label="Subclase">
                                 <select value={subclass} onChange={e => setSubclass(e.target.value)} disabled={!clas} className={`${selectCls} disabled:opacity-40`}>
                                     <option value="">— Subclase —</option>
-                                    {subclasses.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
+                                    {deManuales(subclasses).filter(s => s.clase_id == clas).map(s => <option key={s.id} value={s.id}>{etiqueta(s)}</option>)}
                                 </select>
                             </Field>
                         </div>
                         <Field label="Trasfondo">
                             <select value={background} onChange={e => setBackground(e.target.value)} className={selectCls}>
                                 <option value="">— Trasfondo —</option>
-                                {backgrounds.map(b => <option key={b.id} value={b.id}>{b.name}</option>)}
+                                {deManuales(backgrounds).map(b => <option key={b.id} value={b.id}>{etiqueta(b)}</option>)}
                             </select>
                         </Field>
                     </section>

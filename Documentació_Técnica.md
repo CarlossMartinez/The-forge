@@ -275,6 +275,10 @@ GET /api/characters/{id}
 POST /api/characters
 ```
 
+Un personaje puede combinar contenido de varios manuales: los del propio usuario y los activos de cualquiera.
+`manual_codes` (lista, opcional) son los manuales elegidos; se añaden solos los de la raza, clase, subclase, etc.
+`manual_code` (opcional) es el manual principal. Al actualizar también se puede enviar `manual_codes`.
+
 ### Actualizar personaje
 
 ```http

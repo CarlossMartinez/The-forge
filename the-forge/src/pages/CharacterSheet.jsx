@@ -199,7 +199,7 @@ export default function CharacterSheet() {
         <div className="flex flex-wrap gap-1.5">
           {[
             ["Velocidad", character.subrace_name?.toLowerCase().includes("wood") ? "35ft" : "30ft"],
-            ["Código Manual", character.manual_code],
+            ["Manuales", character.manuals?.map(m => m.manual_code).join(", ") || character.manual_code],
           ].filter(([, v]) => v !== undefined && v !== null && v !== "").map(([k, v]) => (
             <span key={k} className="bg-stone-900 border border-stone-800 rounded px-2.5 py-1 text-xs">
               <span className="text-stone-500">{k} </span><span className="text-stone-100 font-medium">{v}</span>

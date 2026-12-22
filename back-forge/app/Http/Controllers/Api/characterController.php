@@ -4,7 +4,9 @@ namespace App\Http\Controllers\Api;
 use Exception;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use App\Models\Character;
+use App\Models\Clase;
 use App\Http\Requests\StoreCharacterRequest;
 use App\Http\Requests\UpdateCharacterRequest;
 use App\Http\Resources\CharacterResource;
@@ -20,6 +22,7 @@ class characterController extends Controller
                 'clases.subclass',
                 'subclass',
                 'manual',
+                'manuals',
 
                 'stats',
 
@@ -49,6 +52,7 @@ class characterController extends Controller
                 'clases.subclasses',
                 'subclass',
                 'manual',
+                'manuals',
 
                 'stats',
 
@@ -80,6 +84,14 @@ class characterController extends Controller
         // el unset es para evitar que inserte datos que no son de characters sino de sus pivotes
         unset($data['clase_id'], $data['subclass_id'], $data['stats']);
 
+        // Manuales elegidos. El principal es el que se indique, si no el primero, y si no el de la clase
+        $manuales = $data['manual_codes'] ?? [];
+        unset($data['manual_codes']);
+        $data['manual_code'] ??= $manuales[0] ?? Clase::find($claseId)->manual_code;
+        $manuales = [$data['manual_code'], ...$manuales];
+
+        // Todo o nada: si algo falla no queda un personaje a medias
+        DB::beginTransaction();
         try {
             // Crear el personaje
             $character = Character::create($data);
@@ -106,6 +118,8 @@ class characterController extends Controller
             }
 
             $this->asignaFeatures($character);
+            $character->sincronizaManuales($manuales);
+            DB::commit();
             $character->load([
                 'race',
                 'subrace',
@@ -113,6 +127,7 @@ class characterController extends Controller
                 'clases.subclass',
                 'subclass',
                 'manual',
+                'manuals',
                 'stats',
                 'items',
                 'spells',
@@ -123,15 +138,27 @@ class characterController extends Controller
             ]);
             return response()->json($character, 201);
         } catch (Exception $e) {
+            DB::rollBack();
             return response()->json(['message' => 'Error al crear el personaje', 'error' => $e->getMessage()], 500);
         }
     }
 
-    public function update(UpdateCharacterRequest $request, Character $character)
+    public function update(UpdateCharacterRequest $request)
     {
+        $character = $request->personaje();
         try {
             $data = $request->validated();
-            $character->update($data);
+            $manuales = $data['manual_codes'] ?? null;
+            unset($data['manual_codes']);
+            if ($manuales !== null && isset($data['manual_code'])) {
+                $manuales[] = $data['manual_code'];
+            }
+
+            DB::transaction(function () use ($character, $data, $manuales) {
+                $character->update($data);
+                $character->sincronizaManuales($manuales);
+            });
+            $character->load('manuals');
             return response()->json([
                 'message' => 'Personaje actualizado correctamente',
                 'character' => new CharacterResource($character)

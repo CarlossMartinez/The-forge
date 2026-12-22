@@ -83,6 +83,8 @@ class DatabaseSeeder extends Seeder
 
             Character_ClaseSeeder::class,
 
+            ProgresionSeeder::class,
+
             Character_ManualSeeder::class,
         ]);
     }

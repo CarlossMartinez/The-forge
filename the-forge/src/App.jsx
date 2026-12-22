@@ -6,6 +6,7 @@ import AuthCallback from './pages/AuthCallback';
 import Dashboard from './pages/Dashboard';
 import CreateCharacter from './components/Characters/CreateCharacter';
 import CharacterSheet from './pages/CharacterSheet'
+import LevelUp from './pages/LevelUp';
 
 export default function App() {
     return (
@@ -22,6 +23,7 @@ export default function App() {
                         <Route path="/dashboard" element={<Dashboard />} />
                         <Route path="/nuevoPersonaje" element={<CreateCharacter />}></Route>
                         <Route path="/Personaje/:id" element={<CharacterSheet />}></Route>
+                        <Route path="/Personaje/:id/subir-nivel" element={<LevelUp />} />
                     </Route>
 
                     <Route path="/" element={<Navigate to="/dashboard" replace />} />

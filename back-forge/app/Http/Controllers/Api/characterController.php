@@ -215,10 +215,14 @@ class characterController extends Controller
             );
         }
 
-        // La subclase está en el pivote character_clase (subclass_passive no tiene nivel requerido)
-        $subclases = Subclass::with('passives')->findMany($character->clases->pluck('pivot.subclass_id')->filter());
-        foreach ($subclases as $subclase)
-            $passives = $passives->merge($subclase->passives);
+        // La subclase está en el pivote character_clase
+        foreach ($character->clases as $clase) {
+            $subclase = Subclass::with('passives')->find($clase->pivot->subclass_id);
+            if ($subclase)
+                $passives = $passives->merge(
+                    $subclase->passives->filter(fn($p) => $p->pivot->level_required <= $clase->pivot->level)
+                );
+        }
 
         $character->passives()->sync(
             $passives->pluck('id')->unique()->values()->toArray()

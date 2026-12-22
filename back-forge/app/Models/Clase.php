@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\Dnd5e;
 use Illuminate\Database\Eloquent\Model;
 
 class Clase extends Model
@@ -21,6 +22,52 @@ class Clase extends Model
     ];
 
     protected $hidden = ['created_at', 'updated_at'];
+
+    protected $casts = ['progression' => 'array'];
+
+    /**
+     * ? Reglas de nivel. Lo que la clase no defina (p. ej. una de un manual casero) sale de aquí:
+     * ? caster: full, half, third o null · multiclass: grupos de mínimos, basta con cumplir uno
+     * ? spell_mode: known (conocidos), spellbook (libro) o prepared (prepara de toda su lista)
+     * ? cantrips, spells y escalas: tablas por escalones (ver Dnd5e::escalon); null es "sin límite"
+     */
+    public function reglas(): array
+    {
+        return array_merge([
+            'caster'         => $this->spellcaster ? 'full' : null,
+            'subclass_level' => 3,
+            'asi_levels'     => [4, 8, 12, 16, 19],
+            'multiclass'     => [],
+            'spell_mode'     => 'prepared',
+            'cantrips'       => null,
+            'spells'         => null,
+            'escalas'        => [],
+        ], $this->progression ?? []);
+    }
+
+    // Una clase que no lanza conjuros puede hacerlo por su subclase
+    public function tipoLanzador(?Subclass $subclase): ?string
+    {
+        return $this->reglas()['caster'] ?? $subclase?->progression['caster'] ?? null;
+    }
+
+    /**
+     * ? La subclase que eligió el personaje, si la clase viene de Character::clases.
+     * ? Se ignora si es de otra clase (hay datos de prueba así).
+     */
+    public function subclaseElegida(): ?Subclass
+    {
+        return $this->subclass->firstWhere('id', $this->pivot->subclass_id);
+    }
+
+    // Valor actual de lo que escala con el nivel, p. ej. Sneak Attack => 3d6
+    public function escalasEnNivel(int $nivel): array
+    {
+        return array_filter(array_map(
+            fn (array $tabla) => Dnd5e::escalon($tabla, $nivel, null),
+            $this->reglas()['escalas']
+        ));
+    }
 
     public function manual()
     {

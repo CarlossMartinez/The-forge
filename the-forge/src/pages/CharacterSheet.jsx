@@ -1,6 +1,7 @@
 import { useState } from "react";
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import Navbar from '../components/NavBar/Navbar';
+import api from '../api';
 
 const STAT_ID_MAP = { 1: "STR", 2: "DEX", 3: "CON", 4: "INT", 5: "WIS", 6: "CHA" };
 const SKILLS = [
@@ -27,6 +28,7 @@ function parseStats(arr = []) {
 export default function CharacterSheet() {
   const [lastRoll, setLastRoll] = useState(null);
   const location = useLocation();
+  const navigate = useNavigate();
   const character = location.state?.character || {};
   const stats = parseStats(character.stats);
 
@@ -51,10 +53,11 @@ export default function CharacterSheet() {
   const clases = character.clases         ?? [];
 
  const updateCharacterField = async (attributeName, value) => {
+  // La ficha se pinta con el personaje de la navegación: se actualiza para no volver a ver el valor antiguo
+  navigate(location.pathname, { replace: true, state: { character: { ...character, [attributeName]: value } } });
   try {
-    // Construye la URL exacta: /characters/5?hp_current=14
-    await api.patch(`/characters/${character.id}?${attributeName}=${value}`);
-    console.log(`Guardado con éxito en servidor: ${attributeName} = ${value}`);
+    // PUT y no PATCH: en la API el PATCH de personajes los deshabilita
+    await api.put(`/characters/${character.id}`, { [attributeName]: value });
   } catch (e) {
     console.error(`Error al sincronizar ${attributeName} en el servidor`, e);
   }
@@ -77,7 +80,7 @@ export default function CharacterSheet() {
           <div className="min-w-0 flex-1">
             <h1 className="text-lg sm:text-xl font-bold text-stone-100 truncate">{character.name}</h1>
             <p className="text-stone-400 text-xs mt-0.5 break-words">
-              {clases.map(c => c.name).join(" / ")} · {character.race?.name}{character.subrace_name ? ` (${character.subrace_name})` : ""} · Lv {character.level}
+              {clases.map(c => `${c.name} ${c.level ?? ""}`.trim()).join(" / ")} · {character.race?.name}{character.subrace_name ? ` (${character.subrace_name})` : ""} · Lv {character.level}
             </p>
             {character.background && (
               <p className="text-stone-500 text-[11px] mt-0.5">
@@ -85,6 +88,12 @@ export default function CharacterSheet() {
               </p>
             )}
           </div>
+          {character.id && character.level < 20 && (
+            <button onClick={() => navigate(`/Personaje/${character.id}/subir-nivel`)}
+              className="shrink-0 px-3 py-2 border border-amber-700 text-amber-600 rounded-lg text-xs font-medium hover:bg-amber-700 hover:text-black transition-colors">
+              Subir de nivel
+            </button>
+          )}
         </div>
   
         {/* Stats */}
@@ -142,7 +151,7 @@ export default function CharacterSheet() {
   </div>
 </div>
 
-{/* Control de Armadura (AC) */}
+{/* Control de Armadura (AC). No se guarda: la tabla characters no tiene esa columna */}
 <div className="bg-stone-900 border border-stone-800 rounded p-3 flex flex-col justify-between gap-2">
   <span className="text-stone-500 text-xs font-semibold uppercase">Clase de Armadura (AC)</span>
   <div className="flex items-center justify-between bg-stone-950 border border-stone-800 rounded p-1">
@@ -150,7 +159,6 @@ export default function CharacterSheet() {
       onClick={() => {
         const newValue = Math.max(0, ac - 1);
         setAc(newValue);
-        updateCharacterField("ac", newValue); // <-- LLAMADA API EXTRA
       }}
       className="w-8 h-8 rounded bg-stone-900 hover:bg-stone-800 border border-stone-800 text-stone-300 font-bold text-sm transition-colors"
     >
@@ -160,14 +168,12 @@ export default function CharacterSheet() {
       type="number" 
       value={ac} 
       onChange={(e) => setAc(Math.max(0, Number(e.target.value)))}
-      onBlur={(e) => updateCharacterField("ac", Number(e.target.value))} // <-- GUARDA AL QUITAR EL FOCO
       className="w-12 bg-transparent text-center text-base font-bold text-amber-500 focus:outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
     />
     <button 
       onClick={() => {
         const newValue = ac + 1;
         setAc(newValue);
-        updateCharacterField("ac", newValue); // <-- LLAMADA API EXTRA
       }}
       className="w-8 h-8 rounded bg-stone-900 hover:bg-stone-800 border border-stone-800 text-stone-300 font-bold text-sm transition-colors"
     >
@@ -198,6 +204,9 @@ export default function CharacterSheet() {
         {/* Info complementaria estática */}
         <div className="flex flex-wrap gap-1.5">
           {[
+            ["Competencia", character.proficiency_bonus && `+${character.proficiency_bonus}`],
+            ...Object.entries(character.escalas ?? {}),
+            ...(character.spell_slots ?? []).map(s => [`Espacios nv. ${s.spell_level}`, `${s.total - s.used}/${s.total}`]),
             ["Velocidad", character.subrace_name?.toLowerCase().includes("wood") ? "35ft" : "30ft"],
             ["Manuales", character.manuals?.map(m => m.manual_code).join(", ") || character.manual_code],
           ].filter(([, v]) => v !== undefined && v !== null && v !== "").map(([k, v]) => (

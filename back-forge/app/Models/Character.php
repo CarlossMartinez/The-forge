@@ -19,6 +19,7 @@ use App\Models\Passive;
 use App\Models\Proeficiencie;
 use App\Models\Folder;
 use App\Models\spellSlots;
+use App\Support\Dnd5e;
 class Character extends Model
 {
     use HasFactory;
@@ -148,6 +149,17 @@ class Character extends Model
             ->withPivot('level', 'subclass_id')
             ->withTimestamps();
     }
+
+    /**
+     * @return array<int, int> nivel de conjuro => espacios que tiene en total
+     */
+    public function espaciosDeConjuro(): array
+    {
+        return Dnd5e::espacios($this->clases
+            ->map(fn (Clase $c) => [$c->tipoLanzador($c->subclaseElegida()), (int) $c->pivot->level])
+            ->all());
+    }
+
     public function folders()
     {
         return $this->belongsToMany(Folder::class, 'character_folder');

@@ -285,6 +285,18 @@ Un personaje puede combinar contenido de varios manuales: los del propio usuario
 PUT /api/characters/{id}
 ```
 
+### Subir de nivel
+
+```http
+GET /api/characters/{id}/level-up?clase_id=&subclass_id=
+POST /api/characters/{id}/level-up
+```
+
+El GET devuelve lo que gana el personaje y lo que tiene que elegir; el POST lo aplica. Solo para el dueño o un admin.
+Las tablas comunes de D&D 5e (2014) están en `app/Support/Dnd5e.php`. Lo propio de cada clase está en la columna
+`progression` de `clases` y `subclasses` (campos y valores por defecto en `Clase::reglas`), y se carga desde
+`public/Data/progresion` con `ProgresionSeeder`.
+
 ---
 
 ## 6.3 Estadísticas

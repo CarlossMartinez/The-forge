@@ -19,6 +19,9 @@ class Subclass extends Model
     ];
     protected $hidden = ['created_at', 'updated_at'];
 
+    // Solo la tienen las subclases que dan conjuros a una clase que no lanza (ver Clase::reglas)
+    protected $casts = ['progression' => 'array'];
+
     public function manual()
     {
         return $this->belongsTo(Manual::class);
@@ -35,7 +38,8 @@ class Subclass extends Model
     }
 
     public function passives(){
-        return $this->belongsToMany(Passive::class  , 'subclass_passive');
+        return $this->belongsToMany(Passive::class  , 'subclass_passive')
+            ->withPivot('level_required');
     }
 
     public function spells()

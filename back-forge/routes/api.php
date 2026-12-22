@@ -20,6 +20,7 @@ use App\Http\Controllers\Api\raceController;
 use App\Http\Controllers\Api\spellController;
 use App\Http\Controllers\Api\passiveController;
 use App\Http\Controllers\Api\featController;
+use App\Http\Controllers\Api\LevelUpController;
 
 
 // ruta de test para la api
@@ -201,6 +202,8 @@ Route::middleware('auth:sanctum')->group(function () {
     
     // CHARACTERS (operaciones de escritura siguen requiriendo auth)
     Route::post('/characters', [characterController::class, 'store']);
+    Route::get('/characters/{id}/level-up', [LevelUpController::class, 'show']);
+    Route::post('/characters/{id}/level-up', [LevelUpController::class, 'store']);
     Route::put('/characters/{characterUpdateDestroy}', [characterController::class, 'update']);
     Route::patch('/characters/{characterUpdateDestroy}', [characterController::class, 'update']);
     Route::patch('/characters/{characterUpdateDestroy}', [characterController::class, 'disable']);

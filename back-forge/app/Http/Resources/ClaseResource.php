@@ -22,6 +22,7 @@ class ClaseResource extends JsonResource
             'spellcaster'          => $this->spellcaster,
             'spellcasting_ability' => $this->spellcasting_ability,
             'manual_code'          => $this->manual_code,
+            'level'                => $this->whenPivotLoaded('character_clase', fn() => $this->pivot->level),
             'subclasses'           => SubclassResource::collection($this->whenLoaded('subclass')),
             'passives'             => PassiveResource::collection($this->whenLoaded('passives')),
             'spells'               => SpellResource::collection($this->whenLoaded('spells')),

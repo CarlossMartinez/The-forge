@@ -20,7 +20,7 @@ class FormOptionsController extends Controller
             'subraces'    => Subrace::all()->map->only('id', 'name', 'race_id'),
             'backgrounds' => Background::all()->map->only('id', 'name'),
             'classes'     => Clase::all()->map->only('id', 'name', 'hit_die'),
-            'subclasses'  => Subclass::all()->map->only('id', 'name', 'class_id'),
+            'subclasses'  => Subclass::all()->map->only('id', 'name', 'clase_id'),
             'manuals'     => Manual::all()->map->only('manual_code', 'name', 'description'),
         ]);
     }
@@ -42,7 +42,7 @@ class FormOptionsController extends Controller
     }
     public function subclasses()  
     { 
-        return response()->json(Subclass::all()->map->only('id', 'name', 'class_id')); 
+        return response()->json(Subclass::all()->map->only('id', 'name', 'clase_id')); 
     }
     public function manuals()     
     { 

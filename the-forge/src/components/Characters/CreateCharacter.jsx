@@ -99,7 +99,7 @@ export default function CreateCharacter() {
     useEffect(() => {
         if (!clas) { setSubclasses([]); setSubclass(''); return; }
         api.get('/subclasses')
-            .then(res => setSubclasses(res.data.filter(s => s.class_id == clas)))
+            .then(res => setSubclasses(res.data.filter(s => s.clase_id == clas)))
             .catch(() => setSubclasses([]));
         setSubclass('');
     }, [clas]);

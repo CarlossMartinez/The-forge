@@ -74,6 +74,8 @@ Route::prefix('Compedium')->group(function () {
 
     // Rutas para clases
     Route::get('/clases', [claseController::class, 'index']);
+    // ! Va antes de /clases/{id}, si no "usables" se interpreta como un id
+    Route::get('/clases/usables', [claseController::class, 'usables'])->middleware('auth:sanctum');
     Route::get('/clases/{id}', [claseController::class, 'show']);
     Route::get('/clases/manual/{manual_code}', [claseController::class, 'getClaseByManual']);
 

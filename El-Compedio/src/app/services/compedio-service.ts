@@ -5,6 +5,7 @@ import { Manual, ManualPayload } from '../models/manual-interface';
 import { environment } from '../../environments/environment';
 import { API } from '../shared/API/api';
 import { ManualFull } from '../models/manualFull-interface';
+import { ClaseUsable } from '../models/clase-interface';
 import { ManualSection } from '../shared/constantes/manualSection';
 
 // ? Las tablas de las secciones solo tienen en común el id, el resto lo define seccionesConfig
@@ -72,6 +73,10 @@ export class CompedioService {
 
     // ================== SECCIONES (clases, razas, subrazas...) ==================
     // * Todas comparten el mismo CRUD, así que con la key de la sección saco la ruta de API.SECTIONS
+
+    obtenerClasesUsables(manual_code : string) : Observable<ClaseUsable[]> {
+        return this.http.get<ClaseUsable[]>(this.url(API.CLASES_USABLES), { params: { manual_code } });
+    }
 
     crearElemento(seccion : ManualSection, datos : Record<string, unknown>) : Observable<unknown> {
         return this.http.post(this.url(API.SECTIONS[seccion]), datos);

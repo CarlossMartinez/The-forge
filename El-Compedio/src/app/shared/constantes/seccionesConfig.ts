@@ -19,8 +19,10 @@ export interface CampoSeccion {
     max?: number,
     // Para tipo 'select': valores permitidos por el back
     opciones?: readonly (string | number)[],
-    // Para tipo 'relacion': de qué sección del MISMO manual saco las opciones (subraza -> raza)
+    // Para tipo 'relacion': de qué sección saco las opciones (subraza -> raza)
     relacion?: ManualSection,
+    // Por defecto las opciones son del MISMO manual. Con true también valen las de otros manuales (subclase -> clase)
+    otrosManuales?: boolean,
 }
 
 export interface SeccionConfig {
@@ -51,7 +53,7 @@ export const seccionesConfig: Record<ManualSection, SeccionConfig> = {
         campos: [
             NOMBRE,
             DESCRIPCION,
-            { key: 'clase_id', label: 'Clase', tipo: 'relacion', requerido: true, relacion: 'classes' },
+            { key: 'clase_id', label: 'Clase', tipo: 'relacion', requerido: true, relacion: 'classes', otrosManuales: true },
         ],
     },
     races: {

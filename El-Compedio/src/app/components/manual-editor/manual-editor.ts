@@ -3,6 +3,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { CompedioService, ElementoSeccion } from '../../services/compedio-service';
 import { AuthService } from '../../services/auth-service';
 import { ManualFull } from '../../models/manualFull-interface';
+import { ClaseUsable } from '../../models/clase-interface';
 import { ManualSection } from '../../shared/constantes/manualSection';
 import { CampoSeccion, ordenSecciones, seccionesConfig } from '../../shared/constantes/seccionesConfig';
 import { ManualType } from '../../shared/enums/manual-type.enum';
@@ -29,6 +30,8 @@ export class ManualEditor {
   manual_code: string = this.route.snapshot.paramMap.get('manual_code') ?? '';
 
   manualFull = signal<ManualFull | null>(null);
+  // Clases de otros manuales que puedo usar como base de una subclase
+  clasesUsables = signal<ClaseUsable[]>([]);
   cargando = signal<boolean>(true);
   error = signal<string | null>(null);
 
@@ -53,8 +56,16 @@ export class ManualEditor {
   // ? Opciones para los selects de relación (subclase -> clase, subraza -> raza)
   opcionesRelacion = computed<Partial<Record<ManualSection, OpcionRelacion[]>>>(() => {
     const manual = this.manualFull();
+    // Primero las clases de este manual y después las del resto, ordenadas por manual
+    const deOtros = this.clasesUsables()
+      .filter((c) => c.manual_code !== this.manual_code)
+      .sort((a, b) => a.manual_name.localeCompare(b.manual_name) || a.name.localeCompare(b.name))
+      .map((c) => ({ id: c.id, name: c.name, grupo: `${c.manual_name} (${c.manual_code})`, usable: c.usable }));
     return {
-      classes: manual?.classes.map(({ id, name }) => ({ id, name })) ?? [],
+      classes: [
+        ...(manual?.classes.map(({ id, name }) => ({ id, name, grupo: 'Este manual' })) ?? []),
+        ...deOtros,
+      ],
       races: manual?.races.map(({ id, name }) => ({ id, name })) ?? [],
     };
   });
@@ -80,11 +91,20 @@ export class ManualEditor {
         }
         this.manualFull.set(data);
         this.cargando.set(false);
+        if (data) this.cargarClasesUsables();
       },
       error: (err) => {
         this.cargando.set(false);
         this.error.set(mensajeDeError(err, 'Error al obtener el manual'));
       },
+    });
+  }
+
+  // Si falla sigo pudiendo elegir las clases de este manual
+  private cargarClasesUsables(): void {
+    this.compedioService.obtenerClasesUsables(this.manual_code).subscribe({
+      next: (clases) => this.clasesUsables.set(clases),
+      error: (err) => this.error.set(mensajeDeError(err, 'No se han podido cargar las clases de otros manuales')),
     });
   }
 
@@ -100,7 +120,9 @@ export class ManualEditor {
     if (valor === null || valor === undefined || valor === '') return null;
     if (campo.tipo === 'relacion' && campo.relacion) {
       const opcion = this.opcionesRelacion()[campo.relacion]?.find((o) => o.id === valor);
-      return opcion?.name ?? `#${valor}`;
+      if (!opcion) return `#${valor}`;
+      const esDeOtro = campo.otrosManuales && !this.manualFull()?.[campo.relacion]?.some((e) => e.id === valor);
+      return esDeOtro ? `${opcion.name} · ${opcion.grupo}` : opcion.name;
     }
     if (campo.tipo === 'boolean') return valor ? campo.label : null;
     if (campo.key === 'hit_die') return `d${valor}`;

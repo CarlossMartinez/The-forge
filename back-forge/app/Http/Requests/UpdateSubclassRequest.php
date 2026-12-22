@@ -2,6 +2,8 @@
 
 namespace App\Http\Requests;
 
+use App\Models\Subclass;
+use App\Rules\ClaseUsable;
 use Illuminate\Foundation\Http\FormRequest;
 
 class UpdateSubclassRequest extends FormRequest
@@ -13,10 +15,12 @@ class UpdateSubclassRequest extends FormRequest
 
     public function rules(): array
     {
+        $claseActual = Subclass::find($this->route('id'))?->clase_id;
+
         return [
             'name'        => 'sometimes|string',
             'description' => 'sometimes|string',
-            'clase_id'    => 'sometimes|integer|exists:clases,id',
+            'clase_id'    => ['bail', 'sometimes', 'integer', 'exists:clases,id', new ClaseUsable($this->user(), $claseActual)],
             'manual_code' => 'sometimes|string|exists:manuals,manual_code',
         ];
     }

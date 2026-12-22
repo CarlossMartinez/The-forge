@@ -24,7 +24,8 @@ class Clase extends Model
 
     public function manual()
     {
-        return $this->belongsTo(Manual::class);
+        // La PK de manuals es manual_code, así que la FK hay que indicarla (por defecto buscaría manual_manual_code)
+        return $this->belongsTo(Manual::class, 'manual_code');
     }
 
     public function character()

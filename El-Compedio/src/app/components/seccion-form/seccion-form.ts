@@ -5,7 +5,14 @@ import { ManualSection } from '../../shared/constantes/manualSection';
 import { CampoSeccion, seccionesConfig } from '../../shared/constantes/seccionesConfig';
 import { mensajeDeError } from '../../shared/utils/errores';
 
-export interface OpcionRelacion { id: number, name: string }
+export interface OpcionRelacion {
+  id: number,
+  name: string,
+  // Nombre del manual, para agrupar cuando hay opciones de varios
+  grupo?: string,
+  // false = solo se enseña si el elemento ya la tenía elegida
+  usable?: boolean,
+}
 
 /**
  * ? Formulario GENÉRICO para cualquier sección del manual (clase, subraza, conjuro...).
@@ -64,7 +71,18 @@ export class SeccionForm implements OnInit {
   }
 
   opciones(campo: CampoSeccion): OpcionRelacion[] {
-    return campo.relacion ? this.opcionesRelacion()[campo.relacion] ?? [] : [];
+    const lista = campo.relacion ? this.opcionesRelacion()[campo.relacion] ?? [] : [];
+    return lista.filter((o) => o.usable !== false || o.id === this.elemento()?.[campo.key]);
+  }
+
+  // Las mismas opciones agrupadas por manual, en el orden en el que llegan (primero el manual actual)
+  grupos(campo: CampoSeccion): { nombre: string, opciones: OpcionRelacion[] }[] {
+    const grupos = new Map<string, OpcionRelacion[]>();
+    for (const opcion of this.opciones(campo)) {
+      const nombre = opcion.grupo ?? '';
+      grupos.set(nombre, [...(grupos.get(nombre) ?? []), opcion]);
+    }
+    return [...grupos].map(([nombre, opciones]) => ({ nombre, opciones }));
   }
 
   // Los campos select/relación solo se ven si tiene sentido (la característica de conjuros solo si lanza conjuros)

@@ -36,13 +36,23 @@
               <label class="campo-label" [for]="campo.key">{{ campo.label }}</label>
               @if (opciones(campo).length === 0) {
                 <p class="rounded-lg border border-amber-900/60 bg-amber-950/20 px-3 py-2 text-xs text-amber-400">
-                  Primero tienes que crear al menos una {{ campo.label.toLowerCase() }} en este manual.
+                  Primero tienes que crear al menos una {{ campo.label.toLowerCase() }}{{ campo.otrosManuales ? '' : ' en este manual' }}.
                 </p>
               } @else {
                 <select [id]="campo.key" class="campo-input" [formControlName]="campo.key">
                   <option [ngValue]="null" disabled>Selecciona…</option>
-                  @for (opcion of opciones(campo); track opcion.id) {
-                    <option [ngValue]="opcion.id">{{ opcion.name }}</option>
+                  @for (grupo of grupos(campo); track grupo.nombre) {
+                    @if (grupo.nombre) {
+                      <optgroup [label]="grupo.nombre">
+                        @for (opcion of grupo.opciones; track opcion.id) {
+                          <option [ngValue]="opcion.id">{{ opcion.name }}</option>
+                        }
+                      </optgroup>
+                    } @else {
+                      @for (opcion of grupo.opciones; track opcion.id) {
+                        <option [ngValue]="opcion.id">{{ opcion.name }}</option>
+                      }
+                    }
                   }
                 </select>
               }

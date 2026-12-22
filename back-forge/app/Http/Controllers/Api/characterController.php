@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Models\Character;
 use App\Models\Clase;
+use App\Models\Subclass;
 use App\Http\Requests\StoreCharacterRequest;
 use App\Http\Requests\UpdateCharacterRequest;
 use App\Http\Resources\CharacterResource;
@@ -214,11 +215,10 @@ class characterController extends Controller
             );
         }
 
-        if ($character->subclass)
-            $passives = $passives->merge(
-                $character->subclass->passives
-                    ->filter(fn($p) => ($p->pivot->level_required ?? 1) <= $level)
-            );
+        // La subclase está en el pivote character_clase (subclass_passive no tiene nivel requerido)
+        $subclases = Subclass::with('passives')->findMany($character->clases->pluck('pivot.subclass_id')->filter());
+        foreach ($subclases as $subclase)
+            $passives = $passives->merge($subclase->passives);
 
         $character->passives()->sync(
             $passives->pluck('id')->unique()->values()->toArray()

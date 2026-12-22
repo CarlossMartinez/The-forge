@@ -3,6 +3,7 @@
 use App\Models\Character;
 use App\Models\Clase;
 use App\Models\Manual;
+use App\Models\Passive;
 use App\Models\Race;
 use App\Models\Subclass;
 use App\Models\User;
@@ -98,4 +99,15 @@ test('no puedo editar el personaje de otro', function () {
 
     $this->putJson("/api/characters/$id", ['manual_codes' => ['C']])->assertForbidden();
     expect(($this->codigos)($id))->toBe(['A']);
+});
+
+test('al crear el personaje se asignan las pasivas de su subclase, y su manual', function () {
+    $pasiva = Passive::forceCreate(['name' => 'Pasiva C', 'description' => 'x', 'manual_code' => 'C']);
+    $this->subB->passives()->attach($pasiva);
+
+    $conSubclase = ($this->crear)(['subclass_id' => $this->subB->id])->assertCreated();
+    expect($conSubclase->json('passives.*.id'))->toBe([$pasiva->id])
+        ->and(($this->codigos)($conSubclase->json('id')))->toBe(['A', 'B', 'C']);
+
+    expect(($this->crear)()->assertCreated()->json('passives'))->toBe([]);
 });

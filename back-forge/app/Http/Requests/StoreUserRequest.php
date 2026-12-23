@@ -6,9 +6,10 @@ use Illuminate\Foundation\Http\FormRequest;
 
 class StoreUserRequest extends FormRequest
 {
+    // Las cuentas normales se crean al entrar con GitHub o Google
     public function authorize(): bool
     {
-        return true;
+        return $this->user()->esAdmin();
     }
 
     public function rules(): array

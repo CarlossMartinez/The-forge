@@ -63,6 +63,18 @@ class User extends Authenticatable
         return $this->hasMany(Folder::class);
     }
 
+    // Por el id, como en el resto de permisos de la API
+    public function esAdmin(): bool
+    {
+        return (int) $this->role_id === 1;
+    }
+
+    // ! Con las rutas cacheadas (Docker) no se ejecutan los Route::bind y el parámetro llega como texto (id o correo)
+    public static function deRuta(mixed $valor): ?self
+    {
+        return $valor instanceof self ? $valor : self::firstWhere(is_numeric($valor) ? 'id' : 'email', $valor);
+    }
+
     public function isAdmin(): bool
     {
         return $this->role_id === Role::where('name', 'admin')->first()?->id;

@@ -1,13 +1,13 @@
-import { cajaCls, conBono, conSigno, nivelDeConjuro } from '../../utiles';
+import { cajaCls, conBono, conSigno, grimorioDe, nivelDeConjuro } from '../../utiles';
 import { BotonPunto, BotonTirada, Seccion } from '../ui';
 import TiradaConjuro from './TiradaConjuro';
 
 export default function Combate({ pj, tira, tiraDados, guarda, ocupado }) {
     const { ataques, recursos, hechizos } = pj.ficha;
-    const prepara = pj.ficha.conjuros.some((c) => c.prepara);
+    const grimorio = grimorioDe(pj);
     // Los que puede lanzar ya y tienen algo que tirar
     const conjuros = pj.spells
-        .filter((s) => s.level === 0 || s.is_prepared || !prepara)
+        .filter((s) => grimorio[s.id]?.listo)
         .map((s) => ({ ...s, tirada: hechizos.find((h) => h.id === s.id) }))
         .filter(({ tirada: t }) => t && (t.ataque || t.opciones.some((o) => o.dano || o.cura)))
         .sort((a, b) => a.level - b.level || a.name.localeCompare(b.name, 'es'));

@@ -44,6 +44,17 @@ class Dnd5e
             : max([0, ...array_keys(self::espacios([[$tipo, $nivel]]))]);
     }
 
+    /**
+     * ? Conjuros que se pueden tener preparados a la vez con una clase que prepara: modificador + nivel de clase
+     * ? (la mitad o un tercio en las que lanzan a medias), mínimo 1. Antes de tener espacios no prepara ninguno.
+     */
+    public static function preparados(string $tipo, int $nivel, int $modificador): int
+    {
+        return self::nivelMaximoDeConjuro($tipo, $nivel)
+            ? max(1, $modificador + intdiv($nivel, self::DIVISOR[$tipo] ?? 1))
+            : 0;
+    }
+
     public static function competencia(int $nivel): int
     {
         return 2 + intdiv(max($nivel, 1) - 1, 4);

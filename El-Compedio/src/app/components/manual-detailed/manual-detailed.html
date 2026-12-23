@@ -1,4 +1,4 @@
-<a routerLink="/" class="text-sm text-stone-400 hover:text-stone-100">← Todos los manuales</a>
+<a routerLink="/" class="enlace-volver">← Todos los manuales</a>
 
 @if (cargando()) {
   <p class="mt-6 text-stone-400" role="status">Cargando manual…</p>
@@ -29,7 +29,7 @@
   </header>
 
   @if (seccionActiva(); as activa) {
-    <div class="grid gap-6 md:grid-cols-[200px_minmax(0,1fr)] md:gap-10">
+    <div class="grid grid-cols-[minmax(0,1fr)] gap-6 md:grid-cols-[200px_minmax(0,1fr)] md:gap-10">
       <nav
         class="flex gap-1 overflow-x-auto pb-2 md:sticky md:top-20 md:flex-col md:self-start md:pb-0"
         aria-label="Secciones del manual"
@@ -38,7 +38,7 @@
           <a
             [routerLink]="[]"
             [queryParams]="{ seccion }"
-            class="flex shrink-0 items-center justify-between gap-3 rounded-lg px-3 py-2 text-sm transition"
+            class="flex shrink-0 items-center justify-between gap-3 rounded-lg px-3 py-2 text-sm transition max-md:min-h-11"
             [class]="activa === seccion ? 'bg-amber-950/40 text-amber-400' : 'text-stone-400 hover:bg-stone-900 hover:text-stone-100'"
             [attr.aria-current]="activa === seccion ? 'true' : null"
           >
@@ -58,7 +58,7 @@
               #buscador
               type="search"
               class="campo-input sm:max-w-60"
-              [placeholder]="'Buscar en ' + config[activa].titulo.toLowerCase()"
+              [placeholder]="activa === 'spells' ? 'Nombre, escuela o «nivel 3»' : 'Buscar en ' + config[activa].titulo.toLowerCase()"
               [attr.aria-label]="'Buscar en ' + config[activa].titulo.toLowerCase()"
               [value]="busqueda()"
               (input)="busqueda.set(buscador.value)"
@@ -70,7 +70,7 @@
           <p class="card text-center text-stone-400" role="status">Nada coincide con tu búsqueda.</p>
         } @else {
           <ul class="space-y-3">
-            @for (elemento of filtrados(); track elemento.id) {
+            @for (elemento of visibles(); track elemento.id) {
               <li class="card">
                 <h3 class="font-serif text-lg font-bold text-stone-100">{{ elemento['name'] }}</h3>
                 @if (subtitulo(elemento); as texto) {
@@ -92,6 +92,11 @@
               </li>
             }
           </ul>
+          @if (filtrados().length > visibles().length) {
+            <button type="button" class="btn-secundario mt-4 w-full" (click)="limite.set(limite() + POR_PAGINA)">
+              Ver más ({{ filtrados().length - visibles().length }})
+            </button>
+          }
         }
       </section>
     </div>

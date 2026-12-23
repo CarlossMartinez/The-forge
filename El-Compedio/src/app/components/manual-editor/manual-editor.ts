@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, linkedSignal, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { CompedioService, ElementoSeccion } from '../../services/compedio-service';
 import { AuthService } from '../../services/auth-service';
@@ -8,6 +8,7 @@ import { ManualSection } from '../../shared/constantes/manualSection';
 import { CampoSeccion, ordenSecciones, seccionesConfig } from '../../shared/constantes/seccionesConfig';
 import { ManualType } from '../../shared/enums/manual-type.enum';
 import { mensajeDeError } from '../../shared/utils/errores';
+import { normalizar } from '../../shared/utils/texto';
 import { ConfirmarDialogo } from '../confirmar-dialogo/confirmar-dialogo';
 import { OpcionRelacion, SeccionForm } from '../seccion-form/seccion-form';
 
@@ -52,6 +53,19 @@ export class ManualEditor {
     const manual = this.manualFull();
     return (manual?.[this.seccionActiva()] as unknown as ElementoSeccion[] | undefined) ?? [];
   });
+
+  // Al cambiar de sección la búsqueda se vacía sola
+  busqueda = linkedSignal({ source: this.seccionActiva, computation: () => '' });
+
+  filtrados = computed(() => {
+    const texto = normalizar(this.busqueda());
+    return this.elementos().filter((e) => normalizar(`${e['name']} ${e['description']}`).includes(texto));
+  });
+
+  // Un manual puede traer cientos de conjuros: se enseñan por partes
+  readonly POR_PAGINA = 40;
+  limite = linkedSignal({ source: () => `${this.seccionActiva()} ${this.busqueda()}`, computation: () => this.POR_PAGINA });
+  visibles = computed(() => this.filtrados().slice(0, this.limite()));
 
   // ? Opciones para los selects de relación (subclase -> clase, subraza -> raza)
   opcionesRelacion = computed<Partial<Record<ManualSection, OpcionRelacion[]>>>(() => {

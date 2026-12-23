@@ -1,6 +1,6 @@
-<div class="fixed inset-0 z-40 flex items-start justify-center overflow-y-auto bg-black/70 p-4 sm:py-12" (click)="cancelar.emit()">
-  <form [formGroup]="form" (ngSubmit)="guardar()" class="card w-full max-w-xl space-y-4 shadow-2xl" (click)="$event.stopPropagation()">
-    <h2 class="font-serif text-xl font-bold text-stone-100">
+<div class="fixed inset-0 z-40 flex items-start justify-center overflow-y-auto bg-black/70 p-4 max-md:p-2 sm:py-12">
+  <form [formGroup]="form" (ngSubmit)="guardar()" class="card w-full max-w-xl space-y-4 shadow-2xl" role="dialog" aria-modal="true" aria-labelledby="titulo-formulario">
+    <h2 id="titulo-formulario" class="font-serif text-xl font-bold text-stone-100">
       {{ elemento() ? 'Editar' : 'Añadir' }} {{ config().singular }}
     </h2>
 
@@ -9,8 +9,8 @@
         <div>
           @switch (campo.tipo) {
             @case ('boolean') {
-              <label class="flex items-center gap-3 text-sm text-stone-300">
-                <input type="checkbox" [formControlName]="campo.key" class="h-4 w-4 accent-amber-600" />
+              <label class="flex items-center gap-3 text-sm text-stone-300 max-md:min-h-11">
+                <input type="checkbox" [formControlName]="campo.key" class="casilla" />
                 {{ campo.label }}
               </label>
             }
@@ -87,8 +87,8 @@
                     <p class="campo-label">{{ campo.label }}</p>
                     @for (p of opcionesRelacion().passives ?? []; track p.id) {
                       <div class="flex min-h-10 items-center justify-between gap-3 text-sm text-stone-300">
-                        <label class="flex items-center gap-2">
-                          <input type="checkbox" class="accent-amber-600" [checked]="!!rasgo(campo.key, p.id)" (change)="ponRasgo(campo.key, p.id, rasgo(campo.key, p.id) ? null : 1)" />
+                        <label class="flex flex-1 items-center gap-2 max-md:min-h-11">
+                          <input type="checkbox" class="casilla" [checked]="!!rasgo(campo.key, p.id)" (change)="ponRasgo(campo.key, p.id, rasgo(campo.key, p.id) ? null : 1)" />
                           {{ p.name }}
                         </label>
                         @if (seccion() !== 'races' && rasgo(campo.key, p.id); as dado) {
@@ -107,8 +107,8 @@
                     <div class="grid grid-cols-2 gap-1">
                       @for (c of opcionesRelacion().classes ?? []; track c.id) {
                         @if (c.usable !== false || tieneClase(campo.key, c.id)) {
-                          <label class="flex items-start gap-2 text-sm text-stone-300">
-                            <input type="checkbox" class="mt-1 accent-amber-600" [checked]="tieneClase(campo.key, c.id)" (change)="alternaClase(campo.key, c.id)" />
+                          <label class="flex items-start gap-2 text-sm text-stone-300 max-md:min-h-11">
+                            <input type="checkbox" class="casilla mt-0.5" [checked]="tieneClase(campo.key, c.id)" (change)="alternaClase(campo.key, c.id)" />
                             <span>{{ c.name }} <span class="block text-xs text-stone-500">{{ c.grupo }}</span></span>
                           </label>
                         }
@@ -116,8 +116,8 @@
                     </div>
                   }
                   @case ('boolean') {
-                    <label class="flex items-center gap-3 text-sm text-stone-300">
-                      <input type="checkbox" class="h-4 w-4 accent-amber-600" [checked]="avanzados()[campo.key]" (change)="ponAvanzado(campo.key, $any($event.target).checked)" />
+                    <label class="flex items-center gap-3 text-sm text-stone-300 max-md:min-h-11">
+                      <input type="checkbox" class="casilla" [checked]="avanzados()[campo.key]" (change)="ponAvanzado(campo.key, $any($event.target).checked)" />
                       {{ campo.label }}
                     </label>
                   }
@@ -150,7 +150,7 @@
       <p class="aviso-error" role="alert">{{ error() }}</p>
     }
 
-    <div class="flex justify-end gap-3 border-t border-stone-800 pt-4">
+    <div class="sticky -bottom-4 -mx-5 max-md:-bottom-2 sm:-bottom-12 -mb-5 flex justify-end gap-3 rounded-b-xl border-t border-stone-800 bg-stone-900 px-5 py-3 max-md:-mx-4 max-md:-mb-4 max-md:px-4">
       <button type="button" class="btn-secundario" (click)="cancelar.emit()">Cancelar</button>
       <button type="submit" class="btn-primario" [disabled]="guardando()">{{ guardando() ? 'Guardando…' : 'Guardar' }}</button>
     </div>

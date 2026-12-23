@@ -82,6 +82,12 @@ class Clase extends Model
         return $this->reglas()['caster'] ?? $subclase?->progression['caster'] ?? null;
     }
 
+    // Dominios, juramentos y círculos. En las que conocen conjuros o tienen libro, la subclase solo amplía la lista
+    public function daConjurosSiemprePreparados(?Subclass $subclase): bool
+    {
+        return $subclase && $this->tipoLanzador(null) && $this->reglas()['spell_mode'] === 'prepared';
+    }
+
     /**
      * ? La subclase que eligió el personaje, si la clase viene de Character::clases.
      * ? Se ignora si es de otra clase (hay datos de prueba así).

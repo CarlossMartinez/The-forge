@@ -1,5 +1,5 @@
 import { Injectable, inject, signal, computed } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { Observable, of, tap, catchError, map } from 'rxjs';
 import { environment } from '../../environments/environment';
@@ -61,8 +61,9 @@ export class AuthService {
 
         return this.http.get<User>(`${environment.apiUrl}${API.AUTH.ME}`).pipe(
             tap((user) => this.usuario.set(user)),
-            catchError(() => {
-                this.limpiarSesion();
+            catchError((err: HttpErrorResponse) => {
+                // Un corte de red o un fallo del servidor no cierra la sesión
+                if (err.status > 0 && err.status < 500) this.limpiarSesion();
                 return of(null);
             })
         );

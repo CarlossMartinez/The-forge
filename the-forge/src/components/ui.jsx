@@ -15,15 +15,17 @@ export function Pagina({ ancho = 'max-w-xl', barra, children }) {
 export function PantallaCargando({ children }) {
     return (
         <div role="status" className="min-h-screen bg-stone-950 flex items-center justify-center px-4 antialiased">
-            <p className="text-stone-500 text-sm">{children}</p>
+            <div className="text-stone-500 text-sm text-center">{children}</div>
         </div>
     );
 }
 
 // Los botones de avanzar o guardar: en el móvil van fijos abajo, al alcance del pulgar
-export function BarraAcciones({ children }) {
+// nota: por qué no se puede avanzar o qué falta, junto a los botones
+export function BarraAcciones({ nota, children }) {
     return (
-        <div className="flex items-center justify-between gap-3 max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:z-10 max-md:bg-stone-950 max-md:border-t max-md:border-stone-800 max-md:px-4 max-md:pt-2 max-md:pb-[calc(0.5rem+env(safe-area-inset-bottom))]">
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:z-10 max-md:bg-stone-950 max-md:border-t max-md:border-stone-800 max-md:px-4 max-md:pt-2 max-md:pb-[calc(0.5rem+env(safe-area-inset-bottom))]">
+            {nota && <p role="status" className="basis-full text-xs max-md:text-sm text-stone-400 text-right">{nota}</p>}
             {children}
         </div>
     );
@@ -89,6 +91,22 @@ export function Dato({ nombre, corto, valor, detalle }) {
             </p>
             <p className="text-lg font-bold text-stone-100">{valor}</p>
             {detalle && <p className="text-[10px] text-stone-500">{detalle}</p>}
+        </div>
+    );
+}
+
+// Cuántos lleva de un máximo (null: sin límite). Avisa cuando se pasa
+export function Cupo({ nombre, lleva, maximo, detalle }) {
+    const pasado = maximo !== null && lleva > maximo;
+    const lleno = maximo !== null && lleva === maximo;
+    return (
+        <div className={`${cajaCls} px-3 py-2 ${pasado ? '!border-orange-700' : ''}`}>
+            <p className="flex items-baseline justify-between gap-2 text-xs text-stone-400">
+                <span className="min-w-0">{nombre}</span>
+                <span className="shrink-0"><b className={`text-sm ${pasado ? 'text-orange-400' : lleno ? 'text-amber-500' : 'text-stone-100'}`}>{lleva}</b>{maximo !== null && ` de ${maximo}`}</span>
+            </p>
+            {maximo > 0 && <div aria-hidden="true" className="mt-1.5 h-1 rounded bg-stone-800 overflow-hidden"><div className={`h-full ${pasado ? 'bg-orange-500' : 'bg-amber-600'}`} style={{ width: `${Math.min(100, (lleva / maximo) * 100)}%` }} /></div>}
+            {detalle && <p className="mt-1 text-[11px] text-stone-500">{detalle}</p>}
         </div>
     );
 }

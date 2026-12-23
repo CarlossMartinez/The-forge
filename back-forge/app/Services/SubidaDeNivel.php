@@ -189,6 +189,9 @@ class SubidaDeNivel
             $listo = $hechizo['level'] === 0 || $opciones['hechizos']['modo'] === 'known';
             $personaje->spells()->attach($hechizo['id'], ['is_prepared' => $listo]);
         }
+        $personaje->spells()->syncWithoutDetaching(
+            $personaje->fresh()->conjurosDeSubclase()->mapWithKeys(fn ($id) => [$id => ['is_prepared' => true]])->all()
+        );
 
         DB::table('spell_slots')->insertOrIgnore(array_map(
             fn (int $nivel) => ['character_id' => $personaje->id, 'spell_level' => $nivel, 'slots_used' => 0],
@@ -204,7 +207,11 @@ class SubidaDeNivel
     public function conjurosDisponibles(): Collection
     {
         return $this->personaje->clases->toBase()
-            ->flatMap(fn (Clase $c) => $this->hechizos($c, $c->subclaseElegida(), $this->niveles[$c->id])['opciones'] ?? [])
+            ->flatMap(function (Clase $c) {
+                $hechizos = $this->hechizos($c, $c->subclaseElegida(), $this->niveles[$c->id]);
+
+                return [...($hechizos['opciones'] ?? []), ...($hechizos['siempre'] ?? [])];
+            })
             ->unique('id')->sortBy([['level', 'asc'], ['name', 'asc']])->values();
     }
 
@@ -350,6 +357,12 @@ class SubidaDeNivel
             return null;
         }
 
+        // Los de dominio o juramento vienen con el nivel: no se eligen
+        $propios = $clase->daConjurosSiemprePreparados($subclase)
+            ? DB::table('subclass_spell')->where('subclass_id', $subclase->id)->pluck('spell_id')->all()
+            : [];
+        [$siempre, $nuevos] = $nuevos->partition(fn (Spell $s) => in_array($s->id, $propios));
+
         $resumen = fn (Collection $hechizos) => $hechizos->toBase()->map->only('id', 'name', 'description', 'level', 'school', 'manual_code', 'datos')->values();
         $modo = $reglas['spell_mode'] ?? 'prepared';
 
@@ -359,8 +372,23 @@ class SubidaDeNivel
             'trucos'       => $trucos,
             'conjuros'     => $conjuros,
             'opciones'     => $resumen($nuevos),
+            'siempre'      => $resumen($siempre),
+            'preparados'   => $modo === 'known' ? null : $this->preparados($tipo, $nivel, $reglas['ability'] ?? $clase->spellcasting_ability ?? 'INT'),
             // Quien tiene un número fijo de conjuros conocidos puede cambiar uno en cada nivel
             'cambiables'   => $modo === 'known' ? $resumen($conocidos->where('level', '>', 0)) : [],
+        ];
+    }
+
+    // Cuántos podrá tener preparados. La característica va aparte porque puede subir en este mismo nivel
+    private function preparados(string $tipo, int $nivel, string $caracteristica): array
+    {
+        $siglas = Dnd5e::siglas($caracteristica);
+        $mod = $this->ficha->mod($siglas);
+
+        return [
+            'caracteristica' => $siglas,
+            'antes'          => Dnd5e::preparados($tipo, $nivel - 1, $mod),
+            'despues'        => Dnd5e::preparados($tipo, $nivel, $mod),
         ];
     }
 

@@ -86,6 +86,10 @@ describe('ManualDetailed', () => {
     input.dispatchEvent(new Event('input'));
     fixture.detectChanges();
     expect(nombres()).toEqual(['Dardo mágico']);
+    input.value = 'nivel 3';
+    input.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    expect(nombres()).toEqual(['Bola de fuego', 'Volar']);
     fixture.componentRef.setInput('seccion', 'subclasses');
     fixture.detectChanges();
     expect(nombres().length).toBe(2);

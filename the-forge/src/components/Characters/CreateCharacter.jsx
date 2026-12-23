@@ -2,12 +2,13 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '../../api';
 import { useAuth } from '../../context/AuthContext';
-import { botonCls, botonPrincipalCls, cajaCls, conSigno, nivelDeConjuro, normaliza, inputCls, primerError, resumenDeConjuro, tiraFormula } from '../../utiles';
-import { Aviso, BarraAcciones, Campo, Dato, Desplegable, Opcion, Pagina, Seccion } from '../ui';
+import { botonCls, botonPrincipalCls, cajaCls, conSigno, inputCls, primerError, tiraFormula } from '../../utiles';
+import { Aviso, BarraAcciones, Campo, Cupo, Dato, Desplegable, Opcion, Pagina, Seccion } from '../ui';
 import BuscadorObjetos from './BuscadorObjetos';
 import Caracteristicas from './Caracteristicas';
 import DetallesForm from './DetallesForm';
 import Elecciones from './Elecciones';
+import ListaConjuros from './ListaConjuros';
 
 const PASOS = [
     ['clase', 'Clase'], ['raza', 'Raza'], ['trasfondo', 'Trasfondo'], ['caracteristicas', 'Características'],
@@ -18,7 +19,7 @@ const REGLAS_BASICAS = 'SRD_5E';
 const VACIO = {
     manuales: null, clase: null, subclase: null, raza: null, subraza: null, trasfondo: null, elecciones: {},
     caracteristicas: { metodo: 'estandar', tiradas: [], valores: { STR: null, DEX: null, CON: null, INT: null, WIS: null, CHA: null } },
-    conjuros: [], equipo: { modo: 'clase', grupos: {}, oro: null, comprado: {} },
+    conjuros: [], preparados: null, equipo: { modo: 'clase', grupos: {}, oro: null, comprado: {} },
     name: '', alignment: 'Neutral', image: '', description: '', detalles: {},
 };
 
@@ -43,6 +44,7 @@ export default function CreateCharacter() {
     const [error, setError] = useState('');
     const [guardando, setGuardando] = useState(false);
     const [verPasos, setVerPasos] = useState(false);
+    const [confirmaVaciar, setConfirmaVaciar] = useState(false);
     const terminado = useRef(false);
 
     const cambia = (campos) => setPj((antes) => ({ ...antes, ...campos }));
@@ -127,6 +129,14 @@ export default function CreateCharacter() {
 
     const conjuros = (magia?.opciones ?? []).filter((h) => pj.conjuros.includes(h.id));
     const cuenta = { trucos: conjuros.filter((h) => h.level === 0).length, conjuros: conjuros.filter((h) => h.level > 0).length };
+    // Quien prepara de toda su lista elige aquí los que lleva preparados; quien tiene libro aprende unos y prepara parte
+    const maxPreparados = ficha?.conjuros[0]?.max_preparados ?? null;
+    const maximos = { trucos: magia?.trucos ?? null, conjuros: magia?.modo === 'prepared' ? maxPreparados : magia?.conjuros ?? null };
+    const deNivel1 = conjuros.filter((h) => h.level > 0);
+    const preparados = magia?.modo === 'spellbook'
+        ? (pj.preparados ?? deNivel1.map((h) => h.id)).filter((id) => deNivel1.some((h) => h.id === id)).slice(0, maxPreparados ?? undefined)
+        : deNivel1.map((h) => h.id);
+    const sobran = maximos.conjuros === null ? 0 : Math.max(0, cuenta.conjuros - maximos.conjuros);
     const sinPoner = datos.caracteristicas.filter((c) => pj.caracteristicas.valores[c.siglas] == null).length;
     const sinElegir = (id) => (eleccionesDelPaso[id] ?? []).reduce((t, e) => t + e.pendientes, 0);
 
@@ -136,11 +146,11 @@ export default function CreateCharacter() {
         raza: !raza ? 'Elige una raza.' : subrazas.length && !subraza ? 'Elige una subraza.' : sinElegir('raza') ? `Te quedan ${sinElegir('raza')} elecciones.` : '',
         trasfondo: !trasfondo ? 'Elige un trasfondo.' : sinElegir('trasfondo') ? `Te quedan ${sinElegir('trasfondo')} elecciones.` : '',
         caracteristicas: sinPoner ? `Faltan ${sinPoner} características.` : '',
-        conjuros: magia && ((magia.trucos ?? 0) > cuenta.trucos || (magia.conjuros ?? 0) > cuenta.conjuros) ? 'Puedes elegir más conjuros.' : '',
+        conjuros: sobran ? `Quita ${sobran} de nivel 1: solo puedes llevar ${maximos.conjuros}.` : magia && ((maximos.trucos ?? 0) > cuenta.trucos || (maximos.conjuros ?? 0) > cuenta.conjuros) ? 'Puedes elegir más conjuros.' : '',
         equipo: equipo.pendiente ? 'Falta elegir parte del equipo.' : '',
         detalles: pj.name.trim() ? '' : 'Ponle un nombre.',
     };
-    const impide = (!clase && falta.clase) || falta.caracteristicas || falta.detalles;
+    const impide = (!clase && falta.clase) || falta.caracteristicas || falta.detalles || (sobran > 0 && falta.conjuros);
     const pasos = PASOS.filter(([id]) => id !== 'conjuros' || magia);
     const actual = pasos[Math.min(paso, pasos.length - 1)][0];
 
@@ -161,8 +171,6 @@ export default function CreateCharacter() {
         setGuardando(true);
         setError('');
         const claves = elecciones.map((e) => e.clave);
-        const maxPreparados = ficha?.conjuros[0]?.max_preparados;
-        let preparados = 0;
         try {
             const res = await api.post('/characters', {
                 ...cuerpo,
@@ -170,7 +178,7 @@ export default function CreateCharacter() {
                 name: pj.name.trim(), alignment: pj.alignment, image: pj.image || null, description: pj.description || null,
                 detalles: pj.detalles, monedas: { po: Math.floor(equipo.oro), pp: Math.floor((equipo.oro * 10) % 10), pc: Math.round((equipo.oro * 100) % 10) },
                 manual_codes: manuales, manual_code: clase.manual_code,
-                conjuros: conjuros.map((h) => ({ id: h.id, preparado: h.level === 0 || maxPreparados == null || preparados++ < maxPreparados })),
+                conjuros: conjuros.map((h) => ({ id: h.id, preparado: h.level === 0 || preparados.includes(h.id) })),
             });
             terminado.current = true;
             localStorage.removeItem(claveBorrador);
@@ -183,6 +191,7 @@ export default function CreateCharacter() {
 
     function empiezaDeNuevo() {
         setPj(VACIO);
+        setConfirmaVaciar(false);
         ve(0);
     }
 
@@ -193,8 +202,18 @@ export default function CreateCharacter() {
                     <p className="text-xs text-stone-500">Paso {paso + 1} de {pasos.length}</p>
                     <h1 className="text-2xl font-bold text-stone-100">{pj.name.trim() || 'Nuevo aventurero'}</h1>
                 </div>
-                <button type="button" onClick={empiezaDeNuevo} className="shrink-0 text-xs text-stone-500 hover:text-stone-300 md:mt-1 max-md:min-h-11 max-md:text-sm">Empezar de cero</button>
+                <button type="button" aria-expanded={confirmaVaciar} onClick={() => setConfirmaVaciar(!confirmaVaciar)} className="shrink-0 text-xs text-stone-500 hover:text-stone-300 md:mt-1 max-md:min-h-11 max-md:text-sm">Empezar de cero</button>
             </header>
+
+            {confirmaVaciar && (
+                <Aviso>
+                    <p>Se borra todo lo que has elegido para este personaje.</p>
+                    <div className="flex gap-1.5 mt-2">
+                        <button type="button" onClick={empiezaDeNuevo} className={`${botonCls} !border-red-800 text-red-300`}>Borrar y empezar</button>
+                        <button type="button" onClick={() => setConfirmaVaciar(false)} className={botonCls}>Seguir con este</button>
+                    </div>
+                </Aviso>
+            )}
 
             <div aria-hidden="true" className="md:hidden flex gap-1 !mt-3">
                 {pasos.map(([id], i) => <span key={id} className={`h-1 flex-1 rounded ${actual === id ? 'bg-amber-500' : i < paso && !falta[id] ? 'bg-emerald-700' : 'bg-stone-800'}`} />)}
@@ -225,7 +244,7 @@ export default function CreateCharacter() {
                         </div>
                     </Desplegable>
                     <Galeria titulo="Clase" lista={deManuales(datos.clases)} elegido={clase} detalle={(c) => `d${c.hit_die}${c.lanzador ? ' · conjuros' : ''}`}
-                        onElige={(id) => cambia({ clase: id, subclase: null, conjuros: [], equipo: VACIO.equipo })} />
+                        onElige={(id) => cambia({ clase: id, subclase: null, conjuros: [], preparados: null, equipo: VACIO.equipo })} />
                     {subclases.length > 0 && <Galeria titulo="Subclase" lista={subclases} elegido={subclase} onElige={(id) => cambia({ subclase: id })} />}
                     {clase && subclases.length === 0 && clase.subclass_level > 1 && <p className="text-xs text-stone-500">La subclase se elige en el nivel {clase.subclass_level}, al subir de nivel.</p>}
                 </>
@@ -254,7 +273,7 @@ export default function CreateCharacter() {
                 </Seccion>
             )}
 
-            {actual === 'conjuros' && <Conjuros magia={magia} cuenta={cuenta} elegidos={pj.conjuros} maxPreparados={ficha?.conjuros[0]?.max_preparados} onAlterna={alternaConjuro} />}
+            {actual === 'conjuros' && <Conjuros magia={magia} maximos={maximos} elegidos={pj.conjuros} aprendidos={deNivel1} preparados={preparados} maxPreparados={maxPreparados} onAlterna={alternaConjuro} onPrepara={(lista) => cambia({ preparados: lista })} />}
 
             {actual === 'equipo' && (!clase ? <Aviso>El equipo depende de la clase. Elígela primero.</Aviso>
                 : <Equipo objetos={deManuales(datos.objetos)} clase={clase} trasfondo={trasfondo} valor={pj.equipo} equipo={equipo} onCambia={(campos) => cambia({ equipo: { ...pj.equipo, ...campos } })} />)}
@@ -269,7 +288,7 @@ export default function CreateCharacter() {
                         <Linea nombre="Trasfondo" valor={trasfondo?.name} />
                         <Linea nombre="Habilidades" valor={ficha && Object.values(ficha.habilidades).filter((h) => h.grado).map((h) => h.nombre).join(', ')} />
                         <Linea nombre="Idiomas" valor={ficha?.idiomas.join(', ')} />
-                        {magia && <Linea nombre="Conjuros" valor={conjuros.map((h) => h.name).join(', ')} />}
+                        {magia && <Linea nombre="Conjuros" valor={[...conjuros, ...magia.siempre].map((h) => h.name).join(', ')} />}
                         <Linea nombre="Equipo" valor={equipo.lista.map((o) => `${o.nombre}${o.cantidad > 1 ? ` ×${o.cantidad}` : ''}`).join(', ')} />
                         <Linea nombre="Dinero" valor={`${Math.round(equipo.oro * 100) / 100} po`} />
                     </div>
@@ -372,32 +391,28 @@ function Galeria({ titulo, lista, elegido, detalle, onElige }) {
     );
 }
 
-function Conjuros({ magia, cuenta, elegidos, maxPreparados, onAlterna }) {
-    const [texto, setTexto] = useState('');
-    const visibles = magia.opciones.filter((h) => normaliza(h.name).includes(normaliza(texto)));
-    const limite = { trucos: magia.trucos, conjuros: magia.conjuros };
+function Conjuros({ magia, maximos, elegidos, aprendidos, preparados, maxPreparados, onAlterna, onPrepara }) {
+    const explica = {
+        prepared: `Conoces toda la lista de tu clase. Elige los ${maxPreparados ?? ''} que llevas preparados hoy: podrás cambiarlos en la ficha después de cada descanso largo.`,
+        spellbook: `Elige los conjuros de tu libro y, abajo, los ${maxPreparados ?? ''} que llevas preparados hoy.`,
+        known: 'Los conjuros que elijas están siempre listos: no hace falta prepararlos. Al subir de nivel aprenderás más y podrás cambiar uno.',
+    }[magia.modo];
 
     return (
         <Seccion titulo="Conjuros">
-            <p className="text-sm text-stone-400">
-                Trucos: {cuenta.trucos}{limite.trucos !== null && ` de ${limite.trucos}`}. Conjuros de nivel 1: {cuenta.conjuros}{limite.conjuros !== null && ` de ${limite.conjuros}`}.
-                {maxPreparados != null && ` Puedes preparar ${maxPreparados} a la vez: se preparan los primeros que elijas y se cambian en la ficha.`}
-            </p>
-            <input type="search" aria-label="Buscar un conjuro" placeholder="Buscar un conjuro" value={texto} onChange={(e) => setTexto(e.target.value)} className={inputCls} />
-            {[0, 1].map((nivel) => {
-                const lista = visibles.filter((h) => h.level === nivel);
-                const maximo = nivel === 0 ? limite.trucos : limite.conjuros;
-                const lleno = maximo !== null && (nivel === 0 ? cuenta.trucos : cuenta.conjuros) >= maximo;
-                return lista.length > 0 && (
-                    <div key={nivel} className="space-y-1.5">
-                        <h3 className="text-sm text-stone-300 pt-2">{nivelDeConjuro(nivel)}</h3>
-                        {lista.map((h) => {
-                            const marcada = elegidos.includes(h.id);
-                            return <Opcion key={h.id} tipo="checkbox" marcada={marcada} disabled={!marcada && lleno} onChange={() => onAlterna(h.id)} titulo={h.name} detalle={[h.school, resumenDeConjuro(h.datos)].filter(Boolean).join(' · ')} descripcion={h.description} />;
-                        })}
-                    </div>
-                );
-            })}
+            <p className="text-sm text-stone-400">{explica}</p>
+            {magia.siempre.length > 0 && <Aviso>Tu subclase te da siempre preparados {magia.siempre.map((h) => h.name).join(' y ')}. No cuentan para el límite.</Aviso>}
+            <ListaConjuros opciones={magia.opciones} elegidos={elegidos} limites={maximos} nombre={{ prepared: 'Preparados', spellbook: 'En el libro', known: 'Conocidos' }[magia.modo]} onAlterna={onAlterna} />
+            {magia.modo === 'spellbook' && aprendidos.length > 0 && (
+                <div className="space-y-1.5 pt-3">
+                    <Cupo nombre="Preparados de tu libro" lleva={preparados.length} maximo={maxPreparados} />
+                    {aprendidos.map((h) => {
+                        const marcada = preparados.includes(h.id);
+                        return <Opcion key={h.id} tipo="checkbox" marcada={marcada} disabled={!marcada && maxPreparados !== null && preparados.length >= maxPreparados} titulo={h.name}
+                            onChange={() => onPrepara(marcada ? preparados.filter((id) => id !== h.id) : [...preparados, h.id])} />;
+                    })}
+                </div>
+            )}
         </Seccion>
     );
 }

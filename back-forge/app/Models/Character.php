@@ -22,6 +22,8 @@ use App\Models\Folder;
 use App\Models\spellSlots;
 use App\Services\FichaCalculada;
 use App\Support\Dnd5e;
+use Illuminate\Support\Collection as SupportCollection;
+use Illuminate\Validation\ValidationException;
 class Character extends Model
 {
     use HasFactory;
@@ -71,6 +73,21 @@ class Character extends Model
         ]);
     }
 
+    /**
+     * ? Falla si alguna clase tiene preparados más conjuros de los que puede. Llamar dentro de una transacción,
+     * ? con el cambio ya hecho.
+     */
+    public function compruebaPreparados(string $campo = 'conjuros'): void
+    {
+        foreach ((new FichaCalculada($this->fresh(self::FICHA)))->datos()['conjuros'] as $c) {
+            if ($c['prepara'] && $c['preparados'] > $c['max_preparados']) {
+                throw ValidationException::withMessages([
+                    $campo => "Con {$c['clase']} puedes tener {$c['max_preparados']} conjuros preparados a la vez. Quita uno para preparar otro.",
+                ]);
+            }
+        }
+    }
+
     // Los PG de nivel 1 salen de la clase y de la Constitución con todos sus bonos
     public function ponPGIniciales(): void
     {
@@ -89,6 +106,20 @@ class Character extends Model
             ->concat($this->clases->flatMap(fn (Clase $c) => $hasta($c->passives, (int) $c->pivot->level)
                 ->concat($hasta($c->subclaseElegida()?->passives, (int) $c->pivot->level))))
             ->unique('id')->values();
+    }
+
+    /**
+     * ? Conjuros que su subclase le da siempre preparados (dominio, juramento...) con el nivel que tiene.
+     */
+    public function conjurosDeSubclase(): SupportCollection
+    {
+        return $this->clases->toBase()->flatMap(function (Clase $c) {
+            $subclase = $c->subclaseElegida();
+
+            return $c->daConjurosSiemprePreparados($subclase)
+                ? $subclase->spells->where('level', '<=', Dnd5e::nivelMaximoDeConjuro($c->tipoLanzador($subclase), (int) $c->pivot->level))->modelKeys()
+                : [];
+        })->unique()->values();
     }
 
     // Solo el dueño o un admin

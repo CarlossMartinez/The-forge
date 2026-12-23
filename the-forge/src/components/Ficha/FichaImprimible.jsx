@@ -1,4 +1,4 @@
-import { conBono, conSigno, DETALLES, MONEDAS, nivelDeConjuro, nombreClases } from '../../utiles';
+import { conBono, conSigno, DETALLES, grimorioDe, MONEDAS, nivelDeConjuro, nombreClases } from '../../utiles';
 
 /**
  * La ficha entera en papel: sirve para guardarla en PDF y para enseñarla por enlace. No tiene nada que pulsar.
@@ -9,7 +9,8 @@ export default function FichaImprimible({ pj }) {
     const elegidas = f.elecciones.filter((e) => e.que === 'opcion' && e.elegido.length);
     const niveles = [...new Set(pj.spells.map((s) => s.level))].sort((a, b) => a - b);
     const hechizos = f.hechizos.map((h) => ({ ...h, nombre: pj.spells.find((s) => s.id === h.id)?.name })).filter((h) => h.ataque || h.opciones[0].dano);
-    const prepara = f.conjuros.some((c) => c.prepara);
+    const grimorio = grimorioDe(pj);
+    const preparado = ({ id }) => grimorio[id]?.tipo === 'siempre' || (grimorio[id]?.tipo === 'preparable' && grimorio[id].listo);
 
     return (
         <article className="bg-white text-black text-[11px] max-sm:text-[13px] print:!text-[11px] leading-snug max-w-[190mm] mx-auto p-5 print:p-0 space-y-3">
@@ -57,10 +58,10 @@ export default function FichaImprimible({ pj }) {
 
             {pj.spells.length > 0 && (
                 <Bloque titulo="Conjuros">
-                    <p>{f.conjuros.map((c) => `${c.clase}: CD ${c.cd}, ataque ${conSigno(c.ataque)}`).join(' · ')}</p>
+                    <p>{f.conjuros.map((c) => `${c.clase}: CD ${c.cd}, ataque ${conSigno(c.ataque)}${c.max_preparados ? `, ${c.preparados} de ${c.max_preparados} preparados` : ''}`).join(' · ')}</p>
                     {pj.spell_slots.length > 0 && <p>Espacios: {pj.spell_slots.map((s) => `nivel ${s.spell_level}: ${s.total}`).join(', ')}</p>}
                     {niveles.map((n) => (
-                        <p key={n}><b>{n === 0 ? 'Trucos' : nivelDeConjuro(n)}:</b> {pj.spells.filter((s) => s.level === n).map((s) => `${s.name}${prepara && n > 0 && s.is_prepared ? ' (preparado)' : ''}`).join(', ')}</p>
+                        <p key={n}><b>{n === 0 ? 'Trucos' : nivelDeConjuro(n)}:</b> {pj.spells.filter((s) => s.level === n).map((s) => `${s.name}${preparado(s) ? ' (preparado)' : ''}`).join(', ')}</p>
                     ))}
                 </Bloque>
             )}

@@ -14,6 +14,7 @@ const AGOTAMIENTO = [
 export default function BarraVida({ pj, guarda, descansa, ocupado }) {
     const [cantidad, setCantidad] = useState('');
     const [descanso, setDescanso] = useState(null);
+    const [largo, setLargo] = useState(false);
     const maximo = pj.ficha.hp_max;
     const n = Math.max(0, Math.floor(Number(cantidad) || 0));
     const { lista, agotamiento } = pj.estados;
@@ -52,8 +53,8 @@ export default function BarraVida({ pj, guarda, descansa, ocupado }) {
                         {pj.hp_temp > 0 && <span className="text-sky-400 text-sm ml-2">+{pj.hp_temp} temporales</span>}
                     </p>
                     <div className="flex gap-1.5 max-md:w-full max-md:order-last max-md:*:flex-1">
-                        <button type="button" disabled={ocupado} onClick={() => setDescanso(descanso ? null : {})} className={botonCls}>Descanso corto</button>
-                        <button type="button" disabled={ocupado} onClick={() => descansa({ tipo: 'largo' })} className={botonCls}>Descanso largo</button>
+                        <button type="button" disabled={ocupado} aria-expanded={Boolean(descanso)} onClick={() => { setDescanso(descanso ? null : {}); setLargo(false); }} className={botonCls}>Descanso corto</button>
+                        <button type="button" disabled={ocupado} aria-expanded={largo} onClick={() => { setLargo(!largo); setDescanso(null); }} className={botonCls}>Descanso largo</button>
                     </div>
                 </div>
                 <div className="h-1.5 max-md:h-2.5 rounded bg-stone-800 overflow-hidden"><div className="h-full bg-emerald-600" style={{ width: `${porcentaje}%` }} /></div>
@@ -64,6 +65,16 @@ export default function BarraVida({ pj, guarda, descansa, ocupado }) {
                     {/* Los temporales no se suman: vale el mayor */}
                     <button type="button" disabled={!n || ocupado} onClick={() => aplica({ hp_temp: Math.max(n, pj.hp_temp ?? 0) })} className={botonCls}>Temporales</button>
                 </div>
+
+                {largo && (
+                    <div className="border-t border-stone-800 pt-3 space-y-2">
+                        <p className="text-xs max-md:text-sm text-stone-400">Recuperas todos los puntos de golpe, los espacios de conjuro y los recursos, y la mitad de los dados de golpe. No se puede deshacer.</p>
+                        <div className="flex gap-1.5">
+                            <button type="button" disabled={ocupado} onClick={() => { setLargo(false); descansa({ tipo: 'largo' }); }} className={botonCls}>Hacer el descanso largo</button>
+                            <button type="button" onClick={() => setLargo(false)} className={botonCls}>Cancelar</button>
+                        </div>
+                    </div>
+                )}
 
                 {descanso && (
                     <div className="border-t border-stone-800 pt-3 space-y-2">

@@ -1,20 +1,20 @@
 <header class="border-b border-stone-800 bg-stone-950/90 backdrop-blur sticky top-0 z-20">
-  <nav class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
-    <a routerLink="/" class="font-serif text-lg font-bold uppercase tracking-wide text-amber-500">El Compendio</a>
+  <nav class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
+    <a routerLink="/" class="shrink-0 font-serif text-base sm:text-lg font-bold uppercase tracking-wide text-amber-500">El Compendio</a>
 
-    <div class="flex items-center gap-5 text-sm">
+    <div class="flex items-center gap-3 text-sm whitespace-nowrap sm:gap-5">
       <a routerLink="/" [routerLinkActiveOptions]="{ exact: true }" routerLinkActive="text-amber-400"
-        class="text-stone-400 hover:text-stone-100">Manuales</a>
+        class="hidden text-stone-400 hover:text-stone-100 sm:inline">Manuales</a>
 
       @if (auth.usuario(); as user) {
         <a routerLink="/editor" routerLinkActive="text-amber-400" class="text-stone-400 hover:text-stone-100">Mis manuales</a>
-        <div class="flex items-center gap-2">
+        <div class="hidden items-center gap-2 sm:flex">
           @if (user.image) {
             <img [src]="user.image" alt="" class="h-7 w-7 rounded-full border border-stone-700" />
           }
-          <span class="hidden text-stone-300 sm:inline">{{ user.username }}</span>
+          <span class="text-stone-300">{{ user.username }}</span>
         </div>
-        <button (click)="auth.logout()" class="text-xs uppercase tracking-wider text-stone-500 hover:text-red-400">Salir</button>
+        <button (click)="auth.logout()" class="text-xs uppercase tracking-wider text-stone-400 hover:text-red-400">Salir</button>
       } @else {
         <a routerLink="/login" class="btn-secundario">Iniciar sesión</a>
       }

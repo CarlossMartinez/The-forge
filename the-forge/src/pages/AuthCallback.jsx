@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { PantallaCargando } from '../components/ui';
 import { useAuth } from '../context/AuthContext';
 
 export default function AuthCallback() {
@@ -24,9 +25,5 @@ export default function AuthCallback() {
         fetchUser().then(() => navigate('/dashboard'));
     }, []);
 
-    return (
-        <div className="flex items-center justify-center h-screen">
-            <p className="text-lg">Iniciando sesión...</p>
-        </div>
-    );
+    return <PantallaCargando>Iniciando sesión…</PantallaCargando>;
 }

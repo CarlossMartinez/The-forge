@@ -17,7 +17,7 @@
             @case ('textarea') {
               <label class="campo-label" [for]="campo.key">{{ campo.label }}</label>
               <textarea [id]="campo.key" class="campo-input min-h-28" [formControlName]="campo.key" [attr.maxlength]="campo.maxLength"></textarea>
-              <p class="mt-1 text-right text-xs text-stone-600">{{ form.get(campo.key)?.value?.length ?? 0 }}/{{ campo.maxLength }}</p>
+              <p class="mt-1 text-right text-xs text-stone-400">{{ form.get(campo.key)?.value?.length ?? 0 }}/{{ campo.maxLength }}</p>
             }
             @case ('number') {
               <label class="campo-label" [for]="campo.key">{{ campo.label }}</label>
@@ -147,7 +147,7 @@
     }
 
     @if (error()) {
-      <p class="rounded-lg border border-red-900 bg-red-950/40 px-4 py-3 text-sm text-red-300">{{ error() }}</p>
+      <p class="aviso-error" role="alert">{{ error() }}</p>
     }
 
     <div class="flex justify-end gap-3 border-t border-stone-800 pt-4">

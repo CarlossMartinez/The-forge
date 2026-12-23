@@ -5,6 +5,8 @@ export const inputCls = 'w-full bg-stone-900 border border-stone-700 rounded px-
 export const selectCls = `${inputCls} cursor-pointer`;
 export const botonCls = 'px-3 py-2 border border-stone-700 rounded text-xs text-stone-200 enabled:hover:border-amber-700 disabled:opacity-40 transition-colors';
 export const botonPrincipalCls = 'px-4 py-2.5 border border-amber-700 text-amber-600 rounded-lg text-sm font-medium enabled:hover:bg-amber-700 enabled:hover:text-black disabled:opacity-40 transition-colors';
+// Un enlace con el aspecto del botón principal (enabled: solo funciona en botones)
+export const enlacePrincipalCls = botonPrincipalCls.replaceAll('enabled:hover:', 'hover:');
 
 export const ALINEAMIENTOS = [
     'Legal Bueno', 'Neutral Bueno', 'Caótico Bueno',

@@ -1,10 +1,10 @@
 import { useState } from "react";
-import { NavLink } from "react-router-dom";
+import { Link, NavLink } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 
 const links = [
     { to: "/dashboard",       label: "Inicio" },
-    { to: "/nuevoPersonaje",  label: "Nuevo Aventurero" },
+    { to: "/nuevoPersonaje",  label: "Nuevo aventurero" },
 ];
 
 export default function Navbar() {
@@ -21,10 +21,9 @@ export default function Navbar() {
 
     return (
         <>
-        <header className="w-full bg-stone-900 border-b border-stone-700">
-            <div className="px-4 py-3 flex items-center justify-between">
-                {/* Logo */}
-                <span className="font-bold text-stone-100">Logo</span>
+        <header className="sticky top-0 z-20 w-full bg-stone-950/90 backdrop-blur border-b border-stone-800 print:hidden">
+            <div className="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-4">
+                <Link to="/dashboard" className="font-serif text-lg font-bold uppercase tracking-wide text-amber-500">The Forge</Link>
 
                 {/* En pc*/}
                 <nav className="hidden md:flex gap-6">
@@ -41,7 +40,8 @@ export default function Navbar() {
                     </button>
 
                     {/* Hamburger */}
-                    <button onClick={() => setOpen(o => !o)} className="md:hidden flex flex-col gap-1.5 p-1">
+                    <button onClick={() => setOpen(o => !o)} aria-label="Menú" aria-expanded={open}
+                        className="md:hidden flex flex-col gap-1.5 p-2 -mr-2">
                         <span className={`block w-5 h-0.5 bg-stone-400 transition-transform ${open ? "rotate-45 translate-y-2" : ""}`} />
                         <span className={`block w-5 h-0.5 bg-stone-400 transition-opacity ${open ? "opacity-0" : ""}`} />
                         <span className={`block w-5 h-0.5 bg-stone-400 transition-transform ${open ? "-rotate-45 -translate-y-2" : ""}`} />
@@ -49,7 +49,7 @@ export default function Navbar() {
                 </div>
             </div>
             {open && (
-                <div className="md:hidden border-t border-stone-700 px-4 py-3 flex flex-col gap-3">
+                <div className="md:hidden border-t border-stone-800 px-4 py-3 flex flex-col gap-3">
                     {links.map(l => (
                         <NavLink key={l.to} to={l.to} className={link} onClick={() => setOpen(false)}>
                             {l.label}

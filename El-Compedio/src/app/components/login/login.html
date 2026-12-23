@@ -1,7 +1,7 @@
 <div class="flex min-h-[70vh] items-center justify-center">
   <div class="w-full max-w-sm rounded-xl border border-stone-800 bg-stone-900 p-8 text-center shadow-2xl">
     <h1 class="font-serif text-2xl font-bold uppercase tracking-wide text-stone-100">El Compendio</h1>
-    <p class="mx-auto mt-2 mb-8 max-w-[260px] text-xs leading-relaxed text-stone-500">
+    <p class="mx-auto mt-2 mb-8 max-w-[260px] text-xs leading-relaxed text-stone-400">
       Inicia sesión para forjar tus propios manuales
     </p>
 
@@ -22,7 +22,7 @@
     </div>
 
     @if (error()) {
-      <p class="mt-6 text-xs text-red-400">{{ error() }}</p>
+      <p class="aviso-error mt-6" role="alert">{{ error() }}</p>
     }
   </div>
 </div>

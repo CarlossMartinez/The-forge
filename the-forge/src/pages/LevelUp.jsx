@@ -3,7 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import api from '../api';
 import ListaConjuros from '../components/Characters/ListaConjuros';
 import { Aviso, BarraAcciones, BotonPunto, Campo, Opcion, Pagina, Seccion } from '../components/ui';
-import { botonCls, botonPrincipalCls, cajaCls, conSigno, inputCls, primerError, selectCls } from '../utiles';
+import { botonCls, botonPrincipalCls, cajaCls, conSigno, inputCls, nombreDeCaracteristica, primerError, selectCls } from '../utiles';
 
 // Todo lo que se elige al subir. Se vacía al cambiar de clase o de subclase, porque cambian las opciones
 const SIN_ELEGIR = { hpMetodo: 'media', tirada: '', tipoMejora: 'caracteristicas', puntos: {}, dote: '', hechizos: [], olvidado: '' };
@@ -220,11 +220,11 @@ export default function LevelUp() {
                                             const suma = eleccion.puntos[s.id] ?? 0;
                                             return (
                                                 <div key={s.id} className={`${cajaCls} p-2 text-center`}>
-                                                    <p className="text-[11px] text-tenue uppercase tracking-wider">{s.name}</p>
+                                                    <p className="text-[11px] text-tenue uppercase tracking-wider">{nombreDeCaracteristica(s.name)}</p>
                                                     <div className="flex items-center justify-between mt-1">
-                                                        <BotonPunto etiqueta={`Quitar un punto a ${s.name}`} disabled={!suma} onClick={() => reparte(s, -1)}>-</BotonPunto>
+                                                        <BotonPunto etiqueta={`Quitar un punto a ${nombreDeCaracteristica(s.name)}`} disabled={!suma} onClick={() => reparte(s, -1)}>-</BotonPunto>
                                                         <span className={`font-bold ${suma ? 'text-acento' : 'text-titulo'}`}>{s.value + suma}</span>
-                                                        <BotonPunto etiqueta={`Añadir un punto a ${s.name}`} disabled={repartidos >= aRepartir || s.value + suma >= mejora.maximo} onClick={() => reparte(s, 1)}>+</BotonPunto>
+                                                        <BotonPunto etiqueta={`Añadir un punto a ${nombreDeCaracteristica(s.name)}`} disabled={repartidos >= aRepartir || s.value + suma >= mejora.maximo} onClick={() => reparte(s, 1)}>+</BotonPunto>
                                                     </div>
                                                 </div>
                                             );

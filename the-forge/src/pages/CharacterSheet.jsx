@@ -4,6 +4,7 @@ import api from '../api';
 import Elecciones from '../components/Characters/Elecciones';
 import BarraVida from '../components/Ficha/BarraVida';
 import Combate from '../components/Ficha/Combate';
+import Compartir, { AvisoEliminar } from '../components/Ficha/Compartir';
 import Conjuros from '../components/Ficha/Conjuros';
 import Habilidades from '../components/Ficha/Habilidades';
 import Inventario from '../components/Ficha/Inventario';
@@ -251,24 +252,10 @@ function Numero({ nombre, valor, titulo, activo }) {
 
 function Acciones({ abiertas, pj, pide, envia, ocupado, onCompartido, onIr }) {
     const [abierto, setAbierto] = useState(null);
-    const [copiado, setCopiado] = useState(false);
-    const enlace = pj.compartido && `${window.location.origin}/compartido/${pj.compartido}`;
 
     async function duplica() {
         const res = await envia('post', '/duplicar');
         if (res) onIr(`/Personaje/${res.character.id}`);
-    }
-    async function comparte(metodo) {
-        const res = await pide(metodo, 'compartir');
-        if (res) onCompartido(res.token);
-    }
-    async function copia() {
-        try {
-            await navigator.clipboard.writeText(enlace);
-            setCopiado(true);
-        } catch {
-            setCopiado(false);
-        }
     }
     async function borra() {
         if (await envia('delete', '')) onIr('/dashboard');
@@ -284,28 +271,10 @@ function Acciones({ abiertas, pj, pide, envia, ocupado, onCompartido, onIr }) {
                 <button type="button" disabled={ocupado} onClick={duplica} className={botonCls}>Duplicar</button>
                 <button type="button" aria-expanded={abierto === 'borrar'} onClick={() => setAbierto(abierto === 'borrar' ? null : 'borrar')} className={botonCls}>Eliminar</button>
             </div>
-            {abierto === 'compartir' && (
-                <div className={`${cajaCls} p-3 space-y-2 text-xs max-md:text-sm text-suave`}>
-                    {enlace ? (
-                        <>
-                            <p>Quien tenga este enlace puede ver la ficha, sin tus notas y sin cambiar nada.</p>
-                            <input readOnly aria-label="Enlace de la ficha" value={enlace} onFocus={(e) => e.target.select()} className={inputCls} />
-                            <div className="flex gap-1.5">
-                                <button type="button" onClick={copia} className={botonCls}>{copiado ? 'Copiado' : 'Copiar enlace'}</button>
-                                <button type="button" disabled={ocupado} onClick={() => comparte('delete')} className={botonCls}>Dejar de compartir</button>
-                            </div>
-                        </>
-                    ) : (
-                        <>
-                            <p>Se crea un enlace para que cualquiera que lo tenga pueda ver la ficha, sin tus notas y sin cambiar nada.</p>
-                            <button type="button" disabled={ocupado} onClick={() => comparte('post')} className={botonCls}>Crear enlace</button>
-                        </>
-                    )}
-                </div>
-            )}
+            {abierto === 'compartir' && <Compartir pj={pj} pide={pide} ocupado={ocupado} onCompartido={onCompartido} />}
             {abierto === 'borrar' && (
                 <div className={`${cajaCls} p-3 space-y-2 text-xs max-md:text-sm text-suave`}>
-                    <p>{pj.name} dejará de aparecer entre tus personajes y su enlace compartido dejará de funcionar.</p>
+                    <AvisoEliminar nombre={pj.name} />
                     <div className="flex gap-1.5">
                         <button type="button" disabled={ocupado} onClick={borra} className={`${botonCls} !border-peligro-borde text-peligro`}>Eliminar personaje</button>
                         <button type="button" onClick={() => setAbierto(null)} className={botonCls}>Cancelar</button>

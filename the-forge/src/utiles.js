@@ -46,14 +46,17 @@ export function tiraFormula(formula, veces = 1) {
     return { total: total * Number(por), dados };
 }
 
-const SALVACIONES = { STR: 'Fuerza', DEX: 'Destreza', CON: 'Constitución', INT: 'Inteligencia', WIS: 'Sabiduría', CHA: 'Carisma' };
+const CARACTERISTICAS = { STR: 'Fuerza', DEX: 'Destreza', CON: 'Constitución', INT: 'Inteligencia', WIS: 'Sabiduría', CHA: 'Carisma' };
+
+// El manual las trae en inglés: "Strength" => Fuerza. Las de otros manuales se quedan como estén
+export const nombreDeCaracteristica = (nombre) => CARACTERISTICAS[nombre.slice(0, 3).toUpperCase()] ?? nombre;
 
 // Lo que tira un conjuro, en una línea y sin los números del personaje: "ataque a distancia · 1d10 fuego"
 export function resumenDeConjuro(datos) {
     if (!datos) return '';
     return [
         datos.ataque && (datos.ataque === 'cuerpo' ? 'ataque cuerpo a cuerpo' : 'ataque a distancia'),
-        datos.salvacion && `salvación de ${SALVACIONES[datos.salvacion]}`,
+        datos.salvacion && `salvación de ${CARACTERISTICAS[datos.salvacion]}`,
         datos.dano && [datos.dano, datos.tipo_dano].filter(Boolean).join(' '),
         datos.cura && `cura ${datos.cura}`,
     ].filter(Boolean).join(' · ');

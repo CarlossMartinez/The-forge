@@ -1,0 +1,3 @@
+@import "../../src/index.css";
+/* Las pantallas compartidas están fuera de esta carpeta */
+@source "../../src";

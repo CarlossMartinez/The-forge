@@ -56,6 +56,9 @@ jobs:
       - run: npm run build
         env:
           VITE_API_URL: http://localhost:8000/api
+      # La aplicación móvil: mismas cuentas que el servidor, copias compartidas y compilación
+      - run: npm test
+      - run: npm run build:movil
 
   el-compendio:
     name: El Compendio

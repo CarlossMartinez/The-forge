@@ -30,10 +30,12 @@ Route::get('/test', function () {
     return response()->json(['message' => 'API is working!'], 200);
 });
 // para autenticar
-Route::get('/auth/github', [AuthController::class, 'redirectToGithub']);
-Route::get('/auth/github/callback', [AuthController::class, 'handleGithubCallback']);
-Route::get('/auth/google', [AuthController::class, 'redirectToGoogle']);
-Route::get('/auth/google/callback', [AuthController::class, 'handleGoogleCallback']);
+Route::middleware('throttle:30,1')->group(function () {
+    Route::get('/auth/github', [AuthController::class, 'redirectToGithub']);
+    Route::get('/auth/github/callback', [AuthController::class, 'handleGithubCallback']);
+    Route::get('/auth/google', [AuthController::class, 'redirectToGoogle']);
+    Route::get('/auth/google/callback', [AuthController::class, 'handleGoogleCallback']);
+});
 
 // ================== COMPEDIUM ==================
 // ? Las lecturas son públicas (El Compendio se puede consultar sin cuenta).

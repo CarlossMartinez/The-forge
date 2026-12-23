@@ -14,7 +14,7 @@ class StoreManualRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'manual_code' => 'required|string|unique:manuals,manual_code',
+            'manual_code' => ['bail', 'required', 'string', 'max:255', 'regex:/^[A-Za-z0-9_-]+$/D', 'unique:manuals,manual_code'],
             'name'        => 'required|string',
             'description' => 'required|string',
             'system'      => 'sometimes|string',

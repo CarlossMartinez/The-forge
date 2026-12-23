@@ -18,6 +18,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'manual.owner' => \App\Http\Middleware\EnsureManualOwner::class,
         ]);
+        // No hay página de login en el back: sin sesión la API responde 401
+        $middleware->redirectGuestsTo(fn () => null);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(function ($request, $e) {

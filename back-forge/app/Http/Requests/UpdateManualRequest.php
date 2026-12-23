@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class UpdateManualRequest extends FormRequest
 {
@@ -18,7 +19,7 @@ class UpdateManualRequest extends FormRequest
         $manualCode = $manual instanceof \App\Models\Manual ? $manual->manual_code : $manual;
 
         return [
-            'name'        => 'sometimes|string|unique:manuals,name,' . $manualCode . ',manual_code',
+            'name'        => ['sometimes', 'string', Rule::unique('manuals', 'name')->ignore($manualCode, 'manual_code')],
             'description' => 'sometimes|string',
             'system'      => 'sometimes|string',
             'manual_type' => 'sometimes|string|in:Hombrew,Oficial,Premium',

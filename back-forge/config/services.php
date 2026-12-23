@@ -41,6 +41,12 @@ return [
     'redirect' => env('GITHUB_REDIRECT_URI'),
 ],
 
+    // Webs a las que vuelve el login (ver AuthController)
+    'fronts' => [
+        'forge'    => env('FRONTEND_URL', 'http://localhost:3000'),
+        'compedio' => env('COMPEDIO_URL', 'http://localhost:4200'),
+    ],
+
     'google' => [
         'client_id' => env('GOOGLE_CLIENT_ID'),
         'client_secret' => env('GOOGLE_CLIENT_SECRET'),

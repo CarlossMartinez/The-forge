@@ -7,6 +7,7 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Laravel\Socialite\Facades\Socialite;
 use Laravel\Socialite\Contracts\User as SocialUser;
+use RuntimeException;
 
 class AuthController extends Controller
 {
@@ -24,9 +25,7 @@ class AuthController extends Controller
      */
     private function urlFront(?string $app): string
     {
-        return $app === 'compedio'
-            ? env('COMPEDIO_URL', 'http://localhost:4200')
-            : env('FRONTEND_URL');
+        return config($app === 'compedio' ? 'services.fronts.compedio' : 'services.fronts.forge');
     }
 
     public function redirectToGithub(Request $request)
@@ -93,6 +92,11 @@ class AuthController extends Controller
         $columna = self::PROVEEDORES[$proveedor];
 
         $user = User::where($columna, $socialUser->getId())->first();
+
+        // ! Con un correo sin verificar se podría entrar en la cuenta de otro. GitHub solo devuelve verificados
+        if (!$user && $proveedor === 'google' && !($socialUser->user['email_verified'] ?? false)) {
+            throw new RuntimeException('El correo de Google no está verificado');
+        }
 
         if (!$user && $socialUser->getEmail()) {
             $user = User::where('email', $socialUser->getEmail())->first();

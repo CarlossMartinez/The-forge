@@ -50,7 +50,8 @@ return [
     |
     */
 
-    'expiration' => null,
+    // En minutos: a los 30 días hay que volver a entrar
+    'expiration' => (int) env('SANCTUM_EXPIRATION', 60 * 24 * 30),
 
     /*
     |--------------------------------------------------------------------------

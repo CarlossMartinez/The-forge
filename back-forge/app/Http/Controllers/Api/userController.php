@@ -49,7 +49,8 @@ class userController extends Controller
         try {
             $user = User::create($data);
         } catch (Exception $e) {
-            return response()->json(['message' => 'Error al crear el usuario', 'error' => $e->getMessage()], 500);
+            report($e);
+            return response()->json(['message' => 'Error al crear el usuario'], 500);
         }   
         return response()->json(['message' => 'Usuario creado exitosamente', 'user' => $user], 201); // El codigo 201 es para decir que se ha creado bien
     }
@@ -67,9 +68,9 @@ class userController extends Controller
                 'user' => new UserResource($user)
             ]);
         } catch (Exception $e) {
+            report($e);
             return response()->json([
-                'message' => 'Error al actualizar el usuario',
-                'error'   => $e->getMessage()
+                'message' => 'Error al actualizar el usuario'
             ], 500);
         }
     }
@@ -84,9 +85,9 @@ class userController extends Controller
             $user->delete();
             return (new UserResource($user))->additional(['msg' => 'Usuari eliminat correctament']);
         } catch (Exception $e) {
+            report($e);
             return response()->json([
-                'msg' => 'Aquest usuari no pot ser eliminat perquè està referenciat en altres taules',
-                'error' => $e->getMessage()
+                'msg' => 'Aquest usuari no pot ser eliminat perquè està referenciat en altres taules'
             ]);
         }
     }
@@ -103,7 +104,8 @@ class userController extends Controller
 
             return response()->json(['characters' => CharacterResource::collection($characters)->toArray(request())], 200);
         } catch (Exception $e) {
-            return response()->json(['message' => 'Error al obtener personajes del usuario', 'error' => $e->getMessage()], 500);
+            report($e);
+            return response()->json(['message' => 'Error al obtener personajes del usuario'], 500);
         }
     }
 

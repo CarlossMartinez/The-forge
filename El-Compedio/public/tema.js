@@ -7,7 +7,7 @@
     const elegido = localStorage.getItem('tema');
     const tema = elegido === 'claro' || elegido === 'oscuro' ? elegido : sistema.matches ? 'claro' : 'oscuro';
     document.documentElement.dataset.tema = tema;
-    document.querySelector('meta[name="theme-color"]').content = tema === 'claro' ? '#edf2f8' : '#0e1628';
+    document.querySelector('meta[name="theme-color"]').content = tema === 'claro' ? '#faf4ea' : '#1c1611';
   };
 
   window.aplicaTema();

@@ -1,14 +1,8 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import Navbar from '../components/NavBar/Navbar';
 import api from '../api';
-
-const cajaCls = 'bg-stone-900 border border-stone-800 rounded';
-const selectCls = 'w-full bg-stone-900 border border-stone-700 rounded px-3 py-2 text-sm text-stone-100 outline-none focus:border-amber-600 transition-colors cursor-pointer';
-
-const conSigno = (n) => (n >= 0 ? `+${n}` : `${n}`);
-const primerError = (e) =>
-    Object.values(e.response?.data?.errors ?? {})[0]?.[0] ?? e.response?.data?.message ?? 'No se pudo conectar con el servidor.';
+import { Aviso, BotonPunto, Opcion, Pagina, Seccion } from '../components/ui';
+import { cajaCls, conSigno, primerError, selectCls } from '../utiles';
 
 // Todo lo que se elige al subir. Se vacía al cambiar de clase o de subclase, porque cambian las opciones
 const SIN_ELEGIR = { hpMetodo: 'media', tirada: '', tipoMejora: 'caracteristicas', puntos: {}, dote: '', hechizos: [], olvidado: '' };
@@ -109,7 +103,7 @@ export default function LevelUp() {
         setGuardando(true);
         setError('');
         try {
-            const res = await api.post(`/characters/${id}/level-up`, {
+            await api.post(`/characters/${id}/level-up`, {
                 nivel: opciones.nivel_nuevo,
                 clase_id: clase.id,
                 subclass_id: peticion.subclase || null,
@@ -121,7 +115,7 @@ export default function LevelUp() {
                 hechizos: eleccion.hechizos,
                 hechizo_olvidado: eleccion.olvidado ? Number(eleccion.olvidado) : null,
             });
-            navigate(`/Personaje/${id}`, { replace: true, state: { character: res.data.character } });
+            navigate(`/Personaje/${id}`, { replace: true });
             window.scrollTo(0, 0);
         } catch (err) {
             setError(primerError(err));
@@ -296,46 +290,6 @@ export default function LevelUp() {
     );
 }
 
-function Pagina({ children }) {
-    return (
-        <div className="min-h-screen bg-stone-950 text-stone-200 antialiased">
-            <Navbar />
-            <main className="max-w-xl mx-auto p-4 space-y-5 pb-12">{children}</main>
-        </div>
-    );
-}
-
-function Seccion({ titulo, children }) {
-    return (
-        <section className="space-y-2">
-            <h2 className="text-xs text-stone-500 uppercase tracking-wider">{titulo}</h2>
-            {children}
-        </section>
-    );
-}
-
-function Opcion({ tipo, name, marcada, disabled, onChange, titulo, detalle, descripcion }) {
-    return (
-        <label className={`flex items-start gap-3 rounded border px-3 py-2 transition-colors ${marcada ? 'border-amber-700 bg-amber-950/20' : 'border-stone-800 bg-stone-900'} ${disabled ? 'opacity-40' : 'cursor-pointer hover:border-amber-700/60'}`}>
-            <input type={tipo} name={name} checked={marcada} disabled={disabled} onChange={onChange} className="accent-amber-600 mt-1" />
-            <span className="min-w-0">
-                <span className="text-stone-200 text-sm font-medium">{titulo}</span>
-                {detalle && <span className="text-stone-500 text-xs ml-2">{detalle}</span>}
-                {descripcion && <span className="block text-stone-500 text-xs mt-0.5 leading-relaxed">{descripcion}</span>}
-            </span>
-        </label>
-    );
-}
-
-function BotonPunto({ etiqueta, children, ...props }) {
-    return (
-        <button type="button" aria-label={etiqueta} {...props}
-            className="w-8 h-8 rounded bg-stone-950 border border-stone-800 text-stone-300 font-bold text-sm enabled:hover:border-amber-700 disabled:opacity-30 transition-colors">
-            {children}
-        </button>
-    );
-}
-
 function Cambio({ nombre, antes, despues }) {
     return (
         <span className={`${cajaCls} px-2.5 py-1 text-xs`}>
@@ -345,11 +299,6 @@ function Cambio({ nombre, antes, despues }) {
                 : <span className="text-stone-100 font-medium">{antes} → <span className="text-amber-500">{despues}</span></span>}
         </span>
     );
-}
-
-function Aviso({ tono, children }) {
-    const color = tono === 'error' ? 'border-red-800 bg-red-950/40 text-red-300' : 'border-amber-900 bg-amber-950/20 text-amber-200/80';
-    return <p role={tono === 'error' ? 'alert' : undefined} className={`rounded border px-3 py-2 text-xs leading-relaxed ${color}`}>{children}</p>;
 }
 
 function BotonVolver({ onClick }) {

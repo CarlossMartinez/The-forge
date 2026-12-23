@@ -1,0 +1,84 @@
+import Navbar from './NavBar/Navbar';
+import { cajaCls } from '../utiles';
+
+export function Pagina({ ancho = 'max-w-xl', children }) {
+    return (
+        <div className="min-h-screen bg-stone-950 text-stone-200 antialiased">
+            <Navbar />
+            <main className={`${ancho} mx-auto p-4 space-y-5 pb-12`}>{children}</main>
+        </div>
+    );
+}
+
+export function Seccion({ titulo, extra, children }) {
+    return (
+        <section className="space-y-2">
+            <div className="flex items-baseline justify-between gap-2">
+                <h2 className="text-xs text-stone-500 uppercase tracking-wider">{titulo}</h2>
+                {extra}
+            </div>
+            {children}
+        </section>
+    );
+}
+
+export function Opcion({ tipo, name, marcada, disabled, onChange, titulo, detalle, descripcion, children }) {
+    return (
+        <div className={`rounded border transition-colors ${marcada ? 'border-amber-700 bg-amber-950/20' : 'border-stone-800 bg-stone-900'} ${disabled ? 'opacity-40' : 'hover:border-amber-700/60'}`}>
+            <label className={`flex items-start gap-3 px-3 py-2 ${disabled ? '' : 'cursor-pointer'}`}>
+                <input type={tipo} name={name} checked={marcada} disabled={disabled} onChange={onChange} className="accent-amber-600 mt-1" />
+                <span className="min-w-0">
+                    <span className="text-stone-200 text-sm font-medium">{titulo}</span>
+                    {detalle && <span className="text-stone-500 text-xs ml-2">{detalle}</span>}
+                    {descripcion && <span className="block text-stone-400 text-xs mt-0.5 leading-relaxed">{descripcion}</span>}
+                </span>
+            </label>
+            {children}
+        </div>
+    );
+}
+
+export function BotonPunto({ etiqueta, children, ...props }) {
+    return (
+        <button type="button" aria-label={etiqueta} {...props}
+            className="w-8 h-8 shrink-0 rounded bg-stone-950 border border-stone-800 text-stone-300 font-bold text-sm enabled:hover:border-amber-700 disabled:opacity-30 transition-colors">
+            {children}
+        </button>
+    );
+}
+
+export function Aviso({ tono, children }) {
+    const color = tono === 'error' ? 'border-red-800 bg-red-950/40 text-red-300' : 'border-amber-900 bg-amber-950/20 text-amber-200/80';
+    return <div role={tono === 'error' ? 'alert' : undefined} className={`rounded border px-3 py-2 text-xs leading-relaxed ${color}`}>{children}</div>;
+}
+
+export function Campo({ etiqueta, children }) {
+    return (
+        <label className="block space-y-1">
+            <span className="text-xs text-stone-500">{etiqueta}</span>
+            {children}
+        </label>
+    );
+}
+
+export function Dato({ nombre, valor, detalle }) {
+    return (
+        <div className={`${cajaCls} px-2 py-2 text-center`}>
+            <p className="text-[10px] text-stone-500 uppercase tracking-wider">{nombre}</p>
+            <p className="text-lg font-bold text-stone-100">{valor}</p>
+            {detalle && <p className="text-[10px] text-stone-500">{detalle}</p>}
+        </div>
+    );
+}
+
+// Texto que se abre al pulsar: rasgos, conjuros...
+export function Desplegable({ titulo, detalle, abierto, children }) {
+    return (
+        <details open={abierto} className={`${cajaCls} group`}>
+            <summary className="px-3 py-2 cursor-pointer text-sm text-stone-200 font-medium">
+                {titulo}{detalle && <span className="text-stone-500 text-xs font-normal ml-2">{detalle}</span>}
+            </summary>
+            <div className="px-3 pb-3 text-xs text-stone-400 leading-relaxed whitespace-pre-line">{children}</div>
+        </details>
+    );
+}

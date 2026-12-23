@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use App\Models\User;
 use App\Models\Race;
@@ -68,6 +69,26 @@ class Character extends Model
             'hp_max'     => $hpMax,
             'hp_current' => min(max(0, $this->hp_current + $total), $hpMax + $despues->hpPorNivel() * $this->level),
         ]);
+    }
+
+    // Los PG de nivel 1 salen de la clase y de la Constitución con todos sus bonos
+    public function ponPGIniciales(): void
+    {
+        $ficha = new FichaCalculada($this, conObjetos: false);
+        $this->hp_max = max(1, $this->clases->first()->hit_die + $ficha->mod('CON'));
+        $this->hp_current = $this->hp_max + $ficha->hpPorNivel();
+    }
+
+    // Rasgos que dan la raza, la subraza, las clases y las subclases con el nivel que tiene
+    public function rasgosQueLeTocan(): Collection
+    {
+        $hasta = fn ($rasgos, int $nivel) => collect($rasgos)->filter(fn (Passive $p) => ($p->pivot->level_required ?? 1) <= $nivel);
+
+        return (new Collection($this->race?->passives))
+            ->concat($hasta($this->subrace?->passives, (int) $this->level))
+            ->concat($this->clases->flatMap(fn (Clase $c) => $hasta($c->passives, (int) $c->pivot->level)
+                ->concat($hasta($c->subclaseElegida()?->passives, (int) $c->pivot->level))))
+            ->unique('id')->values();
     }
 
     // Solo el dueño o un admin

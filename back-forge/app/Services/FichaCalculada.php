@@ -449,8 +449,11 @@ class FichaCalculada
 
     private function ataques(): array
     {
-        $armas = $this->equipados('dano');
-        $ataques = $armas->map(function (Item $arma) use ($armas) {
+        // Todas las que lleva: cambiar de arma es gratis. Las equipadas van primero
+        $armas = $this->pj->items->filter(fn (Item $i) => !empty($i->datos['dano']))
+            ->sortByDesc(fn (Item $i) => (int) $i->pivot->is_equipped)->values();
+        $enMano = $this->equipados('dano');
+        $ataques = $armas->map(function (Item $arma) use ($enMano) {
             $d = $arma->datos;
             $propiedades = $d['propiedades'] ?? [];
             $distancia = !empty($d['distancia']);
@@ -461,7 +464,7 @@ class FichaCalculada
                 default    => $this->mod('STR'),
             };
             $competente = $this->competenteCon($arma->name, $d['base'] ?? $arma->name, 'Armas ' . ($d['categoria'] ?? 'sencillas'));
-            $unaMano = !$distancia && !in_array('A dos manos', $propiedades, true) && $armas->count() === 1;
+            $unaMano = !$distancia && !in_array('A dos manos', $propiedades, true) && $enMano->where('id', '!=', $arma->id)->isEmpty();
             $vale = fn ($m) => match ($m['objetivo'] ?? null) {
                 'cuerpo'    => !$distancia,
                 'distancia' => $distancia,
@@ -482,6 +485,7 @@ class FichaCalculada
                 'alcance'     => $d['alcance'] ?? null,
                 'propiedades' => $propiedades,
                 'competente'  => $competente,
+                'equipada'    => (bool) $arma->pivot->is_equipped,
             ];
         })->all();
 
@@ -491,7 +495,7 @@ class FichaCalculada
         $ataques[] = [
             'nombre' => 'Golpe sin armas', 'ataque' => $mod + $this->competencia,
             'dano' => $dado ? "1d$dado" : '1', 'dano_versatil' => null, 'dano_bono' => $mod,
-            'tipo' => 'contundente', 'alcance' => null, 'propiedades' => [], 'competente' => true,
+            'tipo' => 'contundente', 'alcance' => null, 'propiedades' => [], 'competente' => true, 'equipada' => true,
         ];
 
         return $ataques;

@@ -6,11 +6,9 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Models\Character;
 use App\Models\Clase;
-use App\Models\Subclass;
 use App\Http\Requests\StoreCharacterRequest;
 use App\Http\Requests\UpdateCharacterRequest;
 use App\Http\Resources\CharacterResource;
-use App\Services\FichaCalculada;
 use App\Services\SubidaDeNivel;
 
 class characterController extends Controller
@@ -92,17 +90,13 @@ class characterController extends Controller
                 }
             }
 
-            $this->asignaFeatures($character);
+            $character->passives()->sync($character->rasgosQueLeTocan()->modelKeys());
             $character->sincronizaManuales($manuales);
 
-            // Los PG de nivel 1 salen de la clase y de la Constitución con todos sus bonos
             if ($character->suma_origen && (int) $character->level === 1) {
                 $personaje = Character::find($character->id);
-                $clase = $personaje->clases->first();
-                $ficha = new FichaCalculada($personaje, conObjetos: false);
-                $character->hp_max = max(1, $clase->hit_die + $ficha->mod('CON'));
-                $character->hp_current = $character->hp_max + $ficha->hpPorNivel();
-                $character->save();
+                $personaje->ponPGIniciales();
+                $personaje->save();
             }
 
             return $character;
@@ -166,41 +160,4 @@ class characterController extends Controller
             ->concat(collect($character->subrace?->passives)->filter(fn ($p) => ($p->pivot->level_required ?? 1) <= $character->level))
             ->pluck('id')->unique()->values()->all();
     }
-
-    private function asignaFeatures(Character $character): void
-    {
-        $level    = $character->level;
-        $passives = collect();
-
-        if ($character->race)
-            $passives = $passives->merge($character->race->passives);
-
-        if ($character->subrace)
-            $passives = $passives->merge(
-                $character->subrace->passives
-                    ->filter(fn($p) => ($p->pivot->level_required ?? 1) <= $level)
-            );
-
-        foreach ($character->clases as $clase) {
-            $charLevel = $clase->pivot->level ?? $level;
-            $passives  = $passives->merge(
-                $clase->passives
-                    ->filter(fn($p) => ($p->pivot->level_required ?? 1) <= $charLevel)
-            );
-        }
-
-        // La subclase está en el pivote character_clase
-        foreach ($character->clases as $clase) {
-            $subclase = Subclass::with('passives')->find($clase->pivot->subclass_id);
-            if ($subclase)
-                $passives = $passives->merge(
-                    $subclase->passives->filter(fn($p) => $p->pivot->level_required <= $clase->pivot->level)
-                );
-        }
-
-        $character->passives()->sync(
-            $passives->pluck('id')->unique()->values()->toArray()
-        );
-    }
 }
-

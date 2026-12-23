@@ -81,6 +81,23 @@ test('la ficha de un enano guerrero sale con todo calculado', function () {
         ->and(collect($f['elecciones'])->where('pendientes', '>', 0)->pluck('titulo')->sort()->values()->all())->toBe(['Herramienta de artesano', 'Idiomas']);
 });
 
+test('la vista previa da los mismos números que el personaje guardado y no guarda nada', function () {
+    $datos = [
+        'clase_id' => ($this->id)('clases', 'Hechicero'), 'subclass_id' => ($this->id)('subclasses', 'Linaje dracónico'),
+        'race_id' => ($this->id)('races', 'Semielfo'), 'background_id' => ($this->id)('backgrounds', 'Acólito'),
+        'elecciones' => ['raza:' . ($this->id)('races', 'Semielfo') . ':caracteristicas' => ['DEX', 'CON']],
+        'stats' => ($this->stats)(['CHA' => 15, 'DEX' => 14, 'CON' => 13]),
+        'equipo' => [['id' => ($this->id)('items', 'Daga'), 'cantidad' => 2, 'equipado' => true]],
+    ];
+    $previa = $this->postJson('/api/creacion/ficha', $datos)->assertOk()->json('ficha');
+    expect(Character::where('user_id', $this->yo->id)->count())->toBe(0)
+        ->and($previa['hp_max'])->toBe(6 + 2 + 1)
+        ->and($previa['ca']['total'])->toBe(13 + 2);
+
+    $guardada = $this->postJson('/api/characters', ['name' => 'Pj', 'suma_origen' => true, ...$datos])->assertCreated()->json('ficha');
+    expect($guardada)->toBe($previa);
+});
+
 test('el bárbaro y el monje calculan su CA sin armadura', function () {
     $stats = ['DEX' => 14, 'CON' => 16, 'WIS' => 16];
     $ca = fn ($clase) => ($this->crear)($clase, $stats, ['equipo' => [['id' => ($this->id)('items', 'Escudo'), 'equipado' => true]]])

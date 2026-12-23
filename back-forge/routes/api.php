@@ -216,6 +216,7 @@ Route::middleware('auth:sanctum')->group(function () {
 
     // Creación por pasos
     Route::get('/creacion', [CreacionController::class, 'index']);
+    Route::post('/creacion/ficha', [CreacionController::class, 'ficha']);
     Route::get('/creacion/clase', [CreacionController::class, 'clase']);
 
     // Lo que se hace con la ficha durante la partida. Solo el dueño o un admin (ver FichaController)

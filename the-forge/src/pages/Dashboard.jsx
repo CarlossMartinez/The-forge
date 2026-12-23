@@ -40,7 +40,7 @@ export default function Dashboard() {
                             </p>
                             {/* El texto se adapta de text-xl en móvil a text-2xl en pantallas sm en adelante */}
                             <h1 className="text-xl sm:text-2xl font-bold text-stone-100 break-words">
-                                {user?.name}
+                                {user?.username}
                             </h1>
                             <p className="text-stone-400 text-xs sm:text-sm mt-1">
                                 {characters.length > 0
@@ -60,7 +60,7 @@ export default function Dashboard() {
                             <div className="text-4xl sm:text-5xl">⚔️</div>
                             <p className="text-stone-400 text-xs sm:text-sm">No tienes personajes todavía.</p>
                             <button
-                                onClick={() => navigate('/characters/new')}
+                                onClick={() => navigate('/nuevoPersonaje')}
                                 className="text-xs border border-amber-700 text-amber-600 rounded px-4 py-2.5 sm:py-2 hover:bg-amber-700 hover:text-black transition-colors w-full sm:w-auto max-w-xs"
                             >
                                 Crear personaje

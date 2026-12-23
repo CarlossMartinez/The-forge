@@ -1,0 +1,68 @@
+import { useState } from 'react';
+import api from '../../api';
+import { botonCls, inputCls, MONEDAS, primerError } from '../../utiles';
+import BuscadorObjetos from '../Characters/BuscadorObjetos';
+import { Aviso, BotonPunto, Campo, Desplegable, Seccion } from '../ui';
+
+export default function Inventario({ pj, pide, guarda, ocupado }) {
+    const [catalogo, setCatalogo] = useState(null);
+    const [error, setError] = useState('');
+    const { carga, ca } = pj.ficha;
+
+    async function abre() {
+        setError('');
+        try {
+            setCatalogo((await api.get('/creacion')).data.objetos);
+        } catch (e) {
+            setError(primerError(e));
+        }
+    }
+
+    function guardaMoneda(clave, texto) {
+        const valor = Math.max(0, Math.floor(Number(texto) || 0));
+        if (valor !== (pj.monedas[clave] ?? 0)) guarda({ monedas: { ...pj.monedas, [clave]: valor } });
+    }
+
+    return (
+        <div className="space-y-5">
+            <Seccion titulo="Dinero">
+                <div className="grid grid-cols-5 gap-1.5">
+                    {MONEDAS.map(([clave, nombre]) => (
+                        <Campo key={clave} etiqueta={nombre}>
+                            <input key={pj.monedas[clave] ?? 0} type="number" min={0} defaultValue={pj.monedas[clave] ?? 0} onBlur={(e) => guardaMoneda(clave, e.target.value)} className={`${inputCls} !px-1 text-center`} />
+                        </Campo>
+                    ))}
+                </div>
+            </Seccion>
+
+            <Seccion titulo="Objetos" extra={<span className={`text-xs ${carga.actual > carga.maxima ? 'text-orange-400' : 'text-stone-500'}`}>{carga.actual} de {carga.maxima} lb</span>}>
+                {ca.sin_competencia.length > 0 && <Aviso>No tienes competencia con {ca.sin_competencia.join(' ni con ')}: tienes desventaja con Fuerza y Destreza y no puedes lanzar conjuros.</Aviso>}
+                {pj.items.length === 0 && <p className="text-sm text-stone-400">No llevas nada encima.</p>}
+                {pj.items.map((o) => {
+                    const puesto = o.datos?.dano || o.datos?.armadura || o.modificadores?.length;
+                    return (
+                        <Desplegable key={o.id} titulo={o.name} detalle={[o.quantity > 1 && `×${o.quantity}`, o.is_equipped && 'equipado', o.is_attuned && 'sintonizado'].filter(Boolean).join(' · ')}>
+                            <p>{o.description}</p>
+                            <div className="flex flex-wrap items-center gap-2 mt-2">
+                                <BotonPunto etiqueta={`Uno menos de ${o.name}`} disabled={o.quantity <= 1 || ocupado} onClick={() => pide('put', `objetos/${o.id}`, { cantidad: o.quantity - 1 })}>-</BotonPunto>
+                                <span className="text-stone-200 w-6 text-center">{o.quantity}</span>
+                                <BotonPunto etiqueta={`Uno más de ${o.name}`} disabled={ocupado} onClick={() => pide('put', `objetos/${o.id}`, { cantidad: o.quantity + 1 })}>+</BotonPunto>
+                                {puesto && <button type="button" disabled={ocupado} className={botonCls} onClick={() => pide('put', `objetos/${o.id}`, { equipado: !o.is_equipped })}>{o.is_equipped ? 'Guardar' : 'Equipar'}</button>}
+                                {o.datos?.sintonizacion && <button type="button" disabled={ocupado} className={botonCls} onClick={() => pide('put', `objetos/${o.id}`, { sintonizado: !o.is_attuned })}>{o.is_attuned ? 'Dejar de sintonizar' : 'Sintonizar'}</button>}
+                                <button type="button" disabled={ocupado} className="text-red-400 underline" onClick={() => pide('delete', `objetos/${o.id}`)}>Quitar</button>
+                            </div>
+                            {o.datos?.sintonizacion && !(o.is_attuned && o.is_equipped) && o.modificadores?.length > 0 && <p className="mt-2 text-stone-500">Tiene efecto cuando está equipado y sintonizado.</p>}
+                        </Desplegable>
+                    );
+                })}
+            </Seccion>
+
+            {error && <Aviso tono="error">{error}</Aviso>}
+            {!catalogo ? <button type="button" onClick={abre} className={botonCls}>Añadir objetos</button> : (
+                <Seccion titulo="Añadir objetos" extra={<button type="button" onClick={() => setCatalogo(null)} className="text-xs text-stone-500">Cerrar</button>}>
+                    <BuscadorObjetos objetos={catalogo} accion="Añadir" onElige={(o) => pide('post', 'objetos', { item_id: o.id })} />
+                </Seccion>
+            )}
+        </div>
+    );
+}

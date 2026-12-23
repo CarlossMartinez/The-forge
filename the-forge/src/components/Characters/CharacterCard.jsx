@@ -7,7 +7,7 @@ export default function CharacterCard({ character }) {
     return (
         <>
             <div
-                onClick={() => navigate(`/Personaje/${character.id}`, { state: { character } })}
+                onClick={() => navigate(`/Personaje/${character.id}`)}
                 className="bg-stone-900 border border-stone-700 hover:border-amber-700 rounded-xl p-4 cursor-pointer transition-colors flex gap-3 items-start"
             >
                 {character.image

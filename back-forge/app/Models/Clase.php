@@ -34,7 +34,7 @@ class Clase extends Model
      * ? caster: full, half, third, pact (brujo) o null · multiclass: grupos de mínimos, basta con cumplir uno
      * ? spell_mode: known (conocidos), spellbook (libro) o prepared (prepara de toda su lista)
      * ? cantrips, spells y escalas: tablas por escalones (ver Dnd5e::escalon); null es "sin límite"
-     * ? equipo: grupos de alternativas para empezar, [[{"nombre": 1}, ...], ...] · oro: dados para empezar con dinero ("5d4")
+     * ? equipo: grupos de alternativas para empezar, [[{"nombre": 1}, ...], ...] · oro: dados para empezar con dinero ("5d4" o "5d4x10")
      */
     public function reglas(): array
     {

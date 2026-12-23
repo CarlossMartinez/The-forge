@@ -1,7 +1,7 @@
-<header class="mb-8 flex flex-wrap items-start justify-between gap-4 border-b border-stone-800 pb-8">
+<header class="mb-8 flex flex-wrap items-start justify-between gap-4 border-b border-borde pb-8">
   <div>
-    <h1 class="font-serif text-3xl font-bold leading-tight text-stone-100 sm:text-4xl">Mis manuales</h1>
-    <p class="mt-4 leading-relaxed text-stone-400">Lo que añadas aquí se puede elegir al crear personajes en The Forge, mientras el manual esté activo.</p>
+    <h1 class="font-serif text-3xl font-bold leading-tight text-titulo sm:text-4xl">Mis manuales</h1>
+    <p class="mt-4 leading-relaxed text-suave">Lo que añadas aquí se puede elegir al crear personajes en The Forge, mientras el manual esté activo.</p>
   </div>
   <a routerLink="/editor/nuevo" class="btn-primario">+ Nuevo manual</a>
 </header>
@@ -22,7 +22,7 @@
   </div>
 } @else if (manuales().length === 0) {
   <div class="card text-center">
-    <p class="text-stone-400">Todavía no has creado ningún manual.</p>
+    <p class="text-suave">Todavía no has creado ningún manual.</p>
     <a routerLink="/editor/nuevo" class="btn-secundario mt-4">Crear mi primer manual</a>
   </div>
 } @else {
@@ -31,27 +31,27 @@
       <article class="card flex min-w-0 flex-col">
         <div class="flex items-start justify-between gap-2">
           <div class="min-w-0">
-            <p class="font-mono text-xs text-amber-600">{{ manual.manual_code }}</p>
-            <h2 class="mt-1 font-serif text-xl font-bold" [class]="manual.is_active ? 'text-stone-100' : 'text-stone-400'">{{ manual.name }}</h2>
+            <p class="font-mono text-xs text-acento">{{ manual.manual_code }}</p>
+            <h2 class="mt-1 font-serif text-xl font-bold" [class]="manual.is_active ? 'text-titulo' : 'text-suave'">{{ manual.name }}</h2>
           </div>
           <span class="badge shrink-0"
-            [class]="manual.is_active ? 'border-emerald-800 text-emerald-400' : 'border-stone-700 text-stone-400'">
+            [class]="manual.is_active ? 'border-exito-borde bg-exito-fondo text-exito' : 'border-borde-fuerte text-suave'">
             {{ manual.is_active ? 'Activo' : 'Inactivo' }}
           </span>
         </div>
 
         <div class="mt-3 flex flex-wrap gap-2">
-          <span class="badge border-amber-800/60 text-amber-500">{{ etiquetaTipo(manual.manual_type) }}</span>
-          <span class="badge border-stone-700 text-stone-400">{{ manual.system }}</span>
+          <span class="badge border-acento-borde bg-acento-fondo text-acento">{{ etiquetaTipo(manual.manual_type) }}</span>
+          <span class="badge border-borde-fuerte text-suave">{{ manual.system }}</span>
         </div>
 
-        <p class="mt-3 line-clamp-3 flex-1 text-sm leading-relaxed text-stone-400">{{ manual.description }}</p>
+        <p class="mt-3 line-clamp-3 flex-1 text-sm leading-relaxed text-suave">{{ manual.description }}</p>
 
-        <div class="mt-5 flex flex-wrap items-center gap-2 border-t border-stone-800 pt-4">
+        <div class="mt-5 flex flex-wrap items-center gap-2 border-t border-borde pt-4">
           <a [routerLink]="['/editor', manual.manual_code]" class="btn-primario">Abrir</a>
           <a [routerLink]="['/editor', manual.manual_code, 'editar']" class="btn-icono">Editar datos</a>
           <button type="button" class="btn-icono" (click)="cambiarEstado(manual)">{{ manual.is_active ? 'Desactivar' : 'Activar' }}</button>
-          <button type="button" class="btn-icono ml-auto text-red-400 hover:text-red-300" (click)="aEliminar.set(manual)">Eliminar</button>
+          <button type="button" class="btn-icono ml-auto text-peligro hover:text-peligro" (click)="aEliminar.set(manual)">Eliminar</button>
         </div>
       </article>
     }

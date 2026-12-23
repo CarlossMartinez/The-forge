@@ -1,23 +1,24 @@
-<header class="border-b border-stone-800 bg-stone-950/90 backdrop-blur sticky top-0 z-20">
-  <nav class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 max-md:py-1">
-    <a routerLink="/" class="inline-flex shrink-0 items-center max-md:min-h-11 font-serif text-base sm:text-lg font-bold uppercase tracking-wide text-amber-500">El Compendio</a>
+<header class="border-b border-borde bg-fondo/90 backdrop-blur sticky top-0 z-20">
+  <nav class="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-3 max-md:py-1">
+    <a routerLink="/" class="inline-flex shrink-0 items-center max-md:min-h-11 font-serif text-base max-[359px]:text-sm sm:text-lg font-bold uppercase tracking-wide text-acento">El Compendio</a>
 
-    <div class="flex items-center gap-3 text-sm whitespace-nowrap sm:gap-5">
-      <a routerLink="/" [routerLinkActiveOptions]="{ exact: true }" routerLinkActive="text-amber-400"
-        class="hidden text-stone-400 hover:text-stone-100 sm:inline">Todos los manuales</a>
+    <div class="flex items-center gap-2 text-sm whitespace-nowrap sm:gap-5">
+      <a routerLink="/" [routerLinkActiveOptions]="{ exact: true }" routerLinkActive="text-acento"
+        class="hidden text-suave hover:text-titulo sm:inline">Todos los manuales</a>
 
       @if (auth.usuario(); as user) {
-        <a routerLink="/editor" routerLinkActive="text-amber-400" class="inline-flex items-center text-stone-400 hover:text-stone-100 max-md:min-h-11">Mis manuales</a>
+        <a routerLink="/editor" routerLinkActive="text-acento" class="inline-flex items-center text-suave hover:text-titulo max-md:min-h-11">Mis manuales</a>
         <div class="hidden items-center gap-2 sm:flex">
           @if (user.image) {
-            <img [src]="user.image" alt="" class="h-7 w-7 rounded-full border border-stone-700" />
+            <img [src]="user.image" alt="" class="h-7 w-7 rounded-full border border-borde-fuerte" />
           }
-          <span class="text-stone-300">{{ user.username }}</span>
+          <span class="text-texto">{{ user.username }}</span>
         </div>
-        <button (click)="auth.logout()" class="text-xs uppercase tracking-wider text-stone-400 hover:text-red-400 max-md:min-h-11">Salir</button>
+        <button (click)="auth.logout()" class="text-xs uppercase tracking-wider text-suave hover:text-peligro max-md:min-h-11">Salir</button>
       } @else {
         <a routerLink="/login" class="btn-secundario">Iniciar sesión</a>
       }
+      <app-selector-tema class="max-md:-mr-3" />
     </div>
   </nav>
 </header>

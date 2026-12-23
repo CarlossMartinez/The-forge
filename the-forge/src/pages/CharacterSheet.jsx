@@ -100,7 +100,7 @@ export default function CharacterSheet() {
         if (window.matchMedia('(width < 48rem)').matches) window.scrollTo(0, 0);
     }
 
-    if (!pj) return <Pagina ancho="max-w-3xl">{error ? <Aviso tono="error">{error}</Aviso> : <p className="text-stone-500 text-sm text-center py-24">Cargando la ficha…</p>}</Pagina>;
+    if (!pj) return <Pagina ancho="max-w-3xl">{error ? <Aviso tono="error">{error}</Aviso> : <p className="text-tenue text-sm text-center py-24">Cargando la ficha…</p>}</Pagina>;
 
     const f = pj.ficha;
     const pendientes = f.elecciones.filter((e) => e.pendientes > 0);
@@ -110,25 +110,25 @@ export default function CharacterSheet() {
 
     return (
         <Pagina ancho="max-w-3xl">
-            <header className="flex items-center gap-4 max-md:gap-3 md:border-b border-stone-800 md:pb-4">
+            <header className="flex items-center gap-4 max-md:gap-3 md:border-b border-borde md:pb-4">
                 {pj.image
-                    ? <img src={pj.image} className="w-16 h-16 max-md:w-12 max-md:h-12 shrink-0 rounded-full object-cover border border-stone-700" alt="" />
-                    : <div className="w-16 h-16 max-md:w-12 max-md:h-12 shrink-0 rounded-full bg-stone-900 border border-stone-700 flex items-center justify-center text-xl font-bold text-stone-400">{pj.name[0]}</div>}
+                    ? <img src={pj.image} className="w-16 h-16 max-md:w-12 max-md:h-12 shrink-0 rounded-full object-cover border border-borde-fuerte" alt="" />
+                    : <div className="w-16 h-16 max-md:w-12 max-md:h-12 shrink-0 rounded-full bg-acento-fondo border border-acento-borde flex items-center justify-center text-xl font-bold text-acento">{pj.name[0]}</div>}
                 <div className="min-w-0 flex-1">
-                    <h1 className="text-xl font-bold text-stone-100 break-words">{pj.name}</h1>
-                    <p className="text-stone-400 text-xs mt-0.5">{[nombreClases(pj), pj.subclass_name].filter(Boolean).join(' · ')}</p>
-                    <p className="text-stone-500 text-xs">{[pj.subrace_name ?? pj.race?.name, pj.background?.name, pj.alignment].filter(Boolean).join(' · ')}</p>
+                    <h1 className="text-xl font-bold text-titulo break-words">{pj.name}</h1>
+                    <p className="text-suave text-xs mt-0.5">{[nombreClases(pj), pj.subclass_name].filter(Boolean).join(' · ')}</p>
+                    <p className="text-tenue text-xs">{[pj.subrace_name ?? pj.race?.name, pj.background?.name, pj.alignment].filter(Boolean).join(' · ')}</p>
                 </div>
-                {pj.level < 20 && <Link to={`/Personaje/${id}/subir-nivel`} className="max-md:hidden shrink-0 px-3 py-2 border border-amber-700 text-amber-600 rounded-lg text-xs font-medium hover:bg-amber-700 hover:text-black transition-colors">Subir de nivel</Link>}
-                <button type="button" aria-label="Más acciones" aria-expanded={menu} onClick={() => setMenu(!menu)} className={`md:hidden shrink-0 w-11 h-11 rounded border text-xl leading-none ${menu ? 'border-amber-700 text-amber-500' : 'border-stone-700 text-stone-300'}`}>⋯</button>
+                {pj.level < 20 && <Link to={`/Personaje/${id}/subir-nivel`} className="max-md:hidden shrink-0 px-3 py-2 bg-acento-solido text-sobre-acento rounded-lg text-xs font-semibold hover:bg-acento-solido-vivo transition-colors">Subir de nivel</Link>}
+                <button type="button" aria-label="Más acciones" aria-expanded={menu} onClick={() => setMenu(!menu)} className={`md:hidden shrink-0 w-11 h-11 rounded border text-xl leading-none ${menu ? 'border-acento-borde text-acento' : 'border-borde-fuerte text-texto'}`}>⋯</button>
             </header>
 
             <Acciones abiertas={menu} pj={pj} pide={pide} envia={envia} ocupado={ocupado} onCompartido={(compartido) => setPj({ ...pj, compartido })}
                 onIr={(ruta) => navigate(ruta)} />
 
             {/* Lo que se mira a cada momento, siempre a la vista en el móvil */}
-            <div className="md:hidden sticky top-14 z-10 -mx-4 px-4 py-2 bg-stone-950 border-y border-stone-800 grid grid-cols-[1.5fr_1fr_1fr_1fr_1fr] gap-1 text-center">
-                <Vital nombre="PG" valor={<>{pj.hp_current}<span className="text-xs font-normal text-stone-500">/{f.hp_max}</span>{pj.hp_temp > 0 && <span className="text-xs text-sky-400"> +{pj.hp_temp}</span>}</>}
+            <div className="md:hidden sticky top-14 z-10 -mx-4 px-4 py-2 bg-fondo border-y border-borde grid grid-cols-[1.5fr_1fr_1fr_1fr_1fr] gap-1 text-center">
+                <Vital nombre="PG" valor={<>{pj.hp_current}<span className="text-xs font-normal text-tenue">/{f.hp_max}</span>{pj.hp_temp > 0 && <span className="text-xs text-magia"> +{pj.hp_temp}</span>}</>}
                     etiqueta={`Puntos de golpe: ${pj.hp_current} de ${f.hp_max}`} rojo={pj.hp_current <= f.hp_max * 0.3} onClick={() => abre('combate')} />
                 <Vital nombre="CA" valor={f.ca.total} />
                 <Vital nombre="Inic." valor={conSigno(f.iniciativa)} etiqueta={`Tirar iniciativa, ${conSigno(f.iniciativa)}`} onClick={() => tira('Iniciativa', f.iniciativa)} />
@@ -143,10 +143,10 @@ export default function CharacterSheet() {
 
             <div className={`grid grid-cols-3 sm:grid-cols-6 gap-1.5 ${enMovil('habilidades')}`}>
                 {Object.entries(f.caracteristicas).map(([siglas, c]) => (
-                    <button key={siglas} type="button" onClick={() => tira(c.nombre, c.mod)} aria-label={`Tirar ${c.nombre}, ${conSigno(c.mod)}`} className={`${cajaCls} p-2 text-center hover:border-amber-700/60 transition-colors`}>
-                        <p className="text-[10px] max-md:text-xs text-stone-500">{c.nombre}</p>
-                        <p className="text-xl font-bold text-stone-100">{conSigno(c.mod)}</p>
-                        <p className="text-xs text-stone-400">{c.valor}</p>
+                    <button key={siglas} type="button" onClick={() => tira(c.nombre, c.mod)} aria-label={`Tirar ${c.nombre}, ${conSigno(c.mod)}`} className={`${cajaCls} p-2 text-center hover:border-acento-borde transition-colors`}>
+                        <p className="text-[11px] max-md:text-xs text-tenue">{c.nombre}</p>
+                        <p className="text-xl font-bold text-acento">{conSigno(c.mod)}</p>
+                        <p className="text-xs text-suave">{c.valor}</p>
                     </button>
                 ))}
             </div>
@@ -158,16 +158,16 @@ export default function CharacterSheet() {
                 <Numero nombre="Competencia" valor={conSigno(f.competencia)} />
                 <button type="button" disabled={ocupado} aria-pressed={pj.inspiracion} onClick={() => guarda({ inspiracion: !pj.inspiracion })}><Numero nombre="Inspiración" valor={pj.inspiracion ? 'Sí' : 'No'} activo={pj.inspiracion} /></button>
             </div>
-            {!f.ca.manual && <p className={`text-xs text-stone-500 md:!mt-2 ${enMovil('combate')}`}>CA: {f.ca.desglose.filter((d) => d.valor).map((d) => `${d.nombre} ${d.valor}`).join(', ')}.</p>}
+            {!f.ca.manual && <p className={`text-xs text-tenue md:!mt-2 ${enMovil('combate')}`}>CA: {f.ca.desglose.filter((d) => d.valor).map((d) => `${d.nombre} ${d.valor}`).join(', ')}.</p>}
 
-            <p className={`md:hidden text-sm text-stone-400 ${enMovil('habilidades')}`}>Competencia {conSigno(f.competencia)} · Percepción pasiva {f.percepcion_pasiva}</p>
+            <p className={`md:hidden text-sm text-suave ${enMovil('habilidades')}`}>Competencia {conSigno(f.competencia)} · Percepción pasiva {f.percepcion_pasiva}</p>
 
             <div className={enMovil('combate')}><BarraVida pj={pj} guarda={guarda} descansa={descansa} ocupado={ocupado} /></div>
 
-            <div role="tablist" aria-label="Partes de la ficha" className="max-md:hidden flex gap-1 overflow-x-auto border-b border-stone-800">
+            <div role="tablist" aria-label="Partes de la ficha" className="max-md:hidden flex gap-1 overflow-x-auto border-b border-borde">
                 {visibles.map(([clave, nombre]) => (
                     <button key={clave} role="tab" type="button" aria-selected={pestana === clave} onClick={() => setPestana(clave)}
-                        className={`px-3 py-2 text-sm whitespace-nowrap border-b-2 transition-colors ${pestana === clave ? 'border-amber-600 text-amber-500' : 'border-transparent text-stone-400 hover:text-stone-200'}`}>
+                        className={`px-3 py-2 text-sm whitespace-nowrap border-b-2 transition-colors ${pestana === clave ? 'border-acento text-acento' : 'border-transparent text-suave hover:text-texto'}`}>
                         {nombre}
                     </button>
                 ))}
@@ -184,12 +184,12 @@ export default function CharacterSheet() {
                             <Seccion titulo="Por elegir"><div className="space-y-5"><Elecciones lista={pendientes} disabled={ocupado} onElige={(clave, elegido) => pide('put', 'elecciones', { clave, elegido })} /></div></Seccion>
                         )}
                         <Seccion titulo="Rasgos y dotes">
-                            {pj.passives.length + pj.feats.length === 0 && <p className="text-sm text-stone-400">Todavía no tiene rasgos.</p>}
+                            {pj.passives.length + pj.feats.length === 0 && <p className="text-sm text-suave">Todavía no tiene rasgos.</p>}
                             {[...pj.feats.map((r) => ({ ...r, dote: true })), ...pj.passives].map((r) => <Desplegable key={`${r.dote ? 'd' : 'r'}${r.id}`} titulo={r.name} detalle={r.dote && 'Dote'}>{r.description}</Desplegable>)}
                         </Seccion>
                         {f.elecciones.some((e) => !e.pendientes) && (
                             <details>
-                                <summary className="text-xs max-md:text-sm max-md:py-3 text-stone-500 cursor-pointer">Cambiar lo que ya has elegido</summary>
+                                <summary className="text-xs max-md:text-sm max-md:py-3 text-tenue cursor-pointer">Cambiar lo que ya has elegido</summary>
                                 <div className="space-y-5 pt-3"><Elecciones lista={f.elecciones.filter((e) => !e.pendientes)} disabled={ocupado} onElige={(clave, elegido) => pide('put', 'elecciones', { clave, elegido })} /></div>
                             </details>
                         )}
@@ -198,26 +198,26 @@ export default function CharacterSheet() {
                 {pestana === 'historia' && <Historia pj={pj} guarda={guarda} />}
             </div>
 
-            <div className="fixed inset-x-0 bottom-0 bg-stone-950 border-t border-stone-800 z-10 max-md:pb-[env(safe-area-inset-bottom)]">
+            <div className="fixed inset-x-0 bottom-0 bg-fondo border-t border-borde z-10 max-md:pb-[env(safe-area-inset-bottom)]">
                 {/* Aquí se ve desde cualquier parte de la ficha */}
                 {error && (
                     <div className="max-w-3xl mx-auto px-4 pt-2 flex items-start gap-2">
                         <div className="flex-1 min-w-0"><Aviso tono="error">{error}</Aviso></div>
-                        <button type="button" aria-label="Cerrar el aviso" onClick={() => setError('')} className="shrink-0 w-8 h-8 max-md:w-11 max-md:h-11 text-stone-400 hover:text-stone-100">✕</button>
+                        <button type="button" aria-label="Cerrar el aviso" onClick={() => setError('')} className="shrink-0 w-8 h-8 max-md:w-11 max-md:h-11 text-suave hover:text-titulo">✕</button>
                     </div>
                 )}
                 <div className="max-w-3xl mx-auto px-4 py-2 flex items-center justify-between gap-3">
-                    <p role="status" className="min-w-0 text-sm text-stone-400 max-md:leading-tight max-md:max-h-24 max-md:overflow-y-auto break-words">
-                        {tirada ? <>{tirada.nombre}: <b className={`text-lg ${tirada.critico ? 'text-emerald-400' : tirada.pifia ? 'text-red-400' : 'text-amber-500'}`}>{tirada.total}</b> <span className="text-xs">{tirada.detalle}{tirada.critico && ' · 20 natural'}{tirada.pifia && ' · 1 natural'}{tirada.mitad != null && ` · la mitad: ${tirada.mitad}`}</span></> : 'Pulsa un número para tirar'}
+                    <p role="status" className="min-w-0 text-sm text-suave max-md:leading-tight max-md:max-h-24 max-md:overflow-y-auto break-words">
+                        {tirada ? <>{tirada.nombre}: <b className={`text-lg ${tirada.critico ? 'text-exito' : tirada.pifia ? 'text-peligro' : 'text-acento'}`}>{tirada.total}</b> <span className="text-xs">{tirada.detalle}{tirada.critico && ' · 20 natural'}{tirada.pifia && ' · 1 natural'}{tirada.mitad != null && ` · la mitad: ${tirada.mitad}`}</span></> : 'Pulsa un número para tirar'}
                     </p>
                     <select aria-label="Cómo tiras el d20" value={modo} onChange={(e) => setModo(e.target.value)} className={`${selectCls} !w-auto shrink-0`}>
                         <option value="normal">Normal</option><option value="ventaja">Ventaja</option><option value="desventaja">Desventaja</option>
                     </select>
                 </div>
-                <div role="tablist" aria-label="Partes de la ficha" className="md:hidden flex border-t border-stone-800">
+                <div role="tablist" aria-label="Partes de la ficha" className="md:hidden flex border-t border-borde">
                     {visibles.map(([clave, , corto, icono]) => (
                         <button key={clave} role="tab" type="button" aria-selected={pestana === clave} onClick={() => abre(clave)}
-                            className={`flex-1 min-w-0 min-h-14 flex flex-col items-center justify-center gap-0.5 text-[11px] ${pestana === clave ? 'text-amber-500 bg-amber-950/20' : 'text-stone-400'}`}>
+                            className={`flex-1 min-w-0 min-h-14 flex flex-col items-center justify-center gap-0.5 text-[11px] ${pestana === clave ? 'text-acento bg-acento-fondo' : 'text-suave'}`}>
                             <svg aria-hidden="true" viewBox="0 0 24 24" className="w-5 h-5 fill-none stroke-current stroke-[1.6]" strokeLinecap="round" strokeLinejoin="round"><path d={icono} /></svg>
                             {corto}
                         </button>
@@ -231,20 +231,20 @@ export default function CharacterSheet() {
 function Vital({ nombre, valor, etiqueta, activo, rojo, onClick, disabled }) {
     const contenido = (
         <>
-            <span className="block text-[11px] leading-tight text-stone-500">{nombre}</span>
-            <span className={`block text-base font-bold leading-tight whitespace-nowrap ${rojo ? 'text-red-400' : activo ? 'text-amber-500' : 'text-stone-100'}`}>{valor}</span>
+            <span className="block text-[11px] leading-tight text-tenue">{nombre}</span>
+            <span className={`block text-base font-bold leading-tight whitespace-nowrap ${rojo ? 'text-peligro' : activo ? 'text-acento' : 'text-titulo'}`}>{valor}</span>
         </>
     );
     return onClick
-        ? <button type="button" aria-label={etiqueta} aria-pressed={activo} disabled={disabled} onClick={onClick} className="min-h-11 rounded border border-stone-800 bg-stone-900 active:border-amber-700">{contenido}</button>
+        ? <button type="button" aria-label={etiqueta} aria-pressed={activo} disabled={disabled} onClick={onClick} className="min-h-11 rounded border border-borde bg-panel active:border-acento-borde">{contenido}</button>
         : <div className="min-h-11 flex flex-col justify-center">{contenido}</div>;
 }
 
 function Numero({ nombre, valor, titulo, activo }) {
     return (
-        <div title={titulo} className={`${cajaCls} py-2 h-full ${activo ? '!border-amber-700' : ''}`}>
-            <p className="text-[10px] text-stone-500">{nombre}</p>
-            <p className={`text-lg font-bold ${activo ? 'text-amber-500' : 'text-stone-100'}`}>{valor}</p>
+        <div title={titulo} className={`${cajaCls} py-2 h-full ${activo ? '!border-acento-borde' : ''}`}>
+            <p className="text-[11px] text-tenue">{nombre}</p>
+            <p className={`text-lg font-bold ${activo ? 'text-acento' : 'text-titulo'}`}>{valor}</p>
         </div>
     );
 }
@@ -278,14 +278,14 @@ function Acciones({ abiertas, pj, pide, envia, ocupado, onCompartido, onIr }) {
         <div className={`space-y-2 ${abiertas ? '' : 'max-md:hidden'}`}>
             <div className="flex flex-wrap gap-1.5 max-md:grid max-md:grid-cols-2">
                 {pj.level < 20 && <Link to={`/Personaje/${pj.id}/subir-nivel`} className={`${enlacePrincipalCls} md:hidden col-span-2`}>Subir de nivel</Link>}
-                <Link to={`/Personaje/${pj.id}/editar`} className={`${botonCls} hover:border-amber-700`}>Editar</Link>
-                <Link to={`/Personaje/${pj.id}/imprimir`} className={`${botonCls} hover:border-amber-700`}>PDF</Link>
+                <Link to={`/Personaje/${pj.id}/editar`} className={`${botonCls} hover:border-acento-borde`}>Editar</Link>
+                <Link to={`/Personaje/${pj.id}/imprimir`} className={`${botonCls} hover:border-acento-borde`}>PDF</Link>
                 <button type="button" aria-expanded={abierto === 'compartir'} onClick={() => setAbierto(abierto === 'compartir' ? null : 'compartir')} className={botonCls}>Compartir</button>
                 <button type="button" disabled={ocupado} onClick={duplica} className={botonCls}>Duplicar</button>
                 <button type="button" aria-expanded={abierto === 'borrar'} onClick={() => setAbierto(abierto === 'borrar' ? null : 'borrar')} className={botonCls}>Eliminar</button>
             </div>
             {abierto === 'compartir' && (
-                <div className={`${cajaCls} p-3 space-y-2 text-xs max-md:text-sm text-stone-400`}>
+                <div className={`${cajaCls} p-3 space-y-2 text-xs max-md:text-sm text-suave`}>
                     {enlace ? (
                         <>
                             <p>Quien tenga este enlace puede ver la ficha, sin tus notas y sin cambiar nada.</p>
@@ -304,10 +304,10 @@ function Acciones({ abiertas, pj, pide, envia, ocupado, onCompartido, onIr }) {
                 </div>
             )}
             {abierto === 'borrar' && (
-                <div className={`${cajaCls} p-3 space-y-2 text-xs max-md:text-sm text-stone-400`}>
+                <div className={`${cajaCls} p-3 space-y-2 text-xs max-md:text-sm text-suave`}>
                     <p>{pj.name} dejará de aparecer entre tus personajes y su enlace compartido dejará de funcionar.</p>
                     <div className="flex gap-1.5">
-                        <button type="button" disabled={ocupado} onClick={borra} className={`${botonCls} !border-red-800 text-red-300`}>Eliminar personaje</button>
+                        <button type="button" disabled={ocupado} onClick={borra} className={`${botonCls} !border-peligro-borde text-peligro`}>Eliminar personaje</button>
                         <button type="button" onClick={() => setAbierto(null)} className={botonCls}>Cancelar</button>
                     </div>
                 </div>
@@ -321,13 +321,13 @@ function Historia({ pj, guarda }) {
 
     return (
         <div className="space-y-5">
-            {pj.description && <p className="text-sm text-stone-300">{pj.description}</p>}
-            {textos.map(([clave, nombre]) => <Seccion key={clave} titulo={nombre}><p className="text-sm text-stone-300 whitespace-pre-line leading-relaxed">{pj.detalles[clave]}</p></Seccion>)}
-            {textos.length === 0 && <p className="text-sm text-stone-400">Aún no has escrito nada. <Link className="underline" to={`/Personaje/${pj.id}/editar`}>Escribir su historia</Link></p>}
+            {pj.description && <p className="text-sm text-texto">{pj.description}</p>}
+            {textos.map(([clave, nombre]) => <Seccion key={clave} titulo={nombre}><p className="text-sm text-texto whitespace-pre-line leading-relaxed">{pj.detalles[clave]}</p></Seccion>)}
+            {textos.length === 0 && <p className="text-sm text-suave">Aún no has escrito nada. <Link className="underline" to={`/Personaje/${pj.id}/editar`}>Escribir su historia</Link></p>}
             <Seccion titulo="Notas de partida">
                 <textarea key={pj.detalles.notas ?? ''} aria-label="Notas de partida" rows={8} defaultValue={pj.detalles.notas ?? ''} className={inputCls}
                     onBlur={(e) => e.target.value !== (pj.detalles.notas ?? '') && guarda({ detalles: { ...pj.detalles, notas: e.target.value } })} />
-                <p className="text-xs text-stone-500">Se guardan al salir del cuadro. No aparecen en la ficha compartida.</p>
+                <p className="text-xs text-tenue">Se guardan al salir del cuadro. No aparecen en la ficha compartida.</p>
             </Seccion>
         </div>
     );

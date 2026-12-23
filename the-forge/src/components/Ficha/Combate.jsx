@@ -22,8 +22,8 @@ export default function Combate({ pj, tira, tiraDados, guarda, ocupado }) {
                 {ataques.map((a) => (
                     <div key={a.nombre} className={`${cajaCls} px-3 py-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-2`}>
                         <div className="min-w-0">
-                            <p className="text-sm text-stone-200 font-medium">{a.nombre}{!a.equipada && <span className="text-stone-500 text-xs font-normal"> · guardada</span>}</p>
-                            <p className="text-xs text-stone-500">{[a.tipo, a.alcance, ...a.propiedades, !a.competente && 'sin competencia'].filter(Boolean).join(' · ')}</p>
+                            <p className="text-sm text-texto font-medium">{a.nombre}{!a.equipada && <span className="text-tenue text-xs font-normal"> · guardada</span>}</p>
+                            <p className="text-xs text-tenue">{[a.tipo, a.alcance, ...a.propiedades, !a.competente && 'sin competencia'].filter(Boolean).join(' · ')}</p>
                         </div>
                         <div className="flex gap-1.5 shrink-0">
                             <BotonTirada nombre="Atacar" valor={conSigno(a.ataque)} etiqueta={`Atacar con ${a.nombre}, ${conSigno(a.ataque)}`} onClick={() => tira(a.nombre, a.ataque)} />
@@ -40,7 +40,7 @@ export default function Combate({ pj, tira, tiraDados, guarda, ocupado }) {
                 <Seccion titulo="Conjuros">
                     {conjuros.map((s) => (
                         <div key={s.id} className={`${cajaCls} px-3 py-2 space-y-2`}>
-                            <p className="text-sm text-stone-200 font-medium">{s.name} <span className="text-stone-500 text-xs font-normal">{nivelDeConjuro(s.level)}</span></p>
+                            <p className="text-sm text-texto font-medium">{s.name} <span className="text-tenue text-xs font-normal">{nivelDeConjuro(s.level)}</span></p>
                             <TiradaConjuro nombre={s.name} tirada={s.tirada} tira={tira} tiraDados={tiraDados} />
                         </div>
                     ))}
@@ -54,11 +54,11 @@ export default function Combate({ pj, tira, tiraDados, guarda, ocupado }) {
                         return (
                             <div key={r.nombre} className={`${cajaCls} px-3 py-2 flex items-center gap-3`}>
                                 <div className="flex-1 min-w-0">
-                                    <p className="text-sm text-stone-200">{r.nombre}{r.nivel_conjuro && ` (nivel ${r.nivel_conjuro})`}</p>
-                                    <p className="text-xs text-stone-500">Se recupera con un descanso {r.recupera}</p>
+                                    <p className="text-sm text-texto">{r.nombre}{r.nivel_conjuro && ` (nivel ${r.nivel_conjuro})`}</p>
+                                    <p className="text-xs text-tenue">Se recupera con un descanso {r.recupera}</p>
                                 </div>
                                 <BotonPunto etiqueta={`Gastar ${r.nombre}`} disabled={quedan <= 0 || ocupado} onClick={() => gasta(r, 1)}>-</BotonPunto>
-                                <span className="text-sm text-stone-100 min-w-12 text-center">{r.total >= 99 ? 'Sin límite' : `${quedan} / ${r.total}`}</span>
+                                <span className="text-sm text-titulo min-w-12 text-center">{r.total >= 99 ? 'Sin límite' : `${quedan} / ${r.total}`}</span>
                                 <BotonPunto etiqueta={`Recuperar ${r.nombre}`} disabled={r.gastados <= 0 || ocupado} onClick={() => gasta(r, -1)}>+</BotonPunto>
                             </div>
                         );
@@ -70,7 +70,7 @@ export default function Combate({ pj, tira, tiraDados, guarda, ocupado }) {
                 <Seccion titulo="Según tu nivel">
                     <div className="flex flex-wrap gap-1.5">
                         {Object.entries(pj.escalas).map(([k, v]) => (
-                            <span key={k} className={`${cajaCls} px-2.5 py-1 text-xs`}><span className="text-stone-500">{k} </span><span className="text-stone-100">{v}</span></span>
+                            <span key={k} className={`${cajaCls} px-2.5 py-1 text-xs`}><span className="text-tenue">{k} </span><span className="text-titulo">{v}</span></span>
                         ))}
                     </div>
                 </Seccion>

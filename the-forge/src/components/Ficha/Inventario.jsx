@@ -35,9 +35,9 @@ export default function Inventario({ pj, pide, guarda, ocupado }) {
                 </div>
             </Seccion>
 
-            <Seccion titulo="Objetos" extra={<span className={`text-xs ${carga.actual > carga.maxima ? 'text-orange-400' : 'text-stone-500'}`}>{carga.actual} de {carga.maxima} lb</span>}>
+            <Seccion titulo="Objetos" extra={<span className={`text-xs ${carga.actual > carga.maxima ? 'text-alerta' : 'text-tenue'}`}>{carga.actual} de {carga.maxima} lb</span>}>
                 {ca.sin_competencia.length > 0 && <Aviso>No tienes competencia con {ca.sin_competencia.join(' ni con ')}: tienes desventaja con Fuerza y Destreza y no puedes lanzar conjuros.</Aviso>}
-                {pj.items.length === 0 && <p className="text-sm text-stone-400">No llevas nada encima.</p>}
+                {pj.items.length === 0 && <p className="text-sm text-suave">No llevas nada encima.</p>}
                 {pj.items.map((o) => {
                     const puesto = o.datos?.dano || o.datos?.armadura || o.modificadores?.length;
                     return (
@@ -45,13 +45,13 @@ export default function Inventario({ pj, pide, guarda, ocupado }) {
                             <p>{o.description}</p>
                             <div className="flex flex-wrap items-center gap-2 mt-2">
                                 <BotonPunto etiqueta={`Uno menos de ${o.name}`} disabled={o.quantity <= 1 || ocupado} onClick={() => pide('put', `objetos/${o.id}`, { cantidad: o.quantity - 1 })}>-</BotonPunto>
-                                <span className="text-stone-200 w-6 text-center">{o.quantity}</span>
+                                <span className="text-texto w-6 text-center">{o.quantity}</span>
                                 <BotonPunto etiqueta={`Uno más de ${o.name}`} disabled={ocupado} onClick={() => pide('put', `objetos/${o.id}`, { cantidad: o.quantity + 1 })}>+</BotonPunto>
                                 {puesto && <button type="button" disabled={ocupado} className={botonCls} onClick={() => pide('put', `objetos/${o.id}`, { equipado: !o.is_equipped })}>{o.is_equipped ? 'Guardar' : 'Equipar'}</button>}
                                 {o.datos?.sintonizacion && <button type="button" disabled={ocupado} className={botonCls} onClick={() => pide('put', `objetos/${o.id}`, { sintonizado: !o.is_attuned })}>{o.is_attuned ? 'Dejar de sintonizar' : 'Sintonizar'}</button>}
-                                <button type="button" disabled={ocupado} className={`${botonCls} text-red-300`} onClick={() => pide('delete', `objetos/${o.id}`)}>Quitar</button>
+                                <button type="button" disabled={ocupado} className={`${botonCls} text-peligro`} onClick={() => pide('delete', `objetos/${o.id}`)}>Quitar</button>
                             </div>
-                            {o.datos?.sintonizacion && !(o.is_attuned && o.is_equipped) && o.modificadores?.length > 0 && <p className="mt-2 text-stone-500">Tiene efecto cuando está equipado y sintonizado.</p>}
+                            {o.datos?.sintonizacion && !(o.is_attuned && o.is_equipped) && o.modificadores?.length > 0 && <p className="mt-2 text-tenue">Tiene efecto cuando está equipado y sintonizado.</p>}
                         </Desplegable>
                     );
                 })}
@@ -59,7 +59,7 @@ export default function Inventario({ pj, pide, guarda, ocupado }) {
 
             {error && <Aviso tono="error">{error}</Aviso>}
             {!catalogo ? <button type="button" onClick={abre} className={botonCls}>Añadir objetos</button> : (
-                <Seccion titulo="Añadir objetos" extra={<button type="button" onClick={() => setCatalogo(null)} className="text-xs max-md:text-sm max-md:min-h-11 max-md:px-2 text-stone-400">Cerrar</button>}>
+                <Seccion titulo="Añadir objetos" extra={<button type="button" onClick={() => setCatalogo(null)} className="text-xs max-md:text-sm max-md:min-h-11 max-md:px-2 text-suave">Cerrar</button>}>
                     <BuscadorObjetos objetos={catalogo} accion="Añadir" onElige={(o) => pide('post', 'objetos', { item_id: o.id })} />
                 </Seccion>
             )}

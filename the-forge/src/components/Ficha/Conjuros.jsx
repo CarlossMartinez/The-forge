@@ -64,7 +64,7 @@ export default function Conjuros({ pj, pide, tira, tiraDados, ocupado }) {
                     <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-1.5">
                         {pj.spell_slots.map((s) => (
                             <div key={s.spell_level} className={`${cajaCls} px-3 py-2 flex items-center gap-2`}>
-                                <span className="flex-1 text-sm text-stone-300">Nivel {s.spell_level}</span>
+                                <span className="flex-1 text-sm text-texto">Nivel {s.spell_level}</span>
                                 <BotonPunto etiqueta={`Gastar un espacio de nivel ${s.spell_level}`} disabled={s.used >= s.total || ocupado} onClick={() => pide('post', 'espacios', { nivel: s.spell_level, cambio: 1 })}>-</BotonPunto>
                                 <span className="text-sm w-12 text-center">{s.total - s.used} / {s.total}</span>
                                 <BotonPunto etiqueta={`Recuperar un espacio de nivel ${s.spell_level}`} disabled={s.used <= 0 || ocupado} onClick={() => pide('post', 'espacios', { nivel: s.spell_level, cambio: -1 })}>+</BotonPunto>
@@ -76,23 +76,23 @@ export default function Conjuros({ pj, pide, tira, tiraDados, ocupado }) {
 
             {/* Los límites se ven mientras se baja por la lista */}
             {cupos.length > 0 && (
-                <div className={`sticky top-14 max-md:top-[7.25rem] z-[5] bg-stone-950 py-2 grid gap-1.5 ${varias ? 'grid-cols-2' : ''}`}>
+                <div className={`sticky top-14 max-md:top-[7.25rem] z-[5] bg-fondo py-2 grid gap-1.5 ${varias ? 'grid-cols-2' : ''}`}>
                     {cupos.map((c) => <Cupo key={c.clave} {...c} />)}
                 </div>
             )}
             <div className="space-y-2 !mt-2">
-                {trucos && <p className="text-xs max-md:text-sm text-stone-400">Trucos: {trucos}.</p>}
-                {sinSitio.length > 0 && <p className="text-xs max-md:text-sm text-stone-400">Has llegado al máximo de {sinSitio.map((c) => c.clase).join(' y ')}. Quita un conjuro preparado para poner otro.</p>}
+                {trucos && <p className="text-xs max-md:text-sm text-suave">Trucos: {trucos}.</p>}
+                {sinSitio.length > 0 && <p className="text-xs max-md:text-sm text-suave">Has llegado al máximo de {sinSitio.map((c) => c.clase).join(' y ')}. Quita un conjuro preparado para poner otro.</p>}
                 {pasados.map((c) => <Aviso key={c.clase_id}>Tienes {c.preparados - c.max_preparados} {c.preparados - c.max_preparados === 1 ? 'conjuro preparado' : 'conjuros preparados'} de más con {c.clase}. Desmarca hasta quedarte en {c.max_preparados}.</Aviso>)}
                 {deMas && <Aviso>Llevas más {deMas} de los que da tu clase. Es correcto si te los da un rasgo, una dote o un objeto; si no, quita los que sobren.</Aviso>}
-                {lanza.filter((c) => c.nivel_maximo === 0).map((c) => <p key={c.clase_id} className="text-sm text-stone-400">{c.clase} todavía no lanza conjuros: empieza al subir de nivel.</p>)}
+                {lanza.filter((c) => c.nivel_maximo === 0).map((c) => <p key={c.clase_id} className="text-sm text-suave">{c.clase} todavía no lanza conjuros: empieza al subir de nivel.</p>)}
                 {prepara && pj.spells.some((s) => s.level > 0) && (
-                    <label className="flex items-center gap-2 w-fit min-h-9 max-md:min-h-11 text-sm text-stone-300 cursor-pointer">
-                        <input type="checkbox" className="accent-amber-600 w-4 h-4 max-md:w-5 max-md:h-5" checked={soloListos} onChange={() => setSoloListos(!soloListos)} />Ver solo los que puedo lanzar
+                    <label className="flex items-center gap-2 w-fit min-h-9 max-md:min-h-11 text-sm text-texto cursor-pointer">
+                        <input type="checkbox" className="accent-acento w-4 h-4 max-md:w-5 max-md:h-5" checked={soloListos} onChange={() => setSoloListos(!soloListos)} />Ver solo los que puedo lanzar
                     </label>
                 )}
             </div>
-            {pj.spells.length === 0 && <p className="text-sm text-stone-400">Todavía no tienes conjuros.</p>}
+            {pj.spells.length === 0 && <p className="text-sm text-suave">Todavía no tienes conjuros.</p>}
             {niveles.map((nivel) => (
                 <Seccion key={nivel} titulo={nivel === 0 ? 'Trucos' : nivelDeConjuro(nivel)}>
                     {visibles.filter((s) => s.level === nivel).map((s) => {
@@ -103,16 +103,16 @@ export default function Conjuros({ pj, pide, tira, tiraDados, ocupado }) {
                             <div key={s.id} className="flex items-start gap-2 max-md:gap-1">
                                 {conCasillas && nivel > 0 && (g?.tipo === 'preparable' ? (
                                     <label title={lleno ? 'Quita antes otro conjuro preparado' : undefined} className={`flex items-center justify-center shrink-0 w-6 h-10 max-md:w-9 max-md:h-12 max-md:-ml-2 ${lleno ? 'opacity-40' : 'cursor-pointer'}`}>
-                                        <input type="checkbox" className="accent-amber-600 w-4 h-4 max-md:w-6 max-md:h-6" aria-label={`${s.name} preparado`} checked={g.listo} disabled={ocupado || lleno}
+                                        <input type="checkbox" className="accent-acento w-4 h-4 max-md:w-6 max-md:h-6" aria-label={`${s.name} preparado`} checked={g.listo} disabled={ocupado || lleno}
                                             onChange={() => pide('put', `conjuros/${s.id}`, { preparado: !g.listo })} />
                                     </label>
-                                ) : <span aria-hidden="true" title={LISTO[g?.tipo]} className="flex items-center justify-center shrink-0 w-6 h-10 max-md:w-9 max-md:h-12 max-md:-ml-2 text-amber-600">✓</span>)}
+                                ) : <span aria-hidden="true" title={LISTO[g?.tipo]} className="flex items-center justify-center shrink-0 w-6 h-10 max-md:w-9 max-md:h-12 max-md:-ml-2 text-acento">✓</span>)}
                                 <div className="flex-1 min-w-0">
                                     <Desplegable titulo={s.name} detalle={[s.school, varias && suClase?.clase, conCasillas && nivel > 0 && LISTO[g?.tipo]].filter(Boolean).join(' · ')}
                                         pie={tiradas[s.id] && <TiradaConjuro nombre={s.name} tirada={tiradas[s.id]} tira={tira} tiraDados={tiraDados} />}>
-                                        <p className="text-stone-500">{s.casting_time} · {s.range} · {s.components} · {s.duration}</p>
+                                        <p className="text-tenue">{s.casting_time} · {s.range} · {s.components} · {s.duration}</p>
                                         <p className="mt-1">{s.description}</p>
-                                        <button type="button" disabled={ocupado} onClick={() => pide('delete', `conjuros/${s.id}`)} className={`${botonCls} mt-2 text-red-300`}>Quitar de la ficha</button>
+                                        <button type="button" disabled={ocupado} onClick={() => pide('delete', `conjuros/${s.id}`)} className={`${botonCls} mt-2 text-peligro`}>Quitar de la ficha</button>
                                     </Desplegable>
                                 </div>
                             </div>
@@ -123,17 +123,17 @@ export default function Conjuros({ pj, pide, tira, tiraDados, ocupado }) {
 
             {error && <Aviso tono="error">{error}</Aviso>}
             {!disponibles ? <button type="button" onClick={abre} className={botonCls}>Añadir conjuros</button> : (
-                <Seccion titulo="Añadir conjuros" extra={<button type="button" onClick={() => setDisponibles(null)} className="text-xs max-md:text-sm max-md:min-h-11 max-md:px-2 text-stone-400">Cerrar</button>}>
+                <Seccion titulo="Añadir conjuros" extra={<button type="button" onClick={() => setDisponibles(null)} className="text-xs max-md:text-sm max-md:min-h-11 max-md:px-2 text-suave">Cerrar</button>}>
                     <input type="search" aria-label="Buscar un conjuro" placeholder="Buscar un conjuro" value={texto} onChange={(e) => setTexto(e.target.value)} className={inputCls} />
-                    <ul className={`${cajaCls} divide-y divide-stone-800 max-h-80 max-md:max-h-[60dvh] overflow-y-auto`}>
+                    <ul className={`${cajaCls} divide-y divide-borde max-h-80 max-md:max-h-[60dvh] overflow-y-auto`}>
                         {encontrados.map((s) => (
                             <li key={s.id} className="flex items-start justify-between gap-3 px-3 py-2">
-                                <span className="text-sm text-stone-200">{s.name} <span className="text-xs text-stone-500">{[nivelDeConjuro(s.level), s.school, resumenDeConjuro(s.datos)].filter(Boolean).join(' · ')}</span>
-                                    <span className="text-xs text-stone-500 line-clamp-2">{s.description}</span></span>
+                                <span className="text-sm text-texto">{s.name} <span className="text-xs text-tenue">{[nivelDeConjuro(s.level), s.school, resumenDeConjuro(s.datos)].filter(Boolean).join(' · ')}</span>
+                                    <span className="text-xs text-tenue line-clamp-2">{s.description}</span></span>
                                 <button type="button" disabled={ocupado} aria-label={`Añadir ${s.name}`} onClick={() => pide('post', 'conjuros', { spell_id: s.id })} className={botonCls}>Añadir</button>
                             </li>
                         ))}
-                        {encontrados.length === 0 && <li className="px-3 py-2 text-xs text-stone-500">Ningún conjuro de tus clases y de tu nivel coincide.</li>}
+                        {encontrados.length === 0 && <li className="px-3 py-2 text-xs text-tenue">Ningún conjuro de tus clases y de tu nivel coincide.</li>}
                     </ul>
                 </Seccion>
             )}

@@ -25,7 +25,7 @@ export default function TiradaConjuro({ nombre, tirada, tira, tiraDados }) {
 
     return (
         <div className="space-y-2">
-            {info && <p className="text-xs text-stone-500">{info}</p>}
+            {info && <p className="text-xs text-tenue">{info}</p>}
             <div className="flex flex-wrap items-stretch gap-1.5">
                 {ataque && <BotonTirada nombre="Atacar" valor={conSigno(bono)} etiqueta={`Atacar con ${nombre}, ${conSigno(bono)}`} onClick={() => tira(nombre, bono)} />}
                 {partes.length > 0 && (

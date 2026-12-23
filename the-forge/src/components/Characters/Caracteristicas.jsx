@@ -58,11 +58,11 @@ export default function Caracteristicas({ lista, valor, final, onCambia }) {
                     <Opcion key={id} tipo="radio" name="metodo" marcada={metodo === id} onChange={() => cambiaMetodo(id)} titulo={titulo} descripcion={descripcion} />
                 ))}
             </div>
-            {metodo === 'puntos' && <p className="text-sm text-stone-400">Te quedan <span className="font-bold text-amber-500">{PUNTOS - gastados}</span> puntos.</p>}
+            {metodo === 'puntos' && <p className="text-sm text-suave">Te quedan <span className="font-bold text-acento">{PUNTOS - gastados}</span> puntos.</p>}
             {metodo === 'tirada' && (
                 <div className="flex items-center gap-3 flex-wrap">
                     <button type="button" onClick={tira} disabled={tirando} className={botonCls}>{tiradas.length ? 'Volver a tirar' : 'Tirar 4d6 seis veces'}</button>
-                    {tiradas.length > 0 && <span className="text-sm text-stone-300">{tiradas.join(' · ')}</span>}
+                    {tiradas.length > 0 && <span className="text-sm text-texto">{tiradas.join(' · ')}</span>}
                 </div>
             )}
             {(metodo !== 'tirada' || tiradas.length > 0) && (
@@ -72,7 +72,7 @@ export default function Caracteristicas({ lista, valor, final, onCambia }) {
                         const total = final?.[c.siglas]?.valor;
                         return (
                             <div key={c.siglas} className={`${cajaCls} p-2 text-center space-y-1`}>
-                                <p className="text-[11px] text-stone-400">{c.nombre}</p>
+                                <p className="text-[11px] text-suave">{c.nombre}</p>
                                 {reparto && (
                                     <select aria-label={c.nombre} value={v ?? ''} onChange={(e) => pon(c.siglas, e.target.value ? Number(e.target.value) : null)} className={selectCls}>
                                         <option value="">Elige</option>
@@ -82,7 +82,7 @@ export default function Caracteristicas({ lista, valor, final, onCambia }) {
                                 {metodo === 'puntos' && (
                                     <div className="flex items-center justify-between">
                                         <BotonPunto etiqueta={`Bajar ${c.nombre}`} disabled={v <= 8} onClick={() => pon(c.siglas, v - 1)}>-</BotonPunto>
-                                        <span className="font-bold text-stone-100">{v}</span>
+                                        <span className="font-bold text-titulo">{v}</span>
                                         <BotonPunto etiqueta={`Subir ${c.nombre}`} disabled={v >= 15 || COSTE[v + 1] - COSTE[v] > PUNTOS - gastados} onClick={() => pon(c.siglas, v + 1)}>+</BotonPunto>
                                     </div>
                                 )}
@@ -90,9 +90,9 @@ export default function Caracteristicas({ lista, valor, final, onCambia }) {
                                     <input type="number" aria-label={c.nombre} min={1} max={30} value={v ?? ''} onChange={(e) => pon(c.siglas, e.target.value === '' ? null : Math.min(30, Math.max(1, Number(e.target.value))))} className={`${inputCls} text-center`} />
                                 )}
                                 {v != null && (
-                                    <p className="text-xs text-stone-500">
-                                        {total != null && total !== v && <>con bonos <span className="text-stone-200">{total}</span> · </>}
-                                        <span className="text-amber-500 font-medium">{conSigno(mod(total ?? v))}</span>
+                                    <p className="text-xs text-tenue">
+                                        {total != null && total !== v && <>con bonos <span className="text-texto">{total}</span> · </>}
+                                        <span className="text-acento font-medium">{conSigno(mod(total ?? v))}</span>
                                     </p>
                                 )}
                             </div>

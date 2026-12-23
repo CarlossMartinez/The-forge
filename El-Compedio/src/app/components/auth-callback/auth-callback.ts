@@ -8,7 +8,7 @@ import { AuthService } from '../../services/auth-service';
  */
 @Component({
   selector: 'app-auth-callback',
-  template: `<p class="flex min-h-[70vh] items-center justify-center text-stone-400" role="status">Iniciando sesión…</p>`,
+  template: `<p class="flex min-h-[70vh] items-center justify-center text-suave" role="status">Iniciando sesión…</p>`,
 })
 export class AuthCallback {
   private auth = inject(AuthService);

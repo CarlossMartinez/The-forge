@@ -9,7 +9,7 @@ export default function ProtectedRoute() {
     if (loading) return <PantallaCargando>Cargando…</PantallaCargando>;
     if (sinConexion) return (
         <PantallaCargando>
-            <span className="block mb-4 text-stone-300">No se pudo conectar con el servidor. Tu sesión sigue abierta.</span>
+            <span className="block mb-4 text-texto">No se pudo conectar con el servidor. Tu sesión sigue abierta.</span>
             <button type="button" onClick={fetchUser} className={botonCls}>Reintentar</button>
         </PantallaCargando>
     );

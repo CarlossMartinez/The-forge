@@ -30,7 +30,7 @@ export default function EditCharacter() {
             .catch((e) => setError(primerError(e)));
     }, [id]);
 
-    if (!datos) return <Pagina ancho="max-w-3xl">{error ? <Aviso tono="error">{error}</Aviso> : <p className="text-stone-500 text-sm text-center py-24">Cargando…</p>}</Pagina>;
+    if (!datos) return <Pagina ancho="max-w-3xl">{error ? <Aviso tono="error">{error}</Aviso> : <p className="text-tenue text-sm text-center py-24">Cargando…</p>}</Pagina>;
 
     const cambia = (campos) => setDatos((d) => ({ ...d, ...campos }));
     // Lo que ya tenía se conserva en la lista aunque su manual ya no esté activo
@@ -63,7 +63,7 @@ export default function EditCharacter() {
 
     return (
         <Pagina ancho="max-w-3xl" barra>
-            <h1 className="text-2xl font-bold text-stone-100">Editar a {datos.name}</h1>
+            <h1 className="text-2xl font-bold text-titulo">Editar a {datos.name}</h1>
             <form onSubmit={guarda}>
                 <fieldset disabled={guardando} className="space-y-6">
                     <DetallesForm datos={datos} onCambia={cambia} />

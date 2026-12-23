@@ -1,11 +1,11 @@
 // Lo que comparten las pantallas del creador, la ficha y la subida de nivel
 
-export const cajaCls = 'bg-stone-900 border border-stone-800 rounded';
+export const cajaCls = 'bg-panel border border-borde rounded-lg shadow-sm';
 // En el móvil todo lo que se pulsa mide al menos 44px, y los campos llevan letra de 16px para que iOS no amplíe la página
-export const inputCls = 'w-full bg-stone-900 border border-stone-700 rounded px-3 py-2 text-sm max-md:min-h-11 max-md:text-base text-stone-100 outline-none focus:border-amber-600 transition-colors';
+export const inputCls = 'w-full bg-campo border border-borde-fuerte rounded px-3 py-2 text-sm max-md:min-h-11 max-md:text-base text-titulo placeholder:text-tenue outline-none focus:border-acento transition-colors';
 export const selectCls = `${inputCls} cursor-pointer`;
-export const botonCls = 'inline-flex items-center justify-center px-3 py-2 max-md:min-h-11 border border-stone-700 rounded text-xs max-md:text-sm text-stone-200 enabled:hover:border-amber-700 disabled:opacity-40 transition-colors';
-export const botonPrincipalCls = 'inline-flex items-center justify-center px-4 py-2.5 max-md:min-h-11 border border-amber-700 text-amber-600 rounded-lg text-sm font-medium enabled:hover:bg-amber-700 enabled:hover:text-black disabled:opacity-40 transition-colors';
+export const botonCls = 'inline-flex items-center justify-center px-3 py-2 max-md:min-h-11 bg-campo border border-borde-fuerte rounded text-xs max-md:text-sm text-texto enabled:hover:border-acento-borde disabled:opacity-40 transition-colors';
+export const botonPrincipalCls = 'inline-flex items-center justify-center px-4 py-2.5 max-md:min-h-11 bg-acento-solido text-sobre-acento rounded-lg text-sm font-semibold enabled:hover:bg-acento-solido-vivo disabled:opacity-40 transition-colors';
 // Un enlace con el aspecto del botón principal (enabled: solo funciona en botones)
 export const enlacePrincipalCls = botonPrincipalCls.replaceAll('enabled:hover:', 'hover:');
 

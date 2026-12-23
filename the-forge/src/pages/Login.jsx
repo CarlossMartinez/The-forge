@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Navigate, useSearchParams } from 'react-router-dom';
+import SelectorTema from '../components/SelectorTema';
 import { Aviso } from '../components/ui';
 import { useAuth } from '../context/AuthContext';
 
@@ -23,10 +24,11 @@ export default function Login() {
     if (user) return <Navigate to="/dashboard" replace />;
 
     return (
-        <div className="flex items-center justify-center min-h-screen bg-stone-950 text-stone-200 px-4 antialiased">
-            <div className="w-full max-w-sm text-center bg-stone-900 border border-stone-800 rounded-xl p-8 shadow-2xl">
-                <h1 className="text-2xl font-bold text-stone-100 tracking-wide uppercase font-serif">The Forge</h1>
-                <p className="text-stone-400 text-xs mt-2 mb-8 max-w-[260px] mx-auto leading-relaxed">
+        <div className="flex items-center justify-center min-h-screen bg-fondo text-texto px-4 antialiased">
+            <div className="fixed top-2 right-2"><SelectorTema /></div>
+            <div className="w-full max-w-sm text-center bg-panel border border-borde rounded-xl p-8 shadow-2xl">
+                <h1 className="text-2xl font-bold text-titulo tracking-wide uppercase font-serif">The Forge</h1>
+                <p className="text-suave text-xs mt-2 mb-8 max-w-[260px] mx-auto leading-relaxed">
                     Inicia sesión para crear a tu próximo aventurero
                 </p>
 
@@ -34,7 +36,7 @@ export default function Login() {
                     type="button"
                     onClick={entra}
                     disabled={entrando}
-                    className="w-full flex items-center justify-center gap-3 bg-stone-950 border border-amber-700/60 hover:border-amber-500 text-amber-500 hover:text-amber-400 font-medium text-xs uppercase tracking-wider px-5 py-3.5 rounded-lg hover:bg-amber-950/20 transition shadow-lg active:scale-[0.98] disabled:opacity-50"
+                    className="w-full flex items-center justify-center gap-3 bg-campo border border-acento-borde hover:border-acento text-acento hover:text-acento-vivo font-medium text-xs uppercase tracking-wider px-5 py-3.5 rounded-lg hover:bg-acento-fondo transition shadow-lg active:scale-[0.98] disabled:opacity-50"
                 >
                     {/* Icono de GitHub SVG */}
                     <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">

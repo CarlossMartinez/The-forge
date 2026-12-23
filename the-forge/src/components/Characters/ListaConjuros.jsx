@@ -20,25 +20,25 @@ export default function ListaConjuros({ opciones, elegidos, limites, nombre = 'C
     return (
         <div className="space-y-2">
             {/* A la vista mientras se baja por la lista */}
-            <div className="sticky top-14 z-[5] bg-stone-950 py-2 space-y-2">
+            <div className="sticky top-14 z-[5] bg-fondo py-2 space-y-2">
                 <div className="grid grid-cols-2 gap-1.5">
                     {hay('trucos') && <Cupo nombre="Trucos" lleva={cuenta.trucos} maximo={limites.trucos} />}
                     {hay('conjuros') && <Cupo nombre={nombre} lleva={cuenta.conjuros} maximo={limites.conjuros} />}
                 </div>
                 <input type="search" aria-label="Buscar un conjuro" placeholder="Buscar por nombre o escuela" value={texto} onChange={(e) => setTexto(e.target.value)} className={inputCls} />
             </div>
-            {visibles.length === 0 && <p className="text-sm text-stone-400">{texto ? 'Ningún conjuro coincide.' : 'No hay conjuros que elegir.'}</p>}
+            {visibles.length === 0 && <p className="text-sm text-suave">{texto ? 'Ningún conjuro coincide.' : 'No hay conjuros que elegir.'}</p>}
             {niveles.map((nivel) => (
                 <div key={nivel} className="space-y-1.5">
-                    <h3 className="text-sm text-stone-300 pt-2">{nivel === 0 ? 'Trucos' : nivelDeConjuro(nivel)}</h3>
+                    <h3 className="text-sm text-texto pt-2">{nivel === 0 ? 'Trucos' : nivelDeConjuro(nivel)}</h3>
                     {visibles.filter((h) => h.level === nivel).map((h) => {
                         const marcada = elegidos.includes(h.id);
                         const maximo = limites[parte(h)];
                         return (
                             <Opcion key={h.id} tipo="checkbox" marcada={marcada} disabled={!marcada && maximo !== null && cuenta[parte(h)] >= maximo}
                                 onChange={() => onAlterna(h.id)} titulo={h.name} detalle={[h.school, resumenDeConjuro(h.datos)].filter(Boolean).join(' · ')}>
-                                <details className="px-3 pb-2 text-xs max-md:text-sm text-stone-400">
-                                    <summary className="cursor-pointer w-fit py-1 max-md:py-3 max-md:-my-1 text-stone-500 hover:text-stone-300">Qué hace<span className="sr-only"> {h.name}</span></summary>
+                                <details className="px-3 pb-2 text-xs max-md:text-sm text-suave">
+                                    <summary className="cursor-pointer w-fit py-1 max-md:py-3 max-md:-my-1 text-tenue hover:text-texto">Qué hace<span className="sr-only"> {h.name}</span></summary>
                                     <p className="leading-relaxed whitespace-pre-line">{h.description}</p>
                                 </details>
                             </Opcion>

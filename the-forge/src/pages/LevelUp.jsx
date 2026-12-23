@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import api from '../api';
-import { Aviso, BotonPunto, Campo, Opcion, Pagina, Seccion } from '../components/ui';
-import { botonCls, botonPrincipalCls, cajaCls, conSigno, inputCls, primerError, selectCls } from '../utiles';
+import { Aviso, BarraAcciones, BotonPunto, Campo, Opcion, Pagina, Seccion } from '../components/ui';
+import { botonCls, botonPrincipalCls, cajaCls, conSigno, inputCls, primerError, resumenDeConjuro, selectCls } from '../utiles';
 
 // Todo lo que se elige al subir. Se vacía al cambiar de clase o de subclase, porque cambian las opciones
 const SIN_ELEGIR = { hpMetodo: 'media', tirada: '', tipoMejora: 'caracteristicas', puntos: {}, dote: '', hechizos: [], olvidado: '' };
@@ -124,7 +124,7 @@ export default function LevelUp() {
     }
 
     return (
-        <Pagina ancho="max-w-3xl">
+        <Pagina ancho="max-w-3xl" barra>
             <header className="border-b border-stone-800 pb-4">
                 <p className="text-xs text-stone-500">Subida de nivel</p>
                 <h1 className="text-2xl font-bold text-stone-100">
@@ -251,7 +251,7 @@ export default function LevelUp() {
                                     : maxConjuros !== null && conjurosElegidos >= maxConjuros;
                                 return (
                                     <Opcion key={h.id} tipo="checkbox" marcada={marcado} disabled={!marcado && lleno} onChange={() => alternaHechizo(h)}
-                                        titulo={h.name} detalle={h.level === 0 ? 'Truco' : `Nivel ${h.level}`} descripcion={h.description} />
+                                        titulo={h.name} detalle={[h.level === 0 ? 'Truco' : `Nivel ${h.level}`, resumenDeConjuro(h.datos)].filter(Boolean).join(' · ')} descripcion={h.description} />
                                 );
                             })}
                         </Seccion>
@@ -279,13 +279,13 @@ export default function LevelUp() {
 
                 <div className="space-y-3 pt-6">
                     {error && <Aviso tono="error">{error}</Aviso>}
-                    {pendiente && <p className="text-xs text-stone-500 text-right">{pendiente}</p>}
-                    <div className="flex justify-between gap-3">
+                    {pendiente && <p className="text-xs max-md:text-sm text-stone-400 text-right">{pendiente}</p>}
+                    <BarraAcciones>
                         <BotonVolver onClick={() => navigate(-1)} />
                         <button type="submit" disabled={Boolean(pendiente) || cargando || guardando} className={botonPrincipalCls}>
                             {guardando ? 'Subiendo…' : `Subir a nivel ${opciones.nivel_nuevo}`}
                         </button>
-                    </div>
+                    </BarraAcciones>
                 </div>
             </form>
         </Pagina>

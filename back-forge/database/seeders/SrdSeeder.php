@@ -43,7 +43,10 @@ class SrdSeeder extends Seeder
 
             $conjuros = [];
             foreach ($datos['conjuros'] as $conjuro) {
-                $id = $conjuros[$conjuro['name']] = $this->contenido('spells', $conjuro, array_diff_key($conjuro, ['clases' => 0]));
+                $id = $conjuros[$conjuro['name']] = $this->contenido('spells', $conjuro, [
+                    ...array_diff_key($conjuro, ['clases' => 0]),
+                    'datos' => isset($conjuro['datos']) ? json_encode($conjuro['datos']) : null,
+                ]);
                 $this->enlaza('clase_spell', array_map(fn ($c) => ['clase_id' => $clases[$c], 'spell_id' => $id], $conjuro['clases']));
             }
 

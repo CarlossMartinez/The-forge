@@ -12,7 +12,7 @@ export default function Elecciones({ lista, onElige, disabled }) {
                     {e.que === 'caracteristica' && ` (+${e.valor})`}</span>
             </legend>
             {e.opciones.length === 0 && <p className="text-xs text-stone-500">Todavía no hay nada que elegir aquí.</p>}
-            <div className={`grid gap-1.5 ${e.que === 'opcion' && e.opciones.some((o) => o.descripcion) ? '' : 'grid-cols-1 min-[420px]:grid-cols-2 sm:grid-cols-3'}`}>
+            <div className={`grid gap-1.5 ${e.que === 'opcion' && e.opciones.some((o) => o.descripcion) ? '' : 'grid-cols-2 sm:grid-cols-3'}`}>
                 {e.opciones.map((o) => {
                     const marcada = e.elegido.includes(o.id);
                     const una = e.cantidad === 1;

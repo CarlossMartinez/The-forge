@@ -5,7 +5,9 @@ import { CompedioService, ElementoSeccion } from './../../services/compedio-serv
 import { AuthService } from '../../services/auth-service';
 import { Clase } from '../../models/clase-interface';
 import { ManualFull } from '../../models/manualFull-interface';
+import { DatosConjuro } from '../../models/spell-interface';
 import { ManualSection } from '../../shared/constantes/manualSection';
+import { CARACTERISTICAS } from '../../shared/constantes/modificadores';
 import { ordenSecciones, seccionesConfig } from '../../shared/constantes/seccionesConfig';
 import { ManualType } from '../../shared/enums/manual-type.enum';
 import { normalizar } from '../../shared/utils/texto';
@@ -171,9 +173,27 @@ export class ManualDetailed {
 
   ficha(elemento: ElementoSeccion): { label: string; valor: unknown }[] {
     const seccion = this.seccionActiva();
-    return ((seccion && CAMPOS_FICHA[seccion]) || [])
-      .map(({ key, label }) => ({ label, valor: elemento[key] }))
+    const campos: { label: string; valor: unknown }[] = ((seccion && CAMPOS_FICHA[seccion]) || [])
+      .map(({ key, label }) => ({ label, valor: elemento[key] }));
+    if (seccion === 'spells') campos.push(...this.tirada(elemento['datos'] as DatosConjuro | null));
+    return campos
       .filter(({ valor }) => valor !== null && valor !== undefined && valor !== '');
+  }
+
+  // Ataque, salvación y dados de un conjuro
+  private tirada(datos: DatosConjuro | null | undefined): { label: string; valor: unknown }[] {
+    if (!datos) return [];
+    const salvacion = CARACTERISTICAS.find(([id]) => id === datos.salvacion)?.[1];
+    const dano = [[datos.dano, datos.tipo_dano], [datos.dano2, datos.tipo_dano2]]
+      .filter(([dados]) => dados)
+      .map((parte) => parte.filter(Boolean).join(' '))
+      .join(' + ');
+    return [
+      { label: 'Ataque', valor: datos.ataque && (datos.ataque === 'cuerpo' ? 'Cuerpo a cuerpo' : 'A distancia') },
+      { label: 'Salvación', valor: salvacion },
+      { label: 'Daño', valor: dano },
+      { label: 'Curación', valor: datos.cura },
+    ];
   }
 
   etiquetaTipo(tipo: ManualType): string {

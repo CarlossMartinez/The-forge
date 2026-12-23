@@ -25,6 +25,7 @@ class SpellResource extends JsonResource
             'range'        => $this->range,
             'components'   => $this->components,
             'manual_code'  => $this->manual_code,
+            'datos'        => $this->datos,
             // Esto sirve para saber si esta preparado esperando a que la tabla pivot tenga el campo is_prepared 
             'is_prepared'  => $this->whenPivotLoaded('character_spell', fn() => (bool) $this->pivot->is_prepared), 
         ]; 

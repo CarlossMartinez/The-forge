@@ -22,7 +22,7 @@ export default function BuscadorObjetos({ objetos, accion, dinero = null, onElig
                     {tipos.map((t) => <option key={t}>{t}</option>)}
                 </select>
             </div>
-            <ul className={`${cajaCls} divide-y divide-stone-800 max-h-72 overflow-y-auto`}>
+            <ul className={`${cajaCls} divide-y divide-stone-800 max-h-72 max-md:max-h-[60dvh] overflow-y-auto`}>
                 {encontrados.slice(0, MAXIMO).map((o) => (
                     <li key={o.id} className="flex items-center justify-between gap-3 px-3 py-2">
                         <span className="min-w-0 text-sm text-stone-200">
@@ -32,7 +32,7 @@ export default function BuscadorObjetos({ objetos, accion, dinero = null, onElig
                             </span>
                         </span>
                         <button type="button" aria-label={`${accion} ${o.name}`} disabled={dinero !== null && (o.value ?? 0) > dinero} onClick={() => onElige(o)}
-                            className="shrink-0 text-xs text-amber-500 disabled:opacity-30 px-2 py-1 border border-stone-700 rounded enabled:hover:border-amber-700">
+                            className="shrink-0 text-xs max-md:text-sm max-md:min-h-11 text-amber-500 disabled:opacity-30 px-2 max-md:px-3 py-1 border border-stone-700 rounded enabled:hover:border-amber-700">
                             {accion}
                         </button>
                     </li>

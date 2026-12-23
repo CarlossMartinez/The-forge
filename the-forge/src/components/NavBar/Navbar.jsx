@@ -22,7 +22,7 @@ export default function Navbar() {
     return (
         <>
         <header className="sticky top-0 z-20 w-full bg-stone-950/90 backdrop-blur border-b border-stone-800 print:hidden">
-            <div className="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-4">
+            <div className="max-w-5xl mx-auto px-4 h-14 flex items-center justify-between gap-4">
                 <Link to="/dashboard" className="font-serif text-lg font-bold uppercase tracking-wide text-amber-500">The Forge</Link>
 
                 {/* En pc*/}
@@ -41,7 +41,7 @@ export default function Navbar() {
 
                     {/* Hamburger */}
                     <button onClick={() => setOpen(o => !o)} aria-label="Menú" aria-expanded={open}
-                        className="md:hidden flex flex-col gap-1.5 p-2 -mr-2">
+                        className="md:hidden flex flex-col items-center justify-center gap-1.5 w-11 h-11 -mr-3">
                         <span className={`block w-5 h-0.5 bg-stone-400 transition-transform ${open ? "rotate-45 translate-y-2" : ""}`} />
                         <span className={`block w-5 h-0.5 bg-stone-400 transition-opacity ${open ? "opacity-0" : ""}`} />
                         <span className={`block w-5 h-0.5 bg-stone-400 transition-transform ${open ? "-rotate-45 -translate-y-2" : ""}`} />
@@ -49,15 +49,15 @@ export default function Navbar() {
                 </div>
             </div>
             {open && (
-                <div className="md:hidden border-t border-stone-800 px-4 py-3 flex flex-col gap-3">
+                <div className="md:hidden border-t border-stone-800 px-4 py-2 flex flex-col">
                     {links.map(l => (
-                        <NavLink key={l.to} to={l.to} className={link} onClick={() => setOpen(false)}>
+                        <NavLink key={l.to} to={l.to} className={(estado) => `${link(estado)} !text-base py-3`} onClick={() => setOpen(false)}>
                             {l.label}
                         </NavLink>
                     ))}
-                    <div className="flex items-center justify-between pt-2 border-t border-stone-800">
+                    <div className="flex items-center justify-between pl-0 border-t border-stone-800">
                         <span className="text-sm text-stone-300">{user.username}</span>
-                        <button onClick={handleLogout} className="text-xs text-stone-500 hover:text-red-400 transition-colors">
+                        <button onClick={handleLogout} className="min-h-11 px-3 -mr-3 text-sm text-stone-400 hover:text-red-400 transition-colors">
                             Salir
                         </button>
                     </div>

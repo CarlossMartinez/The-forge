@@ -5889,6 +5889,12 @@
    "duration": "Instantáneo",
    "range": "90 pies",
    "components": "V, S, M",
+   "datos": {
+    "ataque": "distancia",
+    "dano": "4d4",
+    "tipo_dano": "ácido",
+    "por_nivel": "1d4"
+   },
    "clases": [
     "Mago"
    ]
@@ -5902,6 +5908,12 @@
    "duration": "Instantáneo",
    "range": "60 pies",
    "components": "V, S",
+   "datos": {
+    "salvacion": "DEX",
+    "dano": "1d6",
+    "tipo_dano": "ácido",
+    "escala": "dano"
+   },
    "clases": [
     "Hechicero",
     "Mago"
@@ -5958,6 +5970,9 @@
    "duration": "24 horas",
    "range": "30 pies",
    "components": "V, S, M",
+   "datos": {
+    "salvacion": "WIS"
+   },
    "clases": [
     "Bardo",
     "Druida",
@@ -6057,6 +6072,9 @@
    "duration": "10 días",
    "range": "60 pies",
    "components": "V, S, M",
+   "datos": {
+    "salvacion": "WIS"
+   },
    "clases": [
     "Druida",
     "Mago"
@@ -6085,6 +6103,12 @@
    "duration": "Concentración, hasta 1 minuto",
    "range": "120 pies",
    "components": "V, S, M",
+   "datos": {
+    "ataque": "cuerpo",
+    "dano": "4d8",
+    "tipo_dano": "fuerza",
+    "por_nivel": "2d8"
+   },
    "clases": [
     "Mago"
    ]
@@ -6111,6 +6135,11 @@
    "duration": "Concentración, hasta 1 minuto",
    "range": "60 pies",
    "components": "V, S, M",
+   "datos": {
+    "ataque": "cuerpo",
+    "dano": "3d10",
+    "tipo_dano": "fuerza"
+   },
    "clases": [
     "Bardo",
     "Mago"
@@ -6180,6 +6209,9 @@
    "duration": "Concentración, hasta 1 minuto",
    "range": "30 pies",
    "components": "V, S, M",
+   "datos": {
+    "salvacion": "CHA"
+   },
    "clases": [
     "Bardo",
     "Clérigo"
@@ -6194,6 +6226,9 @@
    "duration": "Concentración, hasta 1 minuto",
    "range": "60 pies",
    "components": "V, S, M",
+   "datos": {
+    "salvacion": "CHA"
+   },
    "clases": [
     "Clérigo",
     "Paladín",
@@ -6238,6 +6273,9 @@
    "duration": "Concentración, hasta 1 minuto",
    "range": "Toque",
    "components": "V, S",
+   "datos": {
+    "salvacion": "WIS"
+   },
    "clases": [
     "Bardo",
     "Clérigo",
@@ -6253,6 +6291,11 @@
    "duration": "Concentración, hasta 1 minuto",
    "range": "90 pies",
    "components": "V, S, M",
+   "datos": {
+    "salvacion": "DEX",
+    "dano": "3d6",
+    "tipo_dano": "contundente"
+   },
    "clases": [
     "Mago"
    ]
@@ -6266,6 +6309,12 @@
    "duration": "Concentración, hasta 10 minutos",
    "range": "90 pies",
    "components": "V, S",
+   "datos": {
+    "salvacion": "DEX",
+    "mitad": true,
+    "dano": "6d10",
+    "tipo_dano": "cortante"
+   },
    "clases": [
     "Clérigo"
    ]
@@ -6293,6 +6342,13 @@
    "duration": "Instantáneo",
    "range": "30 pies",
    "components": "V, S",
+   "datos": {
+    "salvacion": "CON",
+    "mitad": true,
+    "dano": "8d8",
+    "tipo_dano": "necrótico",
+    "por_nivel": "1d8"
+   },
    "clases": [
     "Druida",
     "Hechicero",
@@ -6309,6 +6365,9 @@
    "duration": "1 minuto",
    "range": "30 pies",
    "components": "V",
+   "datos": {
+    "salvacion": "CON"
+   },
    "clases": [
     "Bardo",
     "Clérigo",
@@ -6353,6 +6412,11 @@
    "duration": "Concentración, hasta 1 minuto",
    "range": "Personal",
    "components": "V",
+   "datos": {
+    "dano": "2d6",
+    "tipo_dano": "radiante",
+    "por_nivel": "1d6"
+   },
    "clases": [
     "Paladín"
    ]
@@ -6366,6 +6430,13 @@
    "duration": "Instantáneo",
    "range": "Personal",
    "components": "V, S",
+   "datos": {
+    "salvacion": "DEX",
+    "mitad": true,
+    "dano": "3d6",
+    "tipo_dano": "fuego",
+    "por_nivel": "1d6"
+   },
    "clases": [
     "Hechicero",
     "Mago"
@@ -6380,6 +6451,13 @@
    "duration": "Concentración, hasta 10 minutos",
    "range": "120 pies",
    "components": "V, S",
+   "datos": {
+    "salvacion": "DEX",
+    "mitad": true,
+    "dano": "3d10",
+    "tipo_dano": "relámpago",
+    "por_nivel": "1d10"
+   },
    "clases": [
     "Druida"
    ]
@@ -6393,6 +6471,9 @@
    "duration": "Concentración, hasta 1 minuto",
    "range": "60 pies",
    "components": "V, S",
+   "datos": {
+    "salvacion": "CHA"
+   },
    "clases": [
     "Bardo",
     "Clérigo"
@@ -6407,6 +6488,12 @@
    "duration": "Instantáneo",
    "range": "150 pies",
    "components": "V, S, M",
+   "datos": {
+    "salvacion": "DEX",
+    "mitad": true,
+    "dano": "10d8",
+    "tipo_dano": "relámpago"
+   },
    "clases": [
     "Hechicero",
     "Mago"
@@ -6421,6 +6508,9 @@
    "duration": "1 hora",
    "range": "30 pies",
    "components": "V, S",
+   "datos": {
+    "salvacion": "WIS"
+   },
    "clases": [
     "Bardo",
     "Druida",
@@ -6438,6 +6528,12 @@
    "duration": "1 asalto",
    "range": "120 pies",
    "components": "V, S",
+   "datos": {
+    "ataque": "distancia",
+    "dano": "1d8",
+    "tipo_dano": "necrótico",
+    "escala": "dano"
+   },
    "clases": [
     "Hechicero",
     "Brujo",
@@ -6453,6 +6549,13 @@
    "duration": "Instantáneo",
    "range": "150 pies",
    "components": "V, S, M",
+   "datos": {
+    "salvacion": "CON",
+    "mitad": true,
+    "dano": "8d6",
+    "tipo_dano": "necrótico",
+    "por_nivel": "2d6"
+   },
    "clases": [
     "Hechicero",
     "Brujo",
@@ -6497,6 +6600,13 @@
    "duration": "Concentración, hasta 10 minutos",
    "range": "120 pies",
    "components": "V, S",
+   "datos": {
+    "salvacion": "CON",
+    "mitad": true,
+    "dano": "5d8",
+    "tipo_dano": "veneno",
+    "por_nivel": "1d8"
+   },
    "clases": [
     "Hechicero",
     "Mago"
@@ -6525,6 +6635,9 @@
    "duration": "1 asalto",
    "range": "60 pies",
    "components": "V",
+   "datos": {
+    "salvacion": "WIS"
+   },
    "clases": [
     "Clérigo",
     "Paladín"
@@ -6582,6 +6695,9 @@
    "duration": "Concentración, hasta 1 minuto",
    "range": "30 pies",
    "components": "V, S",
+   "datos": {
+    "salvacion": "WIS"
+   },
    "clases": [
     "Bardo"
    ]
@@ -6595,6 +6711,13 @@
    "duration": "Instantáneo",
    "range": "Personal",
    "components": "V, S, M",
+   "datos": {
+    "salvacion": "CON",
+    "mitad": true,
+    "dano": "8d8",
+    "tipo_dano": "frío",
+    "por_nivel": "1d8"
+   },
    "clases": [
     "Hechicero",
     "Mago"
@@ -6609,6 +6732,9 @@
    "duration": "Concentración, hasta 1 minuto",
    "range": "90 pies",
    "components": "V, S, M",
+   "datos": {
+    "salvacion": "WIS"
+   },
    "clases": [
     "Bardo",
     "Druida",
@@ -6722,6 +6848,10 @@
    "duration": "7 días",
    "range": "Toque",
    "components": "V, S",
+   "datos": {
+    "ataque": "cuerpo",
+    "salvacion": "CON"
+   },
    "clases": [
     "Clérigo",
     "Druida"
@@ -6763,6 +6893,11 @@
    "duration": "Concentración, hasta 10 minutos",
    "range": "300 pies",
    "components": "V, S, M",
+   "datos": {
+    "salvacion": "STR",
+    "dano": "2d8",
+    "tipo_dano": "contundente"
+   },
    "clases": [
     "Clérigo",
     "Druida",
@@ -6866,6 +7001,11 @@
    "duration": "Instantáneo",
    "range": "Toque",
    "components": "V, S",
+   "datos": {
+    "cura": "1d8",
+    "suma_mod": true,
+    "por_nivel": "1d8"
+   },
    "clases": [
     "Bardo",
     "Clérigo",
@@ -6960,6 +7100,13 @@
    "duration": "Concentración, hasta 1 minuto",
    "range": "150 pies",
    "components": "V, S, M",
+   "datos": {
+    "salvacion": "DEX",
+    "mitad": true,
+    "dano": "12d6",
+    "tipo_dano": "fuego",
+    "por_nivel": "1d6"
+   },
    "clases": [
     "Hechicero",
     "Mago"
@@ -7037,6 +7184,9 @@
    "duration": "Concentración, hasta 1 minuto",
    "range": "Personal",
    "components": "V, S, M",
+   "datos": {
+    "salvacion": "WIS"
+   },
    "clases": [
     "Bardo",
     "Hechicero",
@@ -7083,6 +7233,12 @@
    "duration": "Instantáneo",
    "range": "60 pies",
    "components": "V, S, M",
+   "datos": {
+    "salvacion": "DEX",
+    "dano": "10d6+40",
+    "tipo_dano": "fuerza",
+    "por_nivel": "3d6"
+   },
    "clases": [
     "Hechicero",
     "Mago"
@@ -7097,6 +7253,9 @@
    "duration": "Concentración, hasta 1 minuto",
    "range": "Personal",
    "components": "V, S, M",
+   "datos": {
+    "salvacion": "CHA"
+   },
    "clases": [
     "Clérigo",
     "Paladín"
@@ -7143,6 +7302,10 @@
    "duration": "Concentración, hasta 1 minuto",
    "range": "Personal",
    "components": "V, S",
+   "datos": {
+    "dano": "1d4",
+    "tipo_dano": "radiante"
+   },
    "clases": [
     "Paladín"
    ]
@@ -7156,6 +7319,9 @@
    "duration": "Instantáneo",
    "range": "30 pies",
    "components": "V",
+   "datos": {
+    "salvacion": "CHA"
+   },
    "clases": [
     "Clérigo"
    ]
@@ -7169,6 +7335,9 @@
    "duration": "Concentración, hasta 1 minuto",
    "range": "60 pies",
    "components": "V, S",
+   "datos": {
+    "salvacion": "WIS"
+   },
    "clases": [
     "Druida",
     "Hechicero"
@@ -7183,6 +7352,9 @@
    "duration": "Concentración, hasta 1 hora",
    "range": "60 pies",
    "components": "V, S",
+   "datos": {
+    "salvacion": "WIS"
+   },
    "clases": [
     "Bardo",
     "Hechicero",
@@ -7199,6 +7371,9 @@
    "duration": "Concentración, hasta 1 minuto",
    "range": "60 pies",
    "components": "V, S",
+   "datos": {
+    "salvacion": "WIS"
+   },
    "clases": [
     "Bardo",
     "Hechicero",
@@ -7214,6 +7389,11 @@
    "duration": "8 horas",
    "range": "Especial",
    "components": "V, S, M",
+   "datos": {
+    "salvacion": "WIS",
+    "dano": "3d6",
+    "tipo_dano": "psíquico"
+   },
    "clases": [
     "Bardo",
     "Brujo",
@@ -7242,6 +7422,9 @@
    "duration": "Concentración, hasta 1 minuto",
    "range": "500 pies",
    "components": "V, S, M",
+   "datos": {
+    "salvacion": "DEX"
+   },
    "clases": [
     "Clérigo",
     "Druida",
@@ -7257,6 +7440,13 @@
    "duration": "Instantáneo",
    "range": "120 pies",
    "components": "V, S",
+   "datos": {
+    "ataque": "distancia",
+    "dano": "1d10",
+    "tipo_dano": "fuerza",
+    "rayos": 1,
+    "escala": "rayos"
+   },
    "clases": [
     "Brujo"
    ]
@@ -7286,6 +7476,9 @@
    "duration": "Concentración, hasta 1 minuto",
    "range": "30 pies",
    "components": "V, S, M",
+   "datos": {
+    "salvacion": "CON"
+   },
    "clases": [
     "Hechicero",
     "Mago"
@@ -7300,6 +7493,9 @@
    "duration": "Concentración, hasta 1 minuto",
    "range": "90 pies",
    "components": "V, S",
+   "datos": {
+    "salvacion": "STR"
+   },
    "clases": [
     "Druida"
    ]
@@ -7313,6 +7509,9 @@
    "duration": "1 minuto",
    "range": "60 pies",
    "components": "V, S",
+   "datos": {
+    "salvacion": "WIS"
+   },
    "clases": [
     "Bardo",
     "Brujo"
@@ -7359,6 +7558,9 @@
    "duration": "Concentración, hasta 1 minuto",
    "range": "Personal",
    "components": "V, S",
+   "datos": {
+    "salvacion": "WIS"
+   },
    "clases": [
     "Bardo",
     "Hechicero",
@@ -7388,6 +7590,9 @@
    "duration": "Concentración, hasta 1 minuto",
    "range": "60 pies",
    "components": "V",
+   "datos": {
+    "salvacion": "DEX"
+   },
    "clases": [
     "Druida"
    ]
@@ -7401,6 +7606,11 @@
    "duration": "8 horas",
    "range": "30 pies",
    "components": "V, S, M",
+   "datos": {
+    "ataque": "cuerpo",
+    "dano": "4d8",
+    "tipo_dano": "perforante"
+   },
    "clases": [
     "Mago"
    ]
@@ -7414,6 +7624,10 @@
    "duration": "1 hora",
    "range": "Personal",
    "components": "V, S, M",
+   "datos": {
+    "cura": "1d4+4",
+    "por_nivel": "5"
+   },
    "clases": [
     "Hechicero",
     "Mago"
@@ -7428,6 +7642,9 @@
    "duration": "Concentración, hasta 1 minuto",
    "range": "Personal",
    "components": "V, S, M",
+   "datos": {
+    "salvacion": "WIS"
+   },
    "clases": [
     "Bardo",
     "Hechicero",
@@ -7459,6 +7676,11 @@
    "duration": "Instantáneo",
    "range": "150 pies",
    "components": "V, S, M",
+   "datos": {
+    "salvacion": "INT",
+    "dano": "4d6",
+    "tipo_dano": "psíquico"
+   },
    "clases": [
     "Bardo",
     "Druida",
@@ -7531,6 +7753,12 @@
    "duration": "Instantáneo",
    "range": "60 pies",
    "components": "V, S",
+   "datos": {
+    "salvacion": "CON",
+    "mitad": true,
+    "dano": "7d8+30",
+    "tipo_dano": "necrótico"
+   },
    "clases": [
     "Hechicero",
     "Brujo",
@@ -7546,6 +7774,12 @@
    "duration": "Instantáneo",
    "range": "120 pies",
    "components": "V, S",
+   "datos": {
+    "ataque": "distancia",
+    "dano": "1d10",
+    "tipo_dano": "fuego",
+    "escala": "dano"
+   },
    "clases": [
     "Hechicero",
     "Mago"
@@ -7560,6 +7794,10 @@
    "duration": "10 minutos",
    "range": "Personal",
    "components": "V, S, M",
+   "datos": {
+    "dano": "2d8",
+    "tipo_dano": "fuego o frío"
+   },
    "clases": [
     "Mago"
    ]
@@ -7573,6 +7811,12 @@
    "duration": "Instantáneo",
    "range": "150 pies",
    "components": "V, S",
+   "datos": {
+    "salvacion": "DEX",
+    "mitad": true,
+    "dano": "7d10",
+    "tipo_dano": "fuego"
+   },
    "clases": [
     "Clérigo",
     "Druida",
@@ -7588,6 +7832,13 @@
    "duration": "Instantáneo",
    "range": "150 pies",
    "components": "V, S, M",
+   "datos": {
+    "salvacion": "DEX",
+    "mitad": true,
+    "dano": "8d6",
+    "tipo_dano": "fuego",
+    "por_nivel": "1d6"
+   },
    "clases": [
     "Hechicero",
     "Mago"
@@ -7602,6 +7853,13 @@
    "duration": "Concentración, hasta 10 minutos",
    "range": "Personal",
    "components": "V, S, M",
+   "datos": {
+    "ataque": "cuerpo",
+    "dano": "3d6",
+    "tipo_dano": "fuego",
+    "por_nivel": "1d6",
+    "cada": 2
+   },
    "clases": [
     "Druida"
    ]
@@ -7615,6 +7873,15 @@
    "duration": "Instantáneo",
    "range": "60 pies",
    "components": "V, S, M",
+   "datos": {
+    "salvacion": "DEX",
+    "mitad": true,
+    "dano": "4d6",
+    "tipo_dano": "fuego",
+    "dano2": "4d6",
+    "tipo_dano2": "radiante",
+    "por_nivel": "1d6"
+   },
    "clases": [
     "Clérigo"
    ]
@@ -7628,6 +7895,13 @@
    "duration": "Concentración, hasta 1 minuto",
    "range": "60 pies",
    "components": "V, S, M",
+   "datos": {
+    "salvacion": "DEX",
+    "mitad": true,
+    "dano": "2d6",
+    "tipo_dano": "fuego",
+    "por_nivel": "1d6"
+   },
    "clases": [
     "Druida",
     "Mago"
@@ -7642,6 +7916,9 @@
    "duration": "Concentración, hasta 1 minuto",
    "range": "60 pies",
    "components": "V, S, M",
+   "datos": {
+    "salvacion": "CON"
+   },
    "clases": [
     "Brujo",
     "Mago"
@@ -7700,6 +7977,10 @@
    "duration": "24 horas",
    "range": "Toque",
    "components": "V, S, M",
+   "datos": {
+    "dano": "5d10",
+    "tipo_dano": "radiante o necrótico"
+   },
    "clases": [
     "Clérigo"
    ]
@@ -7713,6 +7994,9 @@
    "duration": "1 hora",
    "range": "100 pies",
    "components": "V, S, M",
+   "datos": {
+    "salvacion": "CHA"
+   },
    "clases": [
     "Bardo",
     "Brujo",
@@ -7760,6 +8044,13 @@
    "duration": "Instantáneo",
    "range": "300 pies",
    "components": "V, S, M",
+   "datos": {
+    "salvacion": "CON",
+    "mitad": true,
+    "dano": "10d6",
+    "tipo_dano": "frío",
+    "por_nivel": "1d6"
+   },
    "clases": [
     "Mago"
    ]
@@ -7803,6 +8094,11 @@
    "duration": "30 días",
    "range": "60 pies",
    "components": "V",
+   "datos": {
+    "salvacion": "WIS",
+    "dano": "5d10",
+    "tipo_dano": "psíquico"
+   },
    "clases": [
     "Bardo",
     "Clérigo",
@@ -7875,6 +8171,13 @@
    "duration": "Hasta que se disipe",
    "range": "Toque",
    "components": "V, S, M",
+   "datos": {
+    "salvacion": "DEX",
+    "mitad": true,
+    "dano": "5d8",
+    "tipo_dano": "a elegir",
+    "por_nivel": "1d8"
+   },
    "clases": [
     "Bardo",
     "Clérigo",
@@ -7904,6 +8207,9 @@
    "duration": "1 minuto",
    "range": "60 pies",
    "components": "V, S, M",
+   "datos": {
+    "salvacion": "DEX"
+   },
    "clases": [
     "Mago"
    ]
@@ -7947,6 +8253,12 @@
    "duration": "8 horas",
    "range": "30 pies",
    "components": "V",
+   "datos": {
+    "salvacion": "DEX",
+    "mitad": true,
+    "dano": "20",
+    "tipo_dano": "radiante"
+   },
    "clases": [
     "Clérigo"
    ]
@@ -7988,6 +8300,12 @@
    "duration": "1 asalto",
    "range": "120 pies",
    "components": "V, S",
+   "datos": {
+    "ataque": "distancia",
+    "dano": "4d6",
+    "tipo_dano": "radiante",
+    "por_nivel": "1d6"
+   },
    "clases": [
     "Clérigo"
    ]
@@ -8001,6 +8319,9 @@
    "duration": "Concentración, hasta 1 minuto",
    "range": "Personal",
    "components": "V, S, M",
+   "datos": {
+    "salvacion": "STR"
+   },
    "clases": [
     "Druida",
     "Hechicero",
@@ -8045,6 +8366,12 @@
    "duration": "Instantáneo",
    "range": "60 pies",
    "components": "V, S",
+   "datos": {
+    "salvacion": "CON",
+    "mitad": true,
+    "dano": "14d6",
+    "tipo_dano": "necrótico"
+   },
    "clases": [
     "Clérigo"
    ]
@@ -8072,6 +8399,10 @@
    "duration": "Instantáneo",
    "range": "60 pies",
    "components": "V, S",
+   "datos": {
+    "cura": "70",
+    "por_nivel": "10"
+   },
    "clases": [
     "Clérigo",
     "Druida"
@@ -8086,6 +8417,11 @@
    "duration": "Instantáneo",
    "range": "60 pies",
    "components": "V",
+   "datos": {
+    "cura": "1d4",
+    "suma_mod": true,
+    "por_nivel": "1d4"
+   },
    "clases": [
     "Bardo",
     "Clérigo",
@@ -8101,6 +8437,12 @@
    "duration": "Concentración, hasta 1 minuto",
    "range": "60 pies",
    "components": "V, S, M",
+   "datos": {
+    "salvacion": "CON",
+    "dano": "2d8",
+    "tipo_dano": "fuego",
+    "por_nivel": "1d8"
+   },
    "clases": [
     "Bardo",
     "Druida"
@@ -8115,6 +8457,13 @@
    "duration": "Instantáneo",
    "range": "60 pies",
    "components": "V, S",
+   "datos": {
+    "salvacion": "DEX",
+    "mitad": true,
+    "dano": "2d10",
+    "tipo_dano": "fuego",
+    "por_nivel": "1d10"
+   },
    "clases": [
     "Brujo"
    ]
@@ -8156,6 +8505,9 @@
    "duration": "Concentración, hasta 1 minuto",
    "range": "30 pies",
    "components": "V, S, M",
+   "datos": {
+    "salvacion": "WIS"
+   },
    "clases": [
     "Bardo",
     "Mago"
@@ -8170,6 +8522,9 @@
    "duration": "Concentración, hasta 1 minuto",
    "range": "90 pies",
    "components": "V, S, M",
+   "datos": {
+    "salvacion": "WIS"
+   },
    "clases": [
     "Bardo",
     "Hechicero",
@@ -8186,6 +8541,9 @@
    "duration": "Concentración, hasta 1 minuto",
    "range": "60 pies",
    "components": "V, S, M",
+   "datos": {
+    "salvacion": "WIS"
+   },
    "clases": [
     "Bardo",
     "Clérigo",
@@ -8204,6 +8562,9 @@
    "duration": "Concentración, hasta 1 minuto",
    "range": "Personal",
    "components": "V, S, M",
+   "datos": {
+    "salvacion": "CON"
+   },
    "clases": [
     "Clérigo"
    ]
@@ -8217,6 +8578,10 @@
    "duration": "Concentración, hasta 1 hora",
    "range": "90 pies",
    "components": "V",
+   "datos": {
+    "dano": "1d6",
+    "tipo_dano": "del arma"
+   },
    "clases": [
     "Explorador"
    ]
@@ -8230,6 +8595,9 @@
    "duration": "Concentración, hasta 1 minuto",
    "range": "120 pies",
    "components": "S, M",
+   "datos": {
+    "salvacion": "WIS"
+   },
    "clases": [
     "Bardo",
     "Hechicero",
@@ -8246,6 +8614,15 @@
    "duration": "Instantáneo",
    "range": "300 pies",
    "components": "V, S, M",
+   "datos": {
+    "salvacion": "DEX",
+    "mitad": true,
+    "dano": "2d8",
+    "tipo_dano": "contundente",
+    "dano2": "4d6",
+    "tipo_dano2": "frío",
+    "por_nivel": "1d8"
+   },
    "clases": [
     "Druida",
     "Hechicero",
@@ -8290,6 +8667,9 @@
    "duration": "Hasta que se disipe",
    "range": "30 pies",
    "components": "V, S, M",
+   "datos": {
+    "salvacion": "WIS"
+   },
    "clases": [
     "Brujo",
     "Mago"
@@ -8304,6 +8684,12 @@
    "duration": "Concentración, hasta 1 minuto",
    "range": "150 pies",
    "components": "V, S",
+   "datos": {
+    "salvacion": "DEX",
+    "mitad": true,
+    "dano": "10d8",
+    "tipo_dano": "fuego"
+   },
    "clases": [
     "Hechicero",
     "Mago"
@@ -8318,6 +8704,12 @@
    "duration": "Instantáneo",
    "range": "Toque",
    "components": "V, S",
+   "datos": {
+    "ataque": "cuerpo",
+    "dano": "3d10",
+    "tipo_dano": "necrótico",
+    "por_nivel": "1d10"
+   },
    "clases": [
     "Clérigo"
    ]
@@ -8331,6 +8723,13 @@
    "duration": "Concentración, hasta 10 minutos",
    "range": "300 pies",
    "components": "V, S, M",
+   "datos": {
+    "salvacion": "CON",
+    "mitad": true,
+    "dano": "4d10",
+    "tipo_dano": "perforante",
+    "por_nivel": "1d10"
+   },
    "clases": [
     "Clérigo",
     "Druida",
@@ -8375,6 +8774,9 @@
    "duration": "Concentración, hasta 1 minuto",
    "range": "30 pies",
    "components": "V",
+   "datos": {
+    "salvacion": "WIS"
+   },
    "clases": [
     "Bardo",
     "Mago"
@@ -8452,6 +8854,9 @@
    "duration": "Concentración, hasta 10 minutos",
    "range": "60 pies",
    "components": "V, S, M",
+   "datos": {
+    "salvacion": "CON"
+   },
    "clases": [
     "Hechicero",
     "Mago"
@@ -8482,6 +8887,13 @@
    "duration": "Instantáneo",
    "range": "Personal",
    "components": "V, S, M",
+   "datos": {
+    "salvacion": "DEX",
+    "mitad": true,
+    "dano": "8d6",
+    "tipo_dano": "relámpago",
+    "por_nivel": "1d6"
+   },
    "clases": [
     "Hechicero",
     "Mago"
@@ -8609,6 +9021,9 @@
    "duration": "Hasta que se disipe",
    "range": "Personal",
    "components": "V, S, M",
+   "datos": {
+    "salvacion": "CHA"
+   },
    "clases": [
     "Mago"
    ]
@@ -8622,6 +9037,12 @@
    "duration": "Instantáneo",
    "range": "120 pies",
    "components": "V, S",
+   "datos": {
+    "dano": "1d4+1",
+    "tipo_dano": "fuerza",
+    "rayos": 3,
+    "rayos_por_nivel": 1
+   },
    "clases": [
     "Hechicero",
     "Mago"
@@ -8694,6 +9115,11 @@
    "duration": "Instantáneo",
    "range": "60 pies",
    "components": "V, S",
+   "datos": {
+    "cura": "3d8",
+    "suma_mod": true,
+    "por_nivel": "1d8"
+   },
    "clases": [
     "Bardo",
     "Clérigo",
@@ -8722,6 +9148,11 @@
    "duration": "Instantáneo",
    "range": "60 pies",
    "components": "V",
+   "datos": {
+    "cura": "1d4",
+    "suma_mod": true,
+    "por_nivel": "1d4"
+   },
    "clases": [
     "Clérigo"
    ]
@@ -8735,6 +9166,9 @@
    "duration": "24 horas",
    "range": "60 pies",
    "components": "V, M",
+   "datos": {
+    "salvacion": "WIS"
+   },
    "clases": [
     "Bardo",
     "Hechicero",
@@ -8809,6 +9243,14 @@
    "duration": "Instantáneo",
    "range": "1 milla",
    "components": "V, S",
+   "datos": {
+    "salvacion": "DEX",
+    "mitad": true,
+    "dano": "20d6",
+    "tipo_dano": "fuego",
+    "dano2": "20d6",
+    "tipo_dano2": "contundente"
+   },
    "clases": [
     "Hechicero",
     "Mago"
@@ -8912,6 +9354,9 @@
    "duration": "Concentración, hasta 1 minuto",
    "range": "30 pies",
    "components": "V, S",
+   "datos": {
+    "salvacion": "WIS"
+   },
    "clases": [
     "Bardo",
     "Mago"
@@ -8926,6 +9371,13 @@
    "duration": "Concentración, hasta 1 minuto",
    "range": "120 pies",
    "components": "V, S, M",
+   "datos": {
+    "salvacion": "CON",
+    "mitad": true,
+    "dano": "2d10",
+    "tipo_dano": "radiante",
+    "por_nivel": "1d10"
+   },
    "clases": [
     "Druida"
    ]
@@ -8996,6 +9448,12 @@
    "duration": "Concentración, hasta 1 minuto",
    "range": "120 pies",
    "components": "V, S",
+   "datos": {
+    "salvacion": "WIS",
+    "dano": "4d10",
+    "tipo_dano": "psíquico",
+    "por_nivel": "1d10"
+   },
    "clases": [
     "Mago"
    ]
@@ -9035,6 +9493,9 @@
    "duration": "24 horas",
    "range": "60 pies",
    "components": "V, S, M",
+   "datos": {
+    "salvacion": "CHA"
+   },
    "clases": [
     "Bardo",
     "Clérigo",
@@ -9051,6 +9512,10 @@
    "duration": "Instantáneo",
    "range": "Toque",
    "components": "V, S, M",
+   "datos": {
+    "ataque": "cuerpo",
+    "salvacion": "CHA"
+   },
    "clases": [
     "Clérigo",
     "Druida",
@@ -9083,6 +9548,12 @@
    "duration": "Instantáneo",
    "range": "10 pies",
    "components": "V, S",
+   "datos": {
+    "salvacion": "CON",
+    "dano": "1d12",
+    "tipo_dano": "veneno",
+    "escala": "dano"
+   },
    "clases": [
     "Hechicero",
     "Brujo",
@@ -9099,6 +9570,9 @@
    "duration": "Concentración, hasta 1 hora",
    "range": "60 pies",
    "components": "V, S, M",
+   "datos": {
+    "salvacion": "WIS"
+   },
    "clases": [
     "Bardo",
     "Druida",
@@ -9131,6 +9605,9 @@
    "duration": "Instantáneo",
    "range": "60 pies",
    "components": "V",
+   "datos": {
+    "salvacion": "CON"
+   },
    "clases": [
     "Bardo",
     "Hechicero",
@@ -9147,6 +9624,11 @@
    "duration": "Instantáneo",
    "range": "30 pies",
    "components": "V",
+   "datos": {
+    "cura": "2d8",
+    "suma_mod": true,
+    "por_nivel": "1d8"
+   },
    "clases": [
     "Clérigo"
    ]
@@ -9176,6 +9658,12 @@
    "duration": "Instantáneo",
    "range": "Personal",
    "components": "V, S",
+   "datos": {
+    "salvacion": "DEX",
+    "mitad": true,
+    "dano": "10d6",
+    "tipo_dano": "según el rayo"
+   },
    "clases": [
     "Hechicero",
     "Mago"
@@ -9190,6 +9678,9 @@
    "duration": "10 minutos",
    "range": "60 pies",
    "components": "V, S",
+   "datos": {
+    "salvacion": "CON"
+   },
    "clases": [
     "Mago"
    ]
@@ -9216,6 +9707,12 @@
    "duration": "10 minutos",
    "range": "Personal",
    "components": "V, S",
+   "datos": {
+    "ataque": "distancia",
+    "dano": "1d8",
+    "tipo_dano": "fuego",
+    "escala": "dano"
+   },
    "clases": [
     "Druida"
    ]
@@ -9336,6 +9833,10 @@
    "duration": "Concentración, hasta 1 minuto",
    "range": "60 pies",
    "components": "V, S",
+   "datos": {
+    "ataque": "distancia",
+    "salvacion": "CON"
+   },
    "clases": [
     "Brujo",
     "Mago"
@@ -9350,6 +9851,12 @@
    "duration": "Instantáneo",
    "range": "60 pies",
    "components": "V, S",
+   "datos": {
+    "ataque": "distancia",
+    "dano": "1d8",
+    "tipo_dano": "frío",
+    "escala": "dano"
+   },
    "clases": [
     "Hechicero",
     "Mago"
@@ -9364,6 +9871,9 @@
    "duration": "1 hora",
    "range": "Toque",
    "components": "V, S, M",
+   "datos": {
+    "cura": "4d8+15"
+   },
    "clases": [
     "Bardo",
     "Clérigo",
@@ -9408,6 +9918,9 @@
    "duration": "Concentración, hasta 1 minuto",
    "range": "30 pies",
    "components": "V, S, M",
+   "datos": {
+    "salvacion": "DEX"
+   },
    "clases": [
     "Mago"
    ]
@@ -9449,6 +9962,9 @@
    "duration": "Concentración, hasta 1 minuto",
    "range": "100 pies",
    "components": "V, S, M",
+   "datos": {
+    "salvacion": "DEX"
+   },
    "clases": [
     "Druida",
     "Hechicero",
@@ -9491,6 +10007,12 @@
    "duration": "Instantáneo",
    "range": "60 pies",
    "components": "V, S",
+   "datos": {
+    "salvacion": "DEX",
+    "dano": "1d8",
+    "tipo_dano": "radiante",
+    "escala": "dano"
+   },
    "clases": [
     "Clérigo"
    ]
@@ -9504,6 +10026,9 @@
    "duration": "1 minuto",
    "range": "30 pies",
    "components": "V, S, M",
+   "datos": {
+    "salvacion": "WIS"
+   },
    "clases": [
     "Clérigo"
    ]
@@ -9517,6 +10042,13 @@
    "duration": "Instantáneo",
    "range": "120 pies",
    "components": "V, S",
+   "datos": {
+    "ataque": "distancia",
+    "dano": "2d6",
+    "tipo_dano": "fuego",
+    "rayos": 3,
+    "rayos_por_nivel": 1
+   },
    "clases": [
     "Hechicero",
     "Mago"
@@ -9531,6 +10063,9 @@
    "duration": "Concentración, hasta 10 minutos",
    "range": "Personal",
    "components": "V, S, M",
+   "datos": {
+    "salvacion": "WIS"
+   },
    "clases": [
     "Bardo",
     "Clérigo",
@@ -9576,6 +10111,9 @@
    "duration": "8 horas",
    "range": "30 pies",
    "components": "V, S",
+   "datos": {
+    "salvacion": "CHA"
+   },
    "clases": [
     "Bardo",
     "Hechicero",
@@ -9633,6 +10171,13 @@
    "duration": "Instantáneo",
    "range": "60 pies",
    "components": "V, S, M",
+   "datos": {
+    "salvacion": "CON",
+    "mitad": true,
+    "dano": "3d8",
+    "tipo_dano": "trueno",
+    "por_nivel": "1d8"
+   },
    "clases": [
     "Bardo",
     "Hechicero",
@@ -9690,6 +10235,12 @@
    "duration": "Instantáneo",
    "range": "Toque",
    "components": "V, S",
+   "datos": {
+    "ataque": "cuerpo",
+    "dano": "1d8",
+    "tipo_dano": "relámpago",
+    "escala": "dano"
+   },
    "clases": [
     "Hechicero",
     "Mago"
@@ -9762,6 +10313,9 @@
    "duration": "Concentración, hasta 1 minuto",
    "range": "150 pies",
    "components": "V, S, M",
+   "datos": {
+    "salvacion": "DEX"
+   },
    "clases": [
     "Druida",
     "Hechicero",
@@ -9777,6 +10331,9 @@
    "duration": "Concentración, hasta 1 minuto",
    "range": "120 pies",
    "components": "V, S, M",
+   "datos": {
+    "salvacion": "WIS"
+   },
    "clases": [
     "Hechicero",
     "Mago"
@@ -9863,6 +10420,10 @@
    "duration": "Concentración, hasta 10 minutos",
    "range": "150 pies",
    "components": "V, S, M",
+   "datos": {
+    "dano": "2d4",
+    "tipo_dano": "perforante"
+   },
    "clases": [
     "Druida",
     "Explorador"
@@ -9877,6 +10438,13 @@
    "duration": "Concentración, hasta 10 minutos",
    "range": "Personal",
    "components": "V, S, M",
+   "datos": {
+    "salvacion": "WIS",
+    "mitad": true,
+    "dano": "3d8",
+    "tipo_dano": "radiante o necrótico",
+    "por_nivel": "1d8"
+   },
    "clases": [
     "Clérigo"
    ]
@@ -9890,6 +10458,14 @@
    "duration": "1 minuto",
    "range": "60 pies",
    "components": "V, S",
+   "datos": {
+    "ataque": "cuerpo",
+    "dano": "1d8",
+    "tipo_dano": "fuerza",
+    "suma_mod": true,
+    "por_nivel": "1d8",
+    "cada": 2
+   },
    "clases": [
     "Clérigo"
    ]
@@ -9903,6 +10479,9 @@
    "duration": "Concentración, hasta 1 minuto",
    "range": "90 pies",
    "components": "V, S, M",
+   "datos": {
+    "salvacion": "CON"
+   },
    "clases": [
     "Bardo",
     "Hechicero",
@@ -9962,6 +10541,9 @@
    "duration": "Concentración, hasta 8 horas",
    "range": "30 pies",
    "components": "V, M",
+   "datos": {
+    "salvacion": "WIS"
+   },
    "clases": [
     "Bardo",
     "Hechicero",
@@ -9978,6 +10560,12 @@
    "duration": "Concentración, hasta 1 minuto",
    "range": "Personal",
    "components": "V, S, M",
+   "datos": {
+    "salvacion": "CON",
+    "mitad": true,
+    "dano": "6d8",
+    "tipo_dano": "radiante"
+   },
    "clases": [
     "Druida",
     "Hechicero",
@@ -9993,6 +10581,12 @@
    "duration": "Instantáneo",
    "range": "150 pies",
    "components": "V, S, M",
+   "datos": {
+    "salvacion": "CON",
+    "mitad": true,
+    "dano": "12d6",
+    "tipo_dano": "radiante"
+   },
    "clases": [
     "Druida",
     "Hechicero",
@@ -10093,6 +10687,13 @@
    "duration": "Instantáneo",
    "range": "Personal",
    "components": "V, S",
+   "datos": {
+    "salvacion": "CON",
+    "mitad": true,
+    "dano": "2d8",
+    "tipo_dano": "trueno",
+    "por_nivel": "1d8"
+   },
    "clases": [
     "Bardo",
     "Druida",
@@ -10181,6 +10782,9 @@
    "duration": "Concentración, hasta 1 hora",
    "range": "30 pies",
    "components": "V, S, M",
+   "datos": {
+    "salvacion": "WIS"
+   },
    "clases": [
     "Bardo",
     "Brujo",
@@ -10258,6 +10862,12 @@
    "duration": "Concentración, hasta 1 minuto",
    "range": "Personal",
    "components": "V, S",
+   "datos": {
+    "ataque": "cuerpo",
+    "dano": "3d6",
+    "tipo_dano": "necrótico",
+    "por_nivel": "1d6"
+   },
    "clases": [
     "Brujo",
     "Mago"
@@ -10272,6 +10882,12 @@
    "duration": "Instantáneo",
    "range": "60 pies",
    "components": "V",
+   "datos": {
+    "salvacion": "WIS",
+    "dano": "1d4",
+    "tipo_dano": "psíquico",
+    "escala": "dano"
+   },
    "clases": [
     "Bardo"
    ]
@@ -10285,6 +10901,13 @@
    "duration": "Concentración, hasta 1 minuto",
    "range": "120 pies",
    "components": "V, S, M",
+   "datos": {
+    "salvacion": "DEX",
+    "mitad": true,
+    "dano": "5d8",
+    "tipo_dano": "fuego",
+    "por_nivel": "1d8"
+   },
    "clases": [
     "Druida",
     "Hechicero",
@@ -10313,6 +10936,13 @@
    "duration": "Concentración, hasta 10 minutos",
    "range": "120 pies",
    "components": "V, S, M",
+   "datos": {
+    "salvacion": "DEX",
+    "mitad": true,
+    "dano": "10d6",
+    "tipo_dano": "frío",
+    "por_nivel": "2d6"
+   },
    "clases": [
     "Mago"
    ]
@@ -10341,6 +10971,13 @@
    "duration": "Concentración, hasta 10 minutos",
    "range": "120 pies",
    "components": "V, S, M",
+   "datos": {
+    "salvacion": "DEX",
+    "mitad": true,
+    "dano": "7d8",
+    "tipo_dano": "perforante",
+    "por_nivel": "1d8"
+   },
    "clases": [
     "Druida"
    ]
@@ -10399,6 +11036,9 @@
    "duration": "Concentración, hasta 1 hora",
    "range": "60 pies",
    "components": "V, S, M",
+   "datos": {
+    "salvacion": "DEX"
+   },
    "clases": [
     "Hechicero",
     "Mago"
@@ -10413,6 +11053,11 @@
    "duration": "Concentración, hasta 1 minuto",
    "range": "120 pies",
    "components": "V, S",
+   "datos": {
+    "salvacion": "WIS",
+    "dano": "4d10",
+    "tipo_dano": "psíquico"
+   },
    "clases": [
     "Mago"
    ]
@@ -10439,6 +11084,12 @@
    "duration": "Concentración, hasta 1 minuto",
    "range": "120 pies",
    "components": "V, S, M",
+   "datos": {
+    "salvacion": "STR",
+    "mitad": true,
+    "dano": "3d8",
+    "tipo_dano": "contundente"
+   },
    "clases": [
     "Druida",
     "Explorador"
@@ -10480,6 +11131,9 @@
    "duration": "10 minutos",
    "range": "60 pies",
    "components": "V, S",
+   "datos": {
+    "salvacion": "CHA"
+   },
    "clases": [
     "Bardo",
     "Clérigo",

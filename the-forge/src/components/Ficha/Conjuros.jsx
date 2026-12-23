@@ -1,9 +1,10 @@
 import { useMemo, useState } from 'react';
 import api from '../../api';
-import { botonCls, cajaCls, conSigno, inputCls, nivelDeConjuro, normaliza, primerError } from '../../utiles';
+import { botonCls, cajaCls, conSigno, inputCls, nivelDeConjuro, normaliza, primerError, resumenDeConjuro } from '../../utiles';
 import { Aviso, BotonPunto, Dato, Desplegable, Seccion } from '../ui';
+import TiradaConjuro from './TiradaConjuro';
 
-export default function Conjuros({ pj, pide, tira, ocupado }) {
+export default function Conjuros({ pj, pide, tira, tiraDados, ocupado }) {
     const [disponibles, setDisponibles] = useState(null);
     const [texto, setTexto] = useState('');
     const [error, setError] = useState('');
@@ -12,6 +13,7 @@ export default function Conjuros({ pj, pide, tira, ocupado }) {
     const maximo = lanza.reduce((t, c) => t + (c.max_preparados ?? 0), 0);
     const preparados = pj.spells.filter((s) => s.level > 0 && s.is_prepared).length;
     const niveles = [...new Set(pj.spells.map((s) => s.level))].sort((a, b) => a - b);
+    const tiradas = Object.fromEntries(pj.ficha.hechizos.map((h) => [h.id, h]));
     const mios = useMemo(() => new Set(pj.spells.map((s) => s.id)), [pj.spells]);
     const encontrados = (disponibles ?? []).filter((s) => !mios.has(s.id) && normaliza(s.name).includes(normaliza(texto)));
 
@@ -54,16 +56,18 @@ export default function Conjuros({ pj, pide, tira, ocupado }) {
             {niveles.map((nivel) => (
                 <Seccion key={nivel} titulo={nivel === 0 ? 'Trucos' : nivelDeConjuro(nivel)}>
                     {pj.spells.filter((s) => s.level === nivel).map((s) => (
-                        <div key={s.id} className="flex items-start gap-2">
+                        <div key={s.id} className="flex items-start gap-2 max-md:gap-1">
                             {prepara && nivel > 0 && (
-                                <input type="checkbox" className="accent-amber-600 w-4 h-4 mt-3" aria-label={`${s.name} preparado`} checked={s.is_prepared} disabled={ocupado}
-                                    onChange={() => pide('put', `conjuros/${s.id}`, { preparado: !s.is_prepared })} />
+                                <label className="flex items-center justify-center shrink-0 w-6 h-10 max-md:w-9 max-md:h-12 max-md:-ml-2 cursor-pointer">
+                                    <input type="checkbox" className="accent-amber-600 w-4 h-4 max-md:w-6 max-md:h-6" aria-label={`${s.name} preparado`} checked={s.is_prepared} disabled={ocupado}
+                                        onChange={() => pide('put', `conjuros/${s.id}`, { preparado: !s.is_prepared })} />
+                                </label>
                             )}
                             <div className="flex-1 min-w-0">
-                                <Desplegable titulo={s.name} detalle={s.school}>
+                                <Desplegable titulo={s.name} detalle={s.school} pie={tiradas[s.id] && <TiradaConjuro nombre={s.name} tirada={tiradas[s.id]} tira={tira} tiraDados={tiraDados} />}>
                                     <p className="text-stone-500">{s.casting_time} · {s.range} · {s.components} · {s.duration}</p>
                                     <p className="mt-1">{s.description}</p>
-                                    <button type="button" disabled={ocupado} onClick={() => pide('delete', `conjuros/${s.id}`)} className="mt-2 text-red-400 underline">Quitar de la ficha</button>
+                                    <button type="button" disabled={ocupado} onClick={() => pide('delete', `conjuros/${s.id}`)} className={`${botonCls} mt-2 text-red-300`}>Quitar de la ficha</button>
                                 </Desplegable>
                             </div>
                         </div>
@@ -73,13 +77,13 @@ export default function Conjuros({ pj, pide, tira, ocupado }) {
 
             {error && <Aviso tono="error">{error}</Aviso>}
             {!disponibles ? <button type="button" onClick={abre} className={botonCls}>Añadir conjuros</button> : (
-                <Seccion titulo="Añadir conjuros" extra={<button type="button" onClick={() => setDisponibles(null)} className="text-xs text-stone-500">Cerrar</button>}>
+                <Seccion titulo="Añadir conjuros" extra={<button type="button" onClick={() => setDisponibles(null)} className="text-xs max-md:text-sm max-md:min-h-11 max-md:px-2 text-stone-400">Cerrar</button>}>
                     <input type="search" aria-label="Buscar un conjuro" placeholder="Buscar un conjuro" value={texto} onChange={(e) => setTexto(e.target.value)} className={inputCls} />
-                    <ul className={`${cajaCls} divide-y divide-stone-800 max-h-80 overflow-y-auto`}>
+                    <ul className={`${cajaCls} divide-y divide-stone-800 max-h-80 max-md:max-h-[60dvh] overflow-y-auto`}>
                         {encontrados.map((s) => (
                             <li key={s.id} className="flex items-start justify-between gap-3 px-3 py-2">
-                                <span className="text-sm text-stone-200">{s.name} <span className="text-xs text-stone-500">{nivelDeConjuro(s.level)} · {s.school}</span>
-                                    <span className="block text-xs text-stone-500 line-clamp-2">{s.description}</span></span>
+                                <span className="text-sm text-stone-200">{s.name} <span className="text-xs text-stone-500">{[nivelDeConjuro(s.level), s.school, resumenDeConjuro(s.datos)].filter(Boolean).join(' · ')}</span>
+                                    <span className="text-xs text-stone-500 line-clamp-2">{s.description}</span></span>
                                 <button type="button" disabled={ocupado} aria-label={`Añadir ${s.name}`} onClick={() => pide('post', 'conjuros', { spell_id: s.id })} className={botonCls}>Añadir</button>
                             </li>
                         ))}

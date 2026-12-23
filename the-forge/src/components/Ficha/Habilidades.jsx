@@ -2,7 +2,7 @@ import { cajaCls, conSigno } from '../../utiles';
 import { Seccion } from '../ui';
 
 const GRADOS = [['○', 'sin competencia'], ['●', 'con competencia'], ['◆', 'con pericia']];
-const filaCls = `${cajaCls} flex items-center gap-2 px-3 py-2 text-left text-sm hover:border-amber-700/60 transition-colors`;
+const filaCls = `${cajaCls} flex items-center gap-2 px-3 py-2 max-md:min-h-11 text-left text-sm hover:border-amber-700/60 transition-colors`;
 
 export default function Habilidades({ ficha, tira }) {
     const listas = [['Competencias', ficha.competencias], ['Idiomas', ficha.idiomas], ['Sentidos', ficha.sentidos], ['Resistencias', ficha.resistencias]];
@@ -17,7 +17,7 @@ export default function Habilidades({ ficha, tira }) {
                 </div>
             </Seccion>
             <Seccion titulo="Habilidades">
-                <div className="grid grid-cols-1 min-[480px]:grid-cols-2 gap-1.5">
+                <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-1.5">
                     {Object.entries(ficha.habilidades).map(([id, h]) => (
                         <Fila key={id} nombre={h.nombre} detalle={ficha.caracteristicas[h.caracteristica].nombre} grado={h.grado} bono={h.bono} onClick={() => tira(h.nombre, h.bono)} />
                     ))}

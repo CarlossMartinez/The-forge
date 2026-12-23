@@ -32,6 +32,7 @@ class SpellSeeder extends Seeder
                     'range' => $spell['range'],
                     'components' => $spell['components'],
                     'duration' => $spell['duration'],
+                    'datos' => isset($spell['datos']) ? json_encode($spell['datos']) : null,
                     'created_at' => now(),
                     'updated_at' => now(),
                 ]);

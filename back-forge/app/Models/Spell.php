@@ -21,8 +21,12 @@ class Spell extends Model
         'components',
         'duration',
         'manual_code',
+        'datos',
     ];
     protected $hidden = ['created_at', 'updated_at'];
+
+    // ? datos: ataque, salvación y dados del conjuro (ver App\Support\TiradaDeConjuro)
+    protected $casts = ['datos' => 'array'];
 
     public function manual()
     {

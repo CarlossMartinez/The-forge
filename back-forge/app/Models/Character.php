@@ -29,7 +29,7 @@ class Character extends Model
     // Todo lo que hace falta para devolver la ficha completa (ver CharacterResource)
     public const FICHA = [
         'race.passives', 'subrace.passives', 'background.proeficiencies', 'clases.subclass', 'clases.proeficiencies',
-        'manual', 'manuals', 'stats', 'items', 'spells', 'feats', 'passives', 'proeficiencies', 'spellSlots',
+        'manual', 'manuals', 'stats', 'items', 'spells.classes:id', 'spells.subclasses:id', 'feats', 'passives', 'proeficiencies', 'spellSlots',
     ];
 
     protected $fillable = [

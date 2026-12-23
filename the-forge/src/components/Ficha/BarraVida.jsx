@@ -45,20 +45,20 @@ export default function BarraVida({ pj, guarda, descansa, ocupado }) {
     return (
         <Seccion titulo="Puntos de golpe">
             <div className={`${cajaCls} p-3 space-y-3`}>
-                <div className="flex items-baseline justify-between gap-3">
+                <div className="flex flex-wrap items-baseline justify-between gap-3">
                     <p>
                         <span className={`text-3xl font-bold ${pj.hp_current === 0 ? 'text-red-500' : porcentaje <= 30 ? 'text-orange-400' : 'text-stone-100'}`}>{pj.hp_current}</span>
                         <span className="text-stone-500"> / {maximo}</span>
                         {pj.hp_temp > 0 && <span className="text-sky-400 text-sm ml-2">+{pj.hp_temp} temporales</span>}
                     </p>
-                    <div className="flex gap-1.5">
+                    <div className="flex gap-1.5 max-md:w-full max-md:order-last max-md:*:flex-1">
                         <button type="button" disabled={ocupado} onClick={() => setDescanso(descanso ? null : {})} className={botonCls}>Descanso corto</button>
                         <button type="button" disabled={ocupado} onClick={() => descansa({ tipo: 'largo' })} className={botonCls}>Descanso largo</button>
                     </div>
                 </div>
-                <div className="h-1.5 rounded bg-stone-800 overflow-hidden"><div className="h-full bg-emerald-600" style={{ width: `${porcentaje}%` }} /></div>
-                <div className="grid grid-cols-2 min-[480px]:grid-cols-4 gap-1.5">
-                    <input type="number" min={0} inputMode="numeric" aria-label="Cantidad de puntos de golpe" placeholder="0" value={cantidad} onChange={(e) => setCantidad(e.target.value)} className={inputCls} />
+                <div className="h-1.5 max-md:h-2.5 rounded bg-stone-800 overflow-hidden"><div className="h-full bg-emerald-600" style={{ width: `${porcentaje}%` }} /></div>
+                <div className="grid grid-cols-3 md:grid-cols-4 gap-1.5">
+                    <input type="number" min={0} inputMode="numeric" aria-label="Cantidad de puntos de golpe" placeholder="0" value={cantidad} onChange={(e) => setCantidad(e.target.value)} className={`${inputCls} max-md:col-span-3 max-md:text-center max-md:!text-xl`} />
                     <button type="button" disabled={!n || ocupado} onClick={dania} className={botonCls}>Daño</button>
                     <button type="button" disabled={!n || ocupado} onClick={cura} className={botonCls}>Curar</button>
                     {/* Los temporales no se suman: vale el mayor */}
@@ -91,7 +91,7 @@ export default function BarraVida({ pj, guarda, descansa, ocupado }) {
                             <div key={clave} className="flex items-center gap-3 text-sm text-stone-300">
                                 <span className="w-16">{nombre}</span>
                                 {[1, 2, 3].map((i) => (
-                                    <input key={i} type="checkbox" aria-label={`${nombre} ${i}`} className={`w-5 h-5 ${color}`} checked={muerte[clave] >= i} disabled={ocupado}
+                                    <input key={i} type="checkbox" aria-label={`${nombre} ${i}`} className={`w-5 h-5 max-md:w-8 max-md:h-8 ${color}`} checked={muerte[clave] >= i} disabled={ocupado}
                                         onChange={() => guarda({ salvaciones_muerte: { ...muerte, [clave]: muerte[clave] >= i ? i - 1 : i } })} />
                                 ))}
                             </div>
@@ -105,13 +105,13 @@ export default function BarraVida({ pj, guarda, descansa, ocupado }) {
             <div className="flex flex-wrap items-center gap-1.5">
                 {lista.map((e) => (
                     <button key={e} type="button" disabled={ocupado} aria-label={`Quitar ${e}`} onClick={() => guarda({ estados: { lista: lista.filter((x) => x !== e), agotamiento } })}
-                        className="px-2.5 py-1 rounded border border-red-900 bg-red-950/30 text-red-300 text-xs">{e} <span aria-hidden="true">✕</span></button>
+                        className="px-2.5 py-1 max-md:min-h-11 max-md:text-sm rounded border border-red-900 bg-red-950/30 text-red-300 text-xs">{e} <span aria-hidden="true">✕</span></button>
                 ))}
-                <select aria-label="Añadir un estado" value="" disabled={ocupado} onChange={(e) => guarda({ estados: { lista: [...lista, e.target.value], agotamiento } })} className={`${selectCls} !w-auto !py-1 !text-xs`}>
+                <select aria-label="Añadir un estado" value="" disabled={ocupado} onChange={(e) => guarda({ estados: { lista: [...lista, e.target.value], agotamiento } })} className={`${selectCls} !w-auto max-md:flex-1 md:!py-1 md:!text-xs`}>
                     <option value="">Añadir estado</option>
                     {ESTADOS.filter((e) => !lista.includes(e)).map((e) => <option key={e}>{e}</option>)}
                 </select>
-                <select aria-label="Agotamiento" value={agotamiento} disabled={ocupado} onChange={(e) => guarda({ estados: { lista, agotamiento: Number(e.target.value) } })} className={`${selectCls} !w-auto !py-1 !text-xs`}>
+                <select aria-label="Agotamiento" value={agotamiento} disabled={ocupado} onChange={(e) => guarda({ estados: { lista, agotamiento: Number(e.target.value) } })} className={`${selectCls} !w-auto max-md:flex-1 md:!py-1 md:!text-xs`}>
                     {AGOTAMIENTO.map((_, i) => <option key={i} value={i}>{i ? `Agotamiento ${i}` : 'Sin agotamiento'}</option>)}
                 </select>
             </div>

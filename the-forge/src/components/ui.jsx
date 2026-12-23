@@ -1,11 +1,12 @@
 import Navbar from './NavBar/Navbar';
 import { cajaCls } from '../utiles';
 
-export function Pagina({ ancho = 'max-w-xl', children }) {
+// barra: la página tiene algo fijo abajo en el móvil (BarraAcciones) y hay que dejarle sitio
+export function Pagina({ ancho = 'max-w-xl', barra, children }) {
     return (
         <div className="min-h-screen bg-stone-950 text-stone-200 antialiased">
             <Navbar />
-            <main className={`${ancho} mx-auto p-4 space-y-5 pb-12`}>{children}</main>
+            <main className={`${ancho} mx-auto p-4 space-y-5 ${barra ? 'pb-12 max-md:pb-32' : 'pb-12'}`}>{children}</main>
         </div>
     );
 }
@@ -15,6 +16,15 @@ export function PantallaCargando({ children }) {
     return (
         <div role="status" className="min-h-screen bg-stone-950 flex items-center justify-center px-4 antialiased">
             <p className="text-stone-500 text-sm">{children}</p>
+        </div>
+    );
+}
+
+// Los botones de avanzar o guardar: en el móvil van fijos abajo, al alcance del pulgar
+export function BarraAcciones({ children }) {
+    return (
+        <div className="flex items-center justify-between gap-3 max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:z-10 max-md:bg-stone-950 max-md:border-t max-md:border-stone-800 max-md:px-4 max-md:pt-2 max-md:pb-[calc(0.5rem+env(safe-area-inset-bottom))]">
+            {children}
         </div>
     );
 }
@@ -34,12 +44,12 @@ export function Seccion({ titulo, extra, children }) {
 export function Opcion({ tipo, name, marcada, disabled, onChange, titulo, detalle, descripcion, children }) {
     return (
         <div className={`rounded border transition-colors ${marcada ? 'border-amber-700 bg-amber-950/20' : 'border-stone-800 bg-stone-900'} ${disabled ? 'opacity-40' : 'hover:border-amber-700/60'}`}>
-            <label className={`flex items-start gap-3 px-3 py-2 ${disabled ? '' : 'cursor-pointer'}`}>
-                <input type={tipo} name={name} checked={marcada} disabled={disabled} onChange={onChange} className="accent-amber-600 mt-1" />
+            <label className={`flex items-start gap-3 px-3 py-2 max-md:min-h-12 max-md:py-3 ${disabled ? '' : 'cursor-pointer'}`}>
+                <input type={tipo} name={name} checked={marcada} disabled={disabled} onChange={onChange} className="accent-amber-600 mt-1 shrink-0 max-md:mt-0.5 max-md:w-5 max-md:h-5" />
                 <span className="min-w-0">
                     <span className="text-stone-200 text-sm font-medium">{titulo}</span>
                     {detalle && <span className="text-stone-500 text-xs ml-2">{detalle}</span>}
-                    {descripcion && <span className="block text-stone-400 text-xs mt-0.5 leading-relaxed">{descripcion}</span>}
+                    {descripcion && <span className="block text-stone-400 text-xs max-md:text-sm mt-0.5 leading-relaxed">{descripcion}</span>}
                 </span>
             </label>
             {children}
@@ -50,7 +60,7 @@ export function Opcion({ tipo, name, marcada, disabled, onChange, titulo, detall
 export function BotonPunto({ etiqueta, children, ...props }) {
     return (
         <button type="button" aria-label={etiqueta} {...props}
-            className="w-8 h-8 shrink-0 rounded bg-stone-950 border border-stone-800 text-stone-300 font-bold text-sm enabled:hover:border-amber-700 disabled:opacity-30 transition-colors">
+            className="w-8 h-8 max-md:w-11 max-md:h-11 max-md:text-lg shrink-0 rounded bg-stone-950 border border-stone-800 text-stone-300 font-bold text-sm enabled:hover:border-amber-700 disabled:opacity-30 transition-colors">
             {children}
         </button>
     );
@@ -70,24 +80,50 @@ export function Campo({ etiqueta, children }) {
     );
 }
 
-export function Dato({ nombre, valor, detalle }) {
+// corto: nombre que cabe cuando en el móvil van seis en una fila
+export function Dato({ nombre, corto, valor, detalle }) {
     return (
-        <div className={`${cajaCls} px-2 py-2 text-center`}>
-            <p className="text-[10px] text-stone-500 uppercase tracking-wider">{nombre}</p>
+        <div className={`${cajaCls} px-2 max-md:px-0.5 py-2 text-center h-full`}>
+            <p className="text-[10px] max-md:text-[11px] text-stone-500 md:uppercase md:tracking-wider">
+                {corto ? <><span className="md:hidden">{corto}</span><span className="max-md:hidden">{nombre}</span></> : nombre}
+            </p>
             <p className="text-lg font-bold text-stone-100">{valor}</p>
             {detalle && <p className="text-[10px] text-stone-500">{detalle}</p>}
         </div>
     );
 }
 
-// Texto que se abre al pulsar: rasgos, conjuros...
-export function Desplegable({ titulo, detalle, abierto, children }) {
+// Un botón que tira dados: qué es y lo que se tira
+export function BotonTirada({ nombre, valor, etiqueta, onClick }) {
     return (
-        <details open={abierto} className={`${cajaCls} group`}>
-            <summary className="px-3 py-2 cursor-pointer text-sm text-stone-200 font-medium">
+        <button type="button" aria-label={etiqueta} onClick={onClick}
+            className="min-w-14 max-md:min-w-16 max-md:min-h-12 px-2.5 py-1 rounded border border-stone-700 hover:border-amber-700 active:bg-amber-950/40 text-center transition-colors">
+            <span className="block text-[10px] max-md:text-[11px] leading-tight text-stone-500">{nombre}</span>
+            <span className="block text-sm font-medium leading-tight text-amber-500">{valor}</span>
+        </button>
+    );
+}
+
+// Texto que se abre al pulsar: rasgos, conjuros... Con pie, lo que siempre se ve debajo
+export function Desplegable({ titulo, detalle, abierto, pie, children }) {
+    if (pie) {
+        return (
+            <div className={cajaCls}>
+                <Detalles {...{ titulo, detalle, abierto, children }} />
+                <div className="px-3 pb-3">{pie}</div>
+            </div>
+        );
+    }
+    return <Detalles {...{ titulo, detalle, abierto, children }} className={cajaCls} />;
+}
+
+function Detalles({ titulo, detalle, abierto, className = '', children }) {
+    return (
+        <details open={abierto} className={`${className} group`}>
+            <summary className="px-3 py-2 max-md:py-3 cursor-pointer text-sm text-stone-200 font-medium">
                 {titulo}{detalle && <span className="text-stone-500 text-xs font-normal ml-2">{detalle}</span>}
             </summary>
-            <div className="px-3 pb-3 text-xs text-stone-400 leading-relaxed whitespace-pre-line">{children}</div>
+            <div className="px-3 pb-3 text-xs max-md:text-sm text-stone-400 leading-relaxed whitespace-pre-line">{children}</div>
         </details>
     );
 }

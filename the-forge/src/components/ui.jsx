@@ -10,6 +10,15 @@ export function Pagina({ ancho = 'max-w-xl', children }) {
     );
 }
 
+// Pantalla completa mientras se comprueba la sesión, cuando aún no hay barra de navegación
+export function PantallaCargando({ children }) {
+    return (
+        <div role="status" className="min-h-screen bg-stone-950 flex items-center justify-center px-4 antialiased">
+            <p className="text-stone-500 text-sm">{children}</p>
+        </div>
+    );
+}
+
 export function Seccion({ titulo, extra, children }) {
     return (
         <section className="space-y-2">

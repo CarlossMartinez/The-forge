@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import api from '../api';
-import { Aviso, BotonPunto, Opcion, Pagina, Seccion } from '../components/ui';
-import { cajaCls, conSigno, primerError, selectCls } from '../utiles';
+import { Aviso, BotonPunto, Campo, Opcion, Pagina, Seccion } from '../components/ui';
+import { botonCls, botonPrincipalCls, cajaCls, conSigno, inputCls, primerError, selectCls } from '../utiles';
 
 // Todo lo que se elige al subir. Se vacía al cambiar de clase o de subclase, porque cambian las opciones
 const SIN_ELEGIR = { hpMetodo: 'media', tirada: '', tipoMejora: 'caracteristicas', puntos: {}, dote: '', hechizos: [], olvidado: '' };
@@ -40,7 +40,7 @@ export default function LevelUp() {
     }
 
     if (!opciones) return (
-        <Pagina>
+        <Pagina ancho="max-w-3xl">
             {error
                 ? <Aviso tono="error">{error}</Aviso>
                 : <p className="text-stone-500 text-sm text-center py-24">Cargando subida de nivel…</p>}
@@ -124,9 +124,9 @@ export default function LevelUp() {
     }
 
     return (
-        <Pagina>
+        <Pagina ancho="max-w-3xl">
             <header className="border-b border-stone-800 pb-4">
-                <p className="text-xs text-stone-500 uppercase tracking-widest mb-1">Subida de nivel</p>
+                <p className="text-xs text-stone-500">Subida de nivel</p>
                 <h1 className="text-2xl font-bold text-stone-100">
                     Nivel {opciones.nivel_actual} <span className="text-stone-600">→</span> <span className="text-amber-500">{opciones.nivel_nuevo}</span>
                 </h1>
@@ -176,12 +176,11 @@ export default function LevelUp() {
                                 titulo={`Tirar 1d${clase.hit_die}`} />
                         </div>
                         {eleccion.hpMetodo === 'dado' && (
-                            <div className="flex gap-2">
+                            <div className="flex items-center gap-2">
                                 <input type="number" min={1} max={clase.hit_die} value={eleccion.tirada} aria-label="Resultado del dado"
                                     onChange={(e) => cambia({ tirada: e.target.value })} placeholder="Resultado"
-                                    className="w-32 bg-stone-900 border border-stone-700 rounded px-3 py-2 text-sm text-stone-100 outline-none focus:border-amber-600" />
-                                <button type="button" onClick={() => cambia({ tirada: String(Math.ceil(Math.random() * clase.hit_die)) })}
-                                    className="px-4 py-2 border border-stone-700 hover:border-amber-700 rounded text-sm text-stone-200 transition-colors">
+                                    className={`${inputCls} max-w-32`} />
+                                <button type="button" onClick={() => cambia({ tirada: String(Math.ceil(Math.random() * clase.hit_die)) })} className={botonCls}>
                                     Tirar el dado
                                 </button>
                             </div>
@@ -237,13 +236,12 @@ export default function LevelUp() {
                                 {hechizos.conjuros === null && 'Los que marques se añaden a tu ficha para poder prepararlos.'}
                             </p>
                             {hechizos.cambiables.length > 0 && (
-                                <label className="block text-xs text-stone-500">
-                                    Cambiar un conjuro que ya conoces (opcional)
-                                    <select value={eleccion.olvidado} onChange={(e) => cambia({ olvidado: e.target.value })} className={`${selectCls} mt-1`}>
+                                <Campo etiqueta="Cambiar un conjuro que ya conoces (opcional)">
+                                    <select value={eleccion.olvidado} onChange={(e) => cambia({ olvidado: e.target.value })} className={selectCls}>
                                         <option value="">No cambiar ninguno</option>
                                         {hechizos.cambiables.map((h) => <option key={h.id} value={h.id}>Olvidar {h.name}</option>)}
                                     </select>
-                                </label>
+                                </Campo>
                             )}
                             {hechizos.opciones.length === 0 && <p className="text-sm text-stone-400">No quedan hechizos por aprender en los manuales que puedes usar.</p>}
                             {hechizos.opciones.map((h) => {
@@ -272,20 +270,24 @@ export default function LevelUp() {
                             : rasgos.map((r) => (
                                 <div key={r.id} className={`${cajaCls} px-3 py-2`}>
                                     <span className="text-stone-200 text-sm font-medium">{r.name}</span>
-                                    <p className="text-stone-500 text-xs mt-1 leading-relaxed">{r.description}</p>
+                                    <p className="text-stone-400 text-xs mt-1 leading-relaxed">{r.description}</p>
                                 </div>
                             ))}
                     </Seccion>
 
-                    {error && <Aviso tono="error">{error}</Aviso>}
-                    {pendiente && <p className="text-xs text-stone-500 text-center">{pendiente}</p>}
-                    <button type="submit" disabled={Boolean(pendiente)}
-                        className="w-full py-2.5 border border-amber-700 text-amber-600 rounded-lg text-sm font-medium enabled:hover:bg-amber-700 enabled:hover:text-black disabled:opacity-40 transition-colors">
-                        {guardando ? 'Subiendo…' : `Subir a nivel ${opciones.nivel_nuevo}`}
-                    </button>
                 </fieldset>
+
+                <div className="space-y-3 pt-6">
+                    {error && <Aviso tono="error">{error}</Aviso>}
+                    {pendiente && <p className="text-xs text-stone-500 text-right">{pendiente}</p>}
+                    <div className="flex justify-between gap-3">
+                        <BotonVolver onClick={() => navigate(-1)} />
+                        <button type="submit" disabled={Boolean(pendiente) || cargando || guardando} className={botonPrincipalCls}>
+                            {guardando ? 'Subiendo…' : `Subir a nivel ${opciones.nivel_nuevo}`}
+                        </button>
+                    </div>
+                </div>
             </form>
-            <BotonVolver onClick={() => navigate(-1)} />
         </Pagina>
     );
 }
@@ -302,5 +304,5 @@ function Cambio({ nombre, antes, despues }) {
 }
 
 function BotonVolver({ onClick }) {
-    return <button type="button" onClick={onClick} className="w-full text-xs text-stone-500 hover:text-stone-300 transition-colors">Volver sin subir</button>;
+    return <button type="button" onClick={onClick} className={botonCls}>Volver sin subir</button>;
 }

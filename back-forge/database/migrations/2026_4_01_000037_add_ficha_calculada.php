@@ -21,6 +21,9 @@ return new class extends Migration
             Schema::table($tabla, fn (Blueprint $table) => $table->text('description')->change());
         }
 
+        // Con qué se empieza: {"equipo": {"nombre": cantidad}, "oro": 15}
+        Schema::table('backgrounds', fn (Blueprint $table) => $table->json('datos')->nullable());
+
         Schema::table('spells', function (Blueprint $table) {
             $table->string('name', 80)->change();
             $table->string('casting_time', 255)->change();
@@ -56,6 +59,7 @@ return new class extends Migration
             ]);
         });
         Schema::table('items', fn (Blueprint $table) => $table->dropColumn('datos'));
+        Schema::table('backgrounds', fn (Blueprint $table) => $table->dropColumn('datos'));
         foreach (self::CON_MODIFICADORES as $tabla) {
             Schema::table($tabla, fn (Blueprint $table) => $table->dropColumn('modificadores'));
         }

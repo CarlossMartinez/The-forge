@@ -57,7 +57,7 @@ class characterController extends Controller
 
         // el unset es para evitar que inserte datos que no son de characters sino de sus pivotes
         unset($data['clase_id'], $data['subclass_id'], $data['stats'], $data['equipo'], $data['conjuros'], $data['manual_codes']);
-        $data += ['hp_max' => 1, 'hp_current' => 1];
+        $data += ['level' => 1, 'hp_max' => 1, 'hp_current' => 1];
 
         // Todo o nada: si algo falla no queda un personaje a medias
         $character = DB::transaction(function () use ($request, $data, $claseId, $pivotSubclassId, $stats, $equipo, $conjuros, $manuales) {

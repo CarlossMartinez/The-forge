@@ -125,10 +125,10 @@ class FichaCalculada
         $nivel = (int) $pj->level;
         $grupos = [];
 
-        // Los bonos a características de la raza y el trasfondo solo si no estaban ya sumados a mano
+        // Las características y los PG de la raza y el trasfondo solo si no estaban ya sumados a mano
         $origen = fn (array $lista) => $pj->suma_origen ? $lista : array_values(array_filter(
             $lista,
-            fn ($m) => $m['tipo'] !== 'caracteristica' && ($m['que'] ?? null) !== 'caracteristica'
+            fn ($m) => !in_array($m['tipo'], ['caracteristica', 'pg_nivel'], true) && ($m['que'] ?? null) !== 'caracteristica'
         ));
 
         foreach (['raza' => $pj->race, 'subraza' => $pj->subrace, 'trasfondo' => $pj->background] as $tipo => $modelo) {
@@ -315,7 +315,10 @@ class FichaCalculada
     private function salvaciones(): array
     {
         $con = array_column($this->de('salvacion'), 'objetivo');
-        $extra = $this->suma('salvaciones');
+        $extra = array_sum(array_map(
+            fn ($m) => empty($m['objetivo']) ? $m['valor'] : max(1, $this->mod($m['objetivo'])),
+            $this->de('salvaciones')
+        ));
         $resultado = [];
         foreach (Modificadores::CARACTERISTICAS as $siglas => $nombre) {
             $competente = in_array($siglas, $con, true);
@@ -412,7 +415,12 @@ class FichaCalculada
             $desglose[] = [$escudo->name, (int) $escudo->datos['ca'] + (int) ($escudo->datos['bono'] ?? 0)];
         }
         foreach ($this->de('ca') as $m) {
-            if (($m['objetivo'] ?? null) !== 'con_armadura' || $armadura) {
+            $vale = match ($m['objetivo'] ?? null) {
+                'con_armadura' => (bool) $armadura,
+                'sin_armadura' => !$armadura && !$escudo,
+                default        => true,
+            };
+            if ($vale) {
                 $desglose[] = [$m['origen'], $m['valor']];
             }
         }

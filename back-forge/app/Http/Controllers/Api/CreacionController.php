@@ -58,6 +58,7 @@ class CreacionController extends Controller
             ]),
             'trasfondos' => $de(Background::class, ['proeficiencies'])->map(fn (Background $b) => [
                 ...$datos($b),
+                'datos'         => $b->datos,
                 'modificadores' => [
                     ...($b->modificadores ?? []),
                     ...$b->proeficiencies->map(fn ($p) => Modificadores::deCompetencia($p->name)),

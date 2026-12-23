@@ -203,7 +203,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/stats/{id}', [statController::class, 'show']);
     Route::get('/stats/character/{id}', [statController::class, 'getStatsByCharacterId']);
     Route::get('/stats/DnD5e', [statController::class, 'getDnD5eStats']);
-    Route::post('/stats/character/{id}', [statController::class, 'store']);
+    Route::post('/stats/character/{id}', [statController::class, 'store'])->middleware('manual.owner');
     
     // CHARACTERS (operaciones de escritura siguen requiriendo auth)
     Route::post('/characters', [characterController::class, 'store']);

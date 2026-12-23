@@ -2,10 +2,13 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\ConRasgos;
 use Illuminate\Database\Eloquent\Model;
 
 class Subrace extends Model
 {
+    use ConRasgos;
+
     /**
      * The attributes that are mass assignable.
      *
@@ -16,8 +19,11 @@ class Subrace extends Model
         'description',
         'manual_code',
         'race_id',
+        'modificadores',
     ];
     protected $hidden = ['created_at', 'updated_at'];
+
+    protected $casts = ['modificadores' => 'array'];
 
     public function manual()
     {

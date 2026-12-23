@@ -24,7 +24,7 @@ test('las opciones del formulario dicen de qué clase es cada subclase', functio
 test('se crea el personaje con la subclase elegida', function () {
     $id = $this->postJson('/api/characters', [
         'name' => 'Pj', 'alignment' => 'Neutral', 'user_id' => $this->user->id, 'manual_code' => 'M',
-        'hp_max' => 8, 'hp_current' => 8, 'clase_id' => $this->clase->id, 'subclass_id' => $this->sub->id,
+        'level' => 3, 'hp_max' => 8, 'hp_current' => 8, 'clase_id' => $this->clase->id, 'subclass_id' => $this->sub->id,
     ])->assertCreated()->json('id');
 
     $this->assertDatabaseHas('character_clase', [

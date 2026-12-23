@@ -7,9 +7,11 @@ use App\Models\Clase;
 use App\Models\Feat;
 use App\Models\Manual;
 use App\Models\Spell;
+use App\Models\Stat;
 use App\Models\Subclass;
 use App\Models\User;
 use App\Support\Dnd5e;
+use App\Support\Modificadores;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -24,9 +26,13 @@ class SubidaDeNivel
     /** @var Collection<int, int> clase_id => nivel */
     private Collection $niveles;
 
+    // Con los bonos de raza, dotes...: son los valores que cuentan para los máximos y los requisitos
+    private FichaCalculada $ficha;
+
     public function __construct(private Character $personaje, private User $user)
     {
         $personaje->load('clases.subclass', 'stats', 'spells', 'feats', 'passives');
+        $this->ficha = new FichaCalculada($personaje, conObjetos: false);
         $this->niveles = $personaje->clases->mapWithKeys(fn (Clase $c) => [$c->id => (int) $c->pivot->level]);
 
         // Hay personajes cuyo nivel se cambió sin tocar el de su clase. Con una sola clase no hay duda de cuál es.
@@ -104,7 +110,7 @@ class SubidaDeNivel
                 'elegir'          => $mejora,
                 'maximo'          => Dnd5e::CARACTERISTICA_MAXIMA,
                 'caracteristicas' => $mejora ? $this->personaje->stats->map(fn ($s) => [
-                    'id' => $s->id, 'name' => $s->name, 'value' => (int) $s->pivot->value,
+                    'id' => $s->id, 'name' => $s->name, 'value' => $this->valor($s),
                 ])->values() : [],
                 'dotes' => $mejora ? $this->usables(Feat::query())
                     ->whereNotIn('id', $this->personaje->feats->modelKeys())->orderBy('name')->get()
@@ -144,20 +150,14 @@ class SubidaDeNivel
 
         $personaje = $this->personaje;
         $modAntes = $this->modConstitucion();
+        $porNivelAntes = $this->ficha->hpPorNivel();
         foreach ($puntos as $statId => $suma) {
             $stat = $personaje->stats->find($statId);
-            $stat->pivot->value += $suma;
-            $personaje->stats()->updateExistingPivot($statId, ['value' => $stat->pivot->value]);
+            $personaje->stats()->updateExistingPivot($statId, ['value' => $stat->pivot->value + $suma]);
         }
-        $mod = $this->modConstitucion();
-
-        // Como mínimo se gana 1. Si sube el modificador de Constitución, cuenta también para los niveles anteriores.
-        $hp = max(1, $tirada + $mod) + ($mod - $modAntes) * $opciones['nivel_actual'];
-        $personaje->update([
-            'level'      => $opciones['nivel_nuevo'],
-            'hp_max'     => $personaje->hp_max + $hp,
-            'hp_current' => $personaje->hp_current + $hp,
-        ]);
+        if (isset($datos['mejora']['feat_id'])) {
+            $personaje->feats()->attach($datos['mejora']['feat_id']);
+        }
 
         $pivote = ['level' => $opciones['clase']['nivel']];
         if ($subclaseId) {
@@ -167,9 +167,19 @@ class SubidaDeNivel
 
         $personaje->passives()->syncWithoutDetaching($opciones['rasgos']->pluck('id')->all());
 
-        if (isset($datos['mejora']['feat_id'])) {
-            $personaje->feats()->attach($datos['mejora']['feat_id']);
-        }
+        // Con el nivel, los rasgos y la dote ya puestos se ve cuánto cambian la Constitución y los PG por nivel
+        $personaje->level = $opciones['nivel_nuevo'];
+        $despues = new FichaCalculada($personaje->unsetRelations(), conObjetos: false);
+        $mod = $despues->mod('CON');
+
+        // Como mínimo se gana 1. Si sube el modificador de Constitución, cuenta también para los niveles anteriores.
+        $hp = max(1, $tirada + $mod) + ($mod - $modAntes) * $opciones['nivel_actual'];
+        $porNivel = $despues->hpPorNivel() * $opciones['nivel_nuevo'] - $porNivelAntes * $opciones['nivel_actual'];
+        $personaje->update([
+            'level'      => $opciones['nivel_nuevo'],
+            'hp_max'     => $personaje->hp_max + $hp,
+            'hp_current' => $personaje->hp_current + $hp + $porNivel,
+        ]);
 
         if ($olvidado) {
             $personaje->spells()->detach($olvidado);
@@ -186,6 +196,28 @@ class SubidaDeNivel
         ));
 
         $personaje->sincronizaManuales();
+    }
+
+    /**
+     * ? Conjuros que puede añadir a la ficha sin subir de nivel (preparar otros, copiar en el libro...).
+     */
+    public function conjurosDisponibles(): Collection
+    {
+        return $this->personaje->clases->toBase()
+            ->flatMap(fn (Clase $c) => $this->hechizos($c, $c->subclaseElegida(), $this->niveles[$c->id])['opciones'] ?? [])
+            ->unique('id')->sortBy([['level', 'asc'], ['name', 'asc']])->values();
+    }
+
+    /**
+     * ? Comprueba los conjuros elegidos al crear un personaje de nivel 1.
+     *
+     * @return Collection los que aprende
+     */
+    public function conjurosIniciales(int $claseId, ?int $subclaseId, array $ids): Collection
+    {
+        $opcion = $this->opciones($claseId, $subclaseId)['hechizos'];
+
+        return $this->validaHechizos($opcion, ['hechizos' => $ids])[0];
     }
 
     /**
@@ -226,7 +258,7 @@ class SubidaDeNivel
             return null;
         }
 
-        $valores = $this->personaje->stats->mapWithKeys(fn ($s) => [Dnd5e::siglas($s->name) => (int) $s->pivot->value]);
+        $valores = $this->personaje->stats->mapWithKeys(fn ($s) => [Dnd5e::siglas($s->name) => $this->valor($s)]);
         foreach ($grupos as $grupo) {
             if (collect($grupo)->every(fn (int $minimo, string $siglas) => ($valores[$siglas] ?? 10) >= $minimo)) {
                 return null;
@@ -290,7 +322,7 @@ class SubidaDeNivel
         $porSubclase = !$clase->tipoLanzador(null);
         $reglas = $porSubclase ? $subclase->progression : $clase->reglas();
         $lista = $porSubclase ? ($reglas['spell_list'] ?? $clase->id) : $clase->id;
-        $nivelMaximo = max([0, ...array_keys(Dnd5e::espacios([[$tipo, $nivel]]))]);
+        $nivelMaximo = Dnd5e::nivelMaximoDeConjuro($tipo, $nivel);
 
         $disponibles = $this->usables(Spell::query())
             ->where('level', '<=', $nivelMaximo)
@@ -421,9 +453,15 @@ class SubidaDeNivel
 
     private function modConstitucion(): int
     {
-        $con = $this->personaje->stats->first(fn ($s) => Dnd5e::siglas($s->name) === 'CON');
+        return $this->ficha->mod('CON');
+    }
 
-        return Dnd5e::modificador((int) ($con?->pivot->value ?? 10));
+    private function valor(Stat $stat): int
+    {
+        $siglas = Dnd5e::siglas($stat->name);
+
+        // Las características de otros manuales no tienen cálculo propio
+        return isset(Modificadores::CARACTERISTICAS[$siglas]) ? $this->ficha->valor($siglas) : (int) $stat->pivot->value;
     }
 
     private function usables(Builder $consulta): Builder

@@ -32,6 +32,7 @@ class ClaseController extends Controller
         $validatedData = $request->validated();
 
         $clase = Clase::create($validatedData);
+        $clase->guardaRasgos($validatedData['rasgos'] ?? null);
 
         return response()->json(['message' => 'Clase creada exitosamente', 'Clase' => $clase], 201);
     }
@@ -45,6 +46,7 @@ class ClaseController extends Controller
         $validatedData = $request->validated();
 
         $clase->update($validatedData);
+        $clase->guardaRasgos($validatedData['rasgos'] ?? null);
         return response()->json(['message' => 'Clase actualizada exitosamente', 'Clase' => $clase], 200);
     }
 

@@ -34,10 +34,7 @@ class LevelUpController extends Controller
             $subida->aplicar($datos);
         });
 
-        $personaje = Character::with([
-            'race', 'subrace', 'background', 'clases.subclass', 'manuals', 'stats',
-            'items', 'spells', 'feats', 'passives', 'proeficiencies', 'spellSlots',
-        ])->findOrFail($id);
+        $personaje = Character::with(Character::FICHA)->findOrFail($id);
 
         return response()->json([
             'message'   => 'Personaje subido de nivel correctamente',

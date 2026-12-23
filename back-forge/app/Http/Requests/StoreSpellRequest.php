@@ -23,6 +23,9 @@ class StoreSpellRequest extends FormRequest
             'range'        => 'required|string',
             'components'   => 'required|string',
             'manual_code'  => 'required|string|exists:manuals,manual_code',
+            // Clases en cuya lista está
+            'clases'       => 'sometimes|array|max:50',
+            'clases.*'     => ['bail', 'integer', 'distinct', 'exists:clases,id'],
         ];
     }
 }

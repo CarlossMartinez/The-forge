@@ -5,6 +5,7 @@ namespace App\Http\Resources;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use App\Models\Subclass;
+use App\Services\FichaCalculada;
 use App\Support\Dnd5e;
 
 class CharacterResource extends JsonResource
@@ -49,6 +50,15 @@ class CharacterResource extends JsonResource
             'alignment'    => $this->alignment,
             'image'        => $this->image,
             'enabled'      => $this->enabled,
+            'suma_origen'  => (bool) $this->suma_origen,
+            'ac_manual'    => $this->ac_manual,
+            'inspiracion'  => (bool) $this->inspiracion,
+            'detalles'     => (object) ($this->detalles ?? []),
+            'monedas'      => (object) ($this->monedas ?? []),
+            'estados'      => ['lista' => $this->estados['lista'] ?? [], 'agotamiento' => $this->estados['agotamiento'] ?? 0],
+            'salvaciones_muerte' => ['exitos' => $this->salvaciones_muerte['exitos'] ?? 0, 'fallos' => $this->salvaciones_muerte['fallos'] ?? 0],
+            'compartido'   => $this->when($this->esDe($request->user()), $this->token_compartir),
+            'ficha'        => (new FichaCalculada($this->resource))->datos(),
             'proficiency_bonus' => Dnd5e::competencia($this->level),
             'escalas'      => $this->whenLoaded('clases', fn () => (object) $this->clases
                 ->flatMap(fn ($clase) => $clase->escalasEnNivel((int) $clase->pivot->level))->all()),

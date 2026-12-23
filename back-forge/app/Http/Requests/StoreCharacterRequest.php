@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use App\Models\Background;
 use App\Models\Clase;
+use App\Models\Item;
 use App\Models\Manual;
 use App\Models\Race;
 use App\Models\Subclass;
@@ -22,16 +23,16 @@ class StoreCharacterRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name'         => 'required|string',
-            'description'  => 'nullable|string',
+            'name'         => 'required|string|max:50',
+            'description'  => 'nullable|string|max:1000',
             'level'        => 'sometimes|integer|min:1|max:20',
             'experience'   => 'sometimes|integer|min:0',
             'hp_max'       => 'integer|min:1',
             'hp_current'   => 'integer|min:0',
             'hp_temp'      => 'integer|min:0',
-            'alignment'    => 'required|string',
+            'alignment'    => 'nullable|string|max:20',
             'image'        => 'nullable|string|max:255',
-            'user_id'      => 'required|integer|exists:users,id',
+            'user_id'      => 'sometimes|integer|exists:users,id',
             'race_id'      => ['bail', 'nullable', 'integer', 'exists:races,id', new ElementoUsable($this->user(), Race::class)],
             'subrace_id'   => ['bail', 'nullable', 'integer', 'exists:subraces,id', new ElementoUsable($this->user(), Subrace::class)],
             'background_id'=> ['bail', 'nullable', 'integer', 'exists:backgrounds,id', new ElementoUsable($this->user(), Background::class)],
@@ -42,8 +43,53 @@ class StoreCharacterRequest extends FormRequest
             'manual_codes.*' => ['bail', 'string', 'distinct', 'exists:manuals,manual_code', new ElementoUsable($this->user(), Manual::class)],
             'stats'          => 'sometimes|array',
             'stats.*.id'     => 'required_with:stats|integer|exists:stats,id',
-            'stats.*.value'  => 'required_with:stats|integer|min:1',        ];
+            'stats.*.value'  => 'required_with:stats|integer|min:1|max:30',
+            'suma_origen'  => 'sometimes|boolean',
+            'elecciones'   => 'sometimes|array|max:60',
+            'elecciones.*' => 'array|max:20',
+            'elecciones.*.*' => 'string|max:100',
+            'equipo'            => 'sometimes|array|max:100',
+            'equipo.*.id'       => ['bail', 'required', 'integer', 'distinct', 'exists:items,id', new ElementoUsable($this->user(), Item::class)],
+            'equipo.*.cantidad' => 'sometimes|integer|min:1|max:9999',
+            'equipo.*.equipado' => 'sometimes|boolean',
+            'conjuros'             => 'sometimes|array|max:100',
+            'conjuros.*.id'        => 'required|integer|distinct',
+            'conjuros.*.preparado' => 'sometimes|boolean',
+            ...UpdateCharacterRequest::DETALLES,
+        ];
     }
+
+    protected function prepareForValidation(): void
+    {
+        // Sin alineamiento se queda en Neutral, el valor por defecto de la tabla
+        if (!$this->filled('alignment')) {
+            $this->merge(['alignment' => 'Neutral']);
+        }
+    }
+
+    public function after(): array
+    {
+        return [function (Validator $validator) {
+            if ($validator->errors()->isNotEmpty()) {
+                return;
+            }
+            $this->compruebaHijo($validator, 'subrace_id', Subrace::class, 'race_id', 'Esa subraza no es de la raza elegida.');
+            $this->compruebaHijo($validator, 'subclass_id', Subclass::class, 'clase_id', 'Esa subclase no es de la clase elegida.');
+
+            $nivel = Clase::find($this->input('clase_id'))->reglas()['subclass_level'];
+            if ($this->filled('subclass_id') && $this->integer('level', 1) < $nivel) {
+                $validator->errors()->add('subclass_id', "La subclase de esta clase se elige en el nivel $nivel.");
+            }
+        }];
+    }
+
+    private function compruebaHijo(Validator $validator, string $campo, string $modelo, string $padre, string $mensaje): void
+    {
+        if ($this->filled($campo) && (int) $modelo::find($this->input($campo))->$padre !== $this->integer($padre)) {
+            $validator->errors()->add($campo, $mensaje);
+        }
+    }
+
     protected function failedValidation(Validator $validator)
     {
         throw new HttpResponseException(

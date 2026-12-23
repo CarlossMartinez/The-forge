@@ -21,6 +21,8 @@ use App\Http\Controllers\Api\spellController;
 use App\Http\Controllers\Api\passiveController;
 use App\Http\Controllers\Api\featController;
 use App\Http\Controllers\Api\LevelUpController;
+use App\Http\Controllers\Api\CreacionController;
+use App\Http\Controllers\Api\FichaController;
 
 
 // ruta de test para la api
@@ -173,6 +175,9 @@ Route::bind('characterUpdateDestroy', function ($value) {
 
 
 // Rutas para USERS
+// Ficha compartida por enlace: solo lectura y sin iniciar sesión
+Route::get('/compartidos/{token}', [FichaController::class, 'compartida'])->middleware('throttle:60,1');
+
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
     // Obtener usuario activo
@@ -205,8 +210,30 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/characters/{id}/level-up', [LevelUpController::class, 'show']);
     Route::post('/characters/{id}/level-up', [LevelUpController::class, 'store']);
     Route::put('/characters/{characterUpdateDestroy}', [characterController::class, 'update']);
-    Route::patch('/characters/{characterUpdateDestroy}', [characterController::class, 'update']);
-    Route::patch('/characters/{characterUpdateDestroy}', [characterController::class, 'disable']);
+    // ? El PATCH lo usa el borrado antiguo: deshabilita el personaje
+    Route::patch('/characters/{id}', [characterController::class, 'disable']);
+    Route::delete('/characters/{id}', [characterController::class, 'disable']);
+
+    // Creación por pasos
+    Route::get('/creacion', [CreacionController::class, 'index']);
+    Route::get('/creacion/clase', [CreacionController::class, 'clase']);
+
+    // Lo que se hace con la ficha durante la partida. Solo el dueño o un admin (ver FichaController)
+    Route::controller(FichaController::class)->prefix('/characters/{id}')->whereNumber('id')->group(function () {
+        Route::put('/elecciones', 'elecciones');
+        Route::post('/descanso', 'descanso');
+        Route::post('/espacios', 'espacios');
+        Route::post('/objetos', 'anadeObjeto');
+        Route::put('/objetos/{objeto}', 'cambiaObjeto');
+        Route::delete('/objetos/{objeto}', 'quitaObjeto');
+        Route::get('/conjuros-disponibles', 'conjurosDisponibles');
+        Route::post('/conjuros', 'anadeConjuro');
+        Route::put('/conjuros/{conjuro}', 'preparaConjuro');
+        Route::delete('/conjuros/{conjuro}', 'quitaConjuro');
+        Route::post('/duplicar', 'duplica');
+        Route::post('/compartir', 'comparte');
+        Route::delete('/compartir', 'dejaDeCompartir');
+    });
     
     // ITEMS
     Route::get('/items', [itemController::class, 'index']);

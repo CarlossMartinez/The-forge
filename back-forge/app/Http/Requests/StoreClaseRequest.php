@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Rules\ModificadoresValidos;
 use Illuminate\Foundation\Http\FormRequest;
 
 class StoreClaseRequest extends FormRequest
@@ -20,6 +21,10 @@ class StoreClaseRequest extends FormRequest
             'spellcaster'          => 'required|boolean',
             'spellcasting_ability' => 'nullable|string|in:INT,WIS,CHA',
             'manual_code'          => 'required|string|exists:manuals,manual_code',
+            'modificadores' => ['nullable', 'array', new ModificadoresValidos()],
+            'rasgos'         => 'sometimes|array|max:100',
+            'rasgos.*.id'    => 'required|integer|distinct|exists:passives,id',
+            'rasgos.*.nivel' => 'sometimes|integer|min:1|max:20',
         ];
     }
 }

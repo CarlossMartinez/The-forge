@@ -28,6 +28,22 @@ class Dnd5e
 
     private const DIVISOR = ['full' => 1, 'half' => 2, 'third' => 3];
 
+    // Magia de pacto (brujo): espacios que tiene y de qué nivel son. Se recuperan con un descanso corto
+    public static function pacto(int $nivel): array
+    {
+        return [
+            'total' => self::escalon([1 => 1, 2 => 2, 11 => 3, 17 => 4], $nivel),
+            'nivel' => min(5, intdiv(max($nivel, 1) + 1, 2)),
+        ];
+    }
+
+    public static function nivelMaximoDeConjuro(string $tipo, int $nivel): int
+    {
+        return $tipo === 'pact'
+            ? self::pacto($nivel)['nivel']
+            : max([0, ...array_keys(self::espacios([[$tipo, $nivel]]))]);
+    }
+
     public static function competencia(int $nivel): int
     {
         return 2 + intdiv(max($nivel, 1) - 1, 4);

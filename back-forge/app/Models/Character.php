@@ -19,19 +19,62 @@ use App\Models\Passive;
 use App\Models\Proeficiencie;
 use App\Models\Folder;
 use App\Models\spellSlots;
+use App\Services\FichaCalculada;
 use App\Support\Dnd5e;
 class Character extends Model
 {
     use HasFactory;
+
+    // Todo lo que hace falta para devolver la ficha completa (ver CharacterResource)
+    public const FICHA = [
+        'race.passives', 'subrace.passives', 'background.proeficiencies', 'clases.subclass', 'clases.proeficiencies',
+        'manual', 'manuals', 'stats', 'items', 'spells', 'feats', 'passives', 'proeficiencies', 'spellSlots',
+    ];
 
     protected $fillable = [
         'name', 'description', 'level', 'experience',
         'hp_max', 'hp_current', 'hp_temp', 'alignment',
         'image', 'enabled', 'user_id', 'race_id', 'subrace_id',
         'background_id', 'clase_id', 'subclass_id', 'manual_code',
+        'suma_origen', 'ac_manual', 'inspiracion', 'elecciones', 'detalles', 'monedas', 'estados',
+        'salvaciones_muerte', 'dados_golpe_gastados', 'recursos_gastados',
     ];
 
-    protected $hidden = ['created_at', 'updated_at'];
+    protected $hidden = ['created_at', 'updated_at', 'token_compartir'];
+
+    /**
+     * ? elecciones: clave de la elección => lo elegido (ver FichaCalculada)
+     * ? detalles: textos libres (personalidad, ideales, notas...) · estados: {"lista": [...], "agotamiento": 0}
+     */
+    protected $casts = [
+        'suma_origen' => 'boolean', 'inspiracion' => 'boolean', 'enabled' => 'boolean',
+        'elecciones' => 'array', 'detalles' => 'array', 'monedas' => 'array', 'estados' => 'array',
+        'salvaciones_muerte' => 'array', 'dados_golpe_gastados' => 'array', 'recursos_gastados' => 'array',
+    ];
+
+    /**
+     * ? Hace un cambio que puede mover la Constitución y ajusta los PG de todos los niveles.
+     */
+    public function conservandoPG(callable $cambio): void
+    {
+        $antes = new FichaCalculada($this->fresh(self::FICHA), conObjetos: false);
+        $cambio();
+        $despues = new FichaCalculada($this->fresh(self::FICHA), conObjetos: false);
+
+        $diferencia = ($despues->mod('CON') - $antes->mod('CON')) * $this->level;
+        $hpMax = max(1, $this->hp_max + $diferencia);
+        $total = $diferencia + ($despues->hpPorNivel() - $antes->hpPorNivel()) * $this->level;
+        $this->update([
+            'hp_max'     => $hpMax,
+            'hp_current' => min(max(0, $this->hp_current + $total), $hpMax + $despues->hpPorNivel() * $this->level),
+        ]);
+    }
+
+    // Solo el dueño o un admin
+    public function esDe(?User $user): bool
+    {
+        return $user && ((int) $user->role_id === 1 || (int) $this->user_id === (int) $user->id);
+    }
 
     public function user()
     {
@@ -146,7 +189,7 @@ class Character extends Model
     public function clases()
     {
         return $this->belongsToMany(Clase::class, 'character_clase')
-            ->withPivot('level', 'subclass_id')
+            ->withPivot('id', 'level', 'subclass_id')
             ->withTimestamps();
     }
 

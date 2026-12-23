@@ -19,6 +19,7 @@ class PassiveResource extends JsonResource
             'name'           => $this->name,
             'description'    => $this->description,
             'manual_code'    => $this->manual_code,
+            'modificadores' => $this->modificadores,
             'level_required' => $this->whenPivotLoaded('clase_passive', fn() => $this->pivot->level_required),
         ];
     }

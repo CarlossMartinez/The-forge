@@ -3,10 +3,13 @@
 namespace App\Models;
 
 use App\Support\Dnd5e;
+use App\Models\Concerns\ConRasgos;
 use Illuminate\Database\Eloquent\Model;
 
 class Clase extends Model
 {
+    use ConRasgos;
+
     /**
      * The attributes that are mass assignable.
      *
@@ -19,17 +22,19 @@ class Clase extends Model
         'spellcaster',
         'spellcasting_ability',
         'manual_code',
+        'modificadores',
     ];
 
     protected $hidden = ['created_at', 'updated_at'];
 
-    protected $casts = ['progression' => 'array'];
+    protected $casts = ['progression' => 'array', 'modificadores' => 'array'];
 
     /**
      * ? Reglas de nivel. Lo que la clase no defina (p. ej. una de un manual casero) sale de aquí:
-     * ? caster: full, half, third o null · multiclass: grupos de mínimos, basta con cumplir uno
+     * ? caster: full, half, third, pact (brujo) o null · multiclass: grupos de mínimos, basta con cumplir uno
      * ? spell_mode: known (conocidos), spellbook (libro) o prepared (prepara de toda su lista)
      * ? cantrips, spells y escalas: tablas por escalones (ver Dnd5e::escalon); null es "sin límite"
+     * ? equipo: grupos de alternativas para empezar, [[{"nombre": 1}, ...], ...] · oro: dados para empezar con dinero ("5d4")
      */
     public function reglas(): array
     {
@@ -42,6 +47,8 @@ class Clase extends Model
             'cantrips'       => null,
             'spells'         => null,
             'escalas'        => [],
+            'equipo'         => [],
+            'oro'            => null,
         ], $this->progression ?? []);
     }
 
@@ -98,7 +105,7 @@ class Clase extends Model
 
     public function proeficiencies()
     {
-        return $this->belongsToMany(Proeficiencie::class, 'clase_proficiencie');
+        return $this->belongsToMany(Proeficiencie::class, 'clase_proeficiencie', 'clase_id', 'proeficiencie_id');
     }
 
 }

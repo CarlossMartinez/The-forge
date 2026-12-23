@@ -19,6 +19,7 @@ class BackgroundResource extends JsonResource
             'name'           => $this->name,
             'description'    => $this->description,
             'manual_code'    => $this->manual_code,
+            'modificadores' => $this->modificadores,
             'proeficiencies' => ProeficiencyResource::collection($this->whenLoaded('proeficiencies')),
         ];
     }

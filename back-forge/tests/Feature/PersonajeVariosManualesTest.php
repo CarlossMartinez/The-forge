@@ -42,7 +42,7 @@ test('combina manuales elegidos con los de lo que usa', function () {
 });
 
 test('apunta también el manual de la subclase, y sin elegir manual el principal es el de la clase', function () {
-    $id = ($this->crear)(['subclass_id' => $this->subB->id])->assertCreated()->json('id');
+    $id = ($this->crear)(['level' => 3, 'subclass_id' => $this->subB->id])->assertCreated()->json('id');
 
     expect(($this->codigos)($id))->toBe(['A', 'B'])->and(Character::find($id)->manual_code)->toBe('A');
 });
@@ -85,7 +85,7 @@ test('no se puede borrar un manual que un personaje usa como secundario', functi
 });
 
 test('la migración rellena los personajes que ya existían', function () {
-    $id = ($this->crear)(['manual_code' => 'C', 'race_id' => $this->razaB->id, 'subclass_id' => $this->subB->id])->json('id');
+    $id = ($this->crear)(['level' => 3, 'manual_code' => 'C', 'race_id' => $this->razaB->id, 'subclass_id' => $this->subB->id])->json('id');
     $migracion = require database_path('migrations/2026_4_01_000035_create_character_manual_table.php');
     $migracion->down();
     $migracion->up();
@@ -105,7 +105,7 @@ test('al crear el personaje se asignan las pasivas de su subclase, y su manual',
     $pasiva = Passive::forceCreate(['name' => 'Pasiva C', 'description' => 'x', 'manual_code' => 'C']);
     $this->subB->passives()->attach($pasiva);
 
-    $conSubclase = ($this->crear)(['subclass_id' => $this->subB->id])->assertCreated();
+    $conSubclase = ($this->crear)(['level' => 3, 'subclass_id' => $this->subB->id])->assertCreated();
     expect($conSubclase->json('passives.*.id'))->toBe([$pasiva->id])
         ->and(($this->codigos)($conSubclase->json('id')))->toBe(['A', 'B', 'C']);
 

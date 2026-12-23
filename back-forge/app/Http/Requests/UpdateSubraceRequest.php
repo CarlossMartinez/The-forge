@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Rules\ModificadoresValidos;
 use Illuminate\Foundation\Http\FormRequest;
 
 class UpdateSubraceRequest extends FormRequest
@@ -18,6 +19,10 @@ class UpdateSubraceRequest extends FormRequest
             'description' => 'sometimes|string',
             'race_id'     => 'sometimes|integer|exists:races,id',
             'manual_code' => 'sometimes|string|exists:manuals,manual_code',
+            'modificadores' => ['nullable', 'array', new ModificadoresValidos()],
+            'rasgos'         => 'sometimes|array|max:100',
+            'rasgos.*.id'    => 'required|integer|distinct|exists:passives,id',
+            'rasgos.*.nivel' => 'sometimes|integer|min:1|max:20',
         ];
     }
 }

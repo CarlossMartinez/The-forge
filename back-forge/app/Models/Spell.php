@@ -41,7 +41,7 @@ class Spell extends Model
 
     public function classes()
     {
-        return $this->belongsToMany(Clase::class, 'class_spell');
+        return $this->belongsToMany(Clase::class, 'clase_spell');
     }
 
 }

@@ -30,6 +30,7 @@ class spellController extends Controller
         $validatedData = $request->validated();
 
         $spell = Spell::create($validatedData);
+        $spell->classes()->sync($validatedData['clases'] ?? []);
 
         return response()->json(['message' => 'Spell creado exitosamente', 'spell' => $spell], 201);
     }
@@ -43,6 +44,9 @@ class spellController extends Controller
         $validatedData = $request->validated();
 
         $spell->update($validatedData);
+        if (isset($validatedData['clases'])) {
+            $spell->classes()->sync($validatedData['clases']);
+        }
         return response()->json(['message' => 'Spell actualizado exitosamente', 'spell' => $spell], 200);
     }
 

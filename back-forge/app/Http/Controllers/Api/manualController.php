@@ -156,6 +156,18 @@ class manualController extends Controller
             });
         }
 
+        // Para el editor: qué rasgos da cada elemento y en qué listas está cada conjuro
+        foreach (['races', 'subraces', 'classes', 'subclasses'] as $seccion) {
+            $manual->$seccion->load('passives:id,name')->each(function ($elemento) {
+                $elemento->setAttribute('rasgos', $elemento->passives->map(fn ($p) => [
+                    'id' => $p->id, 'name' => $p->name, 'nivel' => (int) ($p->pivot->level_required ?? 1),
+                ]))->unsetRelation('passives');
+            });
+        }
+        $manual->spells->load('classes:id')->each(
+            fn ($s) => $s->setAttribute('clases', $s->classes->modelKeys())->unsetRelation('classes')
+        );
+
         return response()->json($manual);
     }
 }

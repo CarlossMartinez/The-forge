@@ -275,11 +275,27 @@ GET /api/characters/{id}
 POST /api/characters
 ```
 
+Un personaje puede combinar contenido de varios manuales: los del propio usuario y los activos de cualquiera.
+`manual_codes` (lista, opcional) son los manuales elegidos; se añaden solos los de la raza, clase, subclase, etc.
+`manual_code` (opcional) es el manual principal. Al actualizar también se puede enviar `manual_codes`.
+
 ### Actualizar personaje
 
 ```http
 PUT /api/characters/{id}
 ```
+
+### Subir de nivel
+
+```http
+GET /api/characters/{id}/level-up?clase_id=&subclass_id=
+POST /api/characters/{id}/level-up
+```
+
+El GET devuelve lo que gana el personaje y lo que tiene que elegir; el POST lo aplica. Solo para el dueño o un admin.
+Las tablas comunes de D&D 5e (2014) están en `app/Support/Dnd5e.php`. Lo propio de cada clase está en la columna
+`progression` de `clases` y `subclasses` (campos y valores por defecto en `Clase::reglas`), y se carga desde
+`public/Data/progresion` con `ProgresionSeeder`.
 
 ---
 
@@ -452,3 +468,43 @@ Autenticación mediante GitHub.
 # 10. Conclusiones
 
 DADOS DE NESUS implementa una solución moderna basada en tecnologías web actuales, utilizando una arquitectura desacoplada React + Laravel, autenticación OAuth mediante GitHub y una API REST escalable. El diseño facilita el mantenimiento, la ampliación de funcionalidades y la futura integración con nuevas herramientas del ecosistema de juegos de rol.
+
+## Creador de personajes completo
+
+### Cómo se calcula la ficha
+Ningún número de la ficha se guarda: los calcula `App\Services\FichaCalculada` a partir de lo que tiene el personaje.
+Cada raza, subraza, trasfondo, clase, subclase, dote, rasgo u objeto lleva una columna JSON `modificadores` con lo que cambia:
+
+```json
+[
+  { "tipo": "caracteristica", "objetivo": "DEX", "valor": 2 },
+  { "tipo": "recurso", "objetivo": "Ki", "por_nivel": true, "valor": 1, "nivel": 2, "recupera": "corto" },
+  { "tipo": "elige", "clave": "habilidades", "titulo": "Habilidades", "que": "habilidad", "cantidad": 2 }
+]
+```
+
+Los tipos y sus objetivos están en `App\Support\Modificadores`, que también los valida. Lo que elige el jugador se guarda en
+`characters.elecciones`. `characters.suma_origen` indica si los bonos de raza se suman solos: en los personajes anteriores a este
+cambio está a `false`, porque ya los llevaban sumados a mano.
+
+### Rutas nuevas (con sesión, salvo la compartida)
+| Ruta | Para qué |
+|---|---|
+| `GET /creacion`, `GET /creacion/clase` | Opciones y conjuros para el asistente |
+| `POST /creacion/ficha` | Vista previa de la ficha de nivel 1, sin guardar nada |
+| `PUT /characters/{id}/elecciones` | Guardar una elección |
+| `POST /characters/{id}/descanso`, `/espacios` | Descansos y espacios de conjuro |
+| `/characters/{id}/objetos`, `/conjuros` | Inventario y conjuros |
+| `POST /characters/{id}/duplicar`, `POST` y `DELETE /compartir` | Copia y enlace público |
+| `GET /compartidos/{token}` | Ficha compartida, sin las notas y de solo lectura |
+
+### Reglas básicas (SRD 5.1)
+`public/Data/srd/srd_5e.json` tiene el contenido básico en español (manual `SRD_5E`). Lo carga `SrdSeeder`, que se puede repetir:
+
+```bash
+php artisan migrate
+php artisan db:seed --class=SrdSeeder
+```
+
+Con Docker no hace falta: el contenedor lo añade al arrancar si la base no lo tiene. El SRD 5.1 es de Wizards of the Coast y se
+publica con licencia CC-BY-4.0; la atribución obligatoria está en la descripción del manual y no hay que quitarla.

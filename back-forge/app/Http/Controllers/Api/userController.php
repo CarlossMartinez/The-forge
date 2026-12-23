@@ -91,28 +91,15 @@ class userController extends Controller
         }
     }
 
-    public function getCharactersByUserId($id)
+    public function getCharactersByUserId(Request $request, $id)
     {
+        // Cada uno ve los suyos; un admin, los de cualquiera
+        if ((int) $request->user()->role_id !== 1 && (int) $request->user()->id !== (int) $id) {
+            return response()->json(['message' => 'No puedes ver los personajes de otro usuario'], 403);
+        }
+
         try {
-            $characters = Character::with([
-                'race',
-                'subrace',
-                'background',
-                'clases.subclass',
-                'subclass',
-                'manual',
-
-                'stats',
-
-                'items',
-                'spells',
-
-                'feats',
-                'passives',
-                'proeficiencies',
-
-                'spellSlots'
-            ])->where('user_id', $id)->where('enabled', true)->get();
+            $characters = Character::with(Character::FICHA)->where('user_id', $id)->where('enabled', true)->get();
 
             return response()->json(['characters' => CharacterResource::collection($characters)->toArray(request())], 200);
         } catch (Exception $e) {

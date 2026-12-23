@@ -12,9 +12,8 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->api(prepend: [
-            \Laravel\Sanctum\Http\Middleware\EnsureFrontendRequestsAreStateful::class,
-        ]);
+        // ! No añadir EnsureFrontendRequestsAreStateful: los fronts entran con token Bearer, no con cookies,
+        // ! y ese middleware hace que los POST desde localhost:3000 fallen con "CSRF token mismatch".
         // Comprueba que el manual que se edita es del usuario logueado (El-Compedio)
         $middleware->alias([
             'manual.owner' => \App\Http\Middleware\EnsureManualOwner::class,

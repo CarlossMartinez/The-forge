@@ -30,6 +30,7 @@ class subclassController extends Controller
         $validatedData = $request->validated();
 
         $subclass = Subclass::create($validatedData);
+        $subclass->guardaRasgos($validatedData['rasgos'] ?? null);
 
         return response()->json(['message' => 'Subclase creada exitosamente', 'subclass' => $subclass], 201);
     }
@@ -43,6 +44,7 @@ class subclassController extends Controller
         $validatedData = $request->validated();
 
         $subclass->update($validatedData);
+        $subclass->guardaRasgos($validatedData['rasgos'] ?? null);
         return response()->json(['message' => 'Subclase actualizada exitosamente', 'subclass' => $subclass], 200);
     }
 

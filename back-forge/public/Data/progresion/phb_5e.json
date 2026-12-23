@@ -1,0 +1,187 @@
+{
+  "manual_code": "PHB_5E",
+  "clases": [
+    {
+      "name": "Fighter",
+      "progression": {
+        "caster": null, "subclass_level": 3, "asi_levels": [4, 6, 8, 12, 14, 16, 19],
+        "multiclass": [{ "STR": 13 }, { "DEX": 13 }]
+      },
+      "rasgos": [
+        [1, "Fighting Style", "Choose a combat specialty, such as Archery, Defense, Dueling or Great Weapon Fighting. You can't take the same style twice."],
+        [1, "Second Wind", "You can use a bonus action to regain 1d10 + fighter level hit points."],
+        [2, "Action Surge", "On your turn, you can take one additional action."],
+        [5, "Extra Attack", "You attack twice, instead of once, when you take the Attack action on your turn."],
+        [9, "Indomitable", "Once per long rest, you can reroll a failed saving throw. You must use the new roll."],
+        [11, "Extra Attack (three attacks)", "You attack three times when you take the Attack action on your turn."],
+        [13, "Indomitable (two uses)", "You can use Indomitable twice between long rests."],
+        [17, "Action Surge (two uses)", "You can use Action Surge twice between rests, but only once per turn."],
+        [17, "Indomitable (three uses)", "You can use Indomitable three times between long rests."],
+        [20, "Extra Attack (four attacks)", "You attack four times when you take the Attack action on your turn."]
+      ],
+      "subclases": [
+        {
+          "name": "Champion",
+          "rasgos": [
+            [3, "Improved Critical", "Your weapon attacks score a critical hit on a roll of 19 or 20."],
+            [7, "Remarkable Athlete", "Add half your proficiency bonus (rounded up) to Strength, Dexterity and Constitution checks that don't already use it. Your running long jump also improves."],
+            [10, "Additional Fighting Style", "Choose a second Fighting Style."],
+            [15, "Superior Critical", "Your weapon attacks score a critical hit on a roll of 18 to 20."],
+            [18, "Survivor", "At the start of your turns, regain 5 + Constitution modifier hit points if you have at least 1 hit point and no more than half your maximum."]
+          ]
+        },
+        {
+          "name": "Battle Master",
+          "rasgos": [
+            [3, "Combat Superiority", "You learn three maneuvers fueled by four superiority dice (d8), which you regain on a short or long rest. You gain more dice at levels 7 and 15 and more maneuvers at levels 7, 10 and 15."],
+            [3, "Student of War", "You gain proficiency with one type of artisan's tools."],
+            [7, "Know Your Enemy", "After observing a creature for 1 minute outside combat, you learn how some of its traits compare with yours."],
+            [10, "Improved Combat Superiority (d10)", "Your superiority dice become d10s."],
+            [15, "Relentless", "When you roll initiative with no superiority dice left, you regain one."],
+            [18, "Improved Combat Superiority (d12)", "Your superiority dice become d12s."]
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Wizard",
+      "progression": {
+        "caster": "full", "subclass_level": 2, "asi_levels": [4, 8, 12, 16, 19],
+        "multiclass": [{ "INT": 13 }],
+        "spell_mode": "spellbook",
+        "cantrips": { "1": 3, "4": 4, "10": 5 },
+        "spells": { "1": 6, "2": 8, "3": 10, "4": 12, "5": 14, "6": 16, "7": 18, "8": 20, "9": 22, "10": 24, "11": 26, "12": 28, "13": 30, "14": 32, "15": 34, "16": 36, "17": 38, "18": 40, "19": 42, "20": 44 }
+      },
+      "rasgos": [
+        [1, "Spellcasting", "You have the ability to cast spells using your spellcasting ability."],
+        [1, "Arcane Recovery", "Once per day after a short rest, recover spell slots with a combined level up to half your wizard level (rounded up). None can be 6th level or higher."],
+        [18, "Spell Mastery", "Choose a 1st-level and a 2nd-level wizard spell. You can cast them at their lowest level without a slot while they are prepared."],
+        [20, "Signature Spells", "Choose two 3rd-level wizard spells. They are always prepared, and you can cast each once per rest without a slot."]
+      ],
+      "subclases": [
+        {
+          "name": "School of Evocation",
+          "rasgos": [
+            [2, "Evocation Savant", "Copying evocation spells into your spellbook takes half the gold and time."],
+            [2, "Sculpt Spells", "When you cast an evocation spell, choose creatures (1 + the spell's level) that succeed on their saves and take no damage where others would take half."],
+            [6, "Potent Cantrip", "Creatures that succeed on a save against your cantrips still take half damage."],
+            [10, "Empowered Evocation", "Add your Intelligence modifier to one damage roll of any wizard evocation spell you cast."],
+            [14, "Overchannel", "Deal maximum damage with a wizard spell of 5th level or lower. Repeated uses before a long rest hurt you."]
+          ]
+        },
+        {
+          "name": "School of Illusion",
+          "rasgos": [
+            [2, "Illusion Savant", "Copying illusion spells into your spellbook takes half the gold and time."],
+            [2, "Improved Minor Illusion", "You learn the minor illusion cantrip and can create both a sound and an image with one casting."],
+            [6, "Malleable Illusions", "You can use an action to change an illusion spell lasting 1 minute or longer."],
+            [10, "Illusory Self", "Once per rest, use your reaction to make an attack against you miss with an illusory duplicate."],
+            [14, "Illusory Reality", "Make one nonmagical object in your illusion real for 1 minute. It can't directly harm anyone."]
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Rogue",
+      "progression": {
+        "caster": null, "subclass_level": 3, "asi_levels": [4, 8, 10, 12, 16, 19],
+        "multiclass": [{ "DEX": 13 }],
+        "escalas": { "Sneak Attack": { "1": "1d6", "3": "2d6", "5": "3d6", "7": "4d6", "9": "5d6", "11": "6d6", "13": "7d6", "15": "8d6", "17": "9d6", "19": "10d6" } }
+      },
+      "rasgos": [
+        [1, "Expertise", "Choose two skill proficiencies, or one and thieves' tools. Your proficiency bonus is doubled for them."],
+        [1, "Sneak Attack", "Once per turn, deal extra 1d6 damage to one creature you hit."],
+        [1, "Thieves' Cant", "You know the secret mix of dialect, jargon, code, signs and symbols used by rogues."],
+        [2, "Cunning Action", "You can use a bonus action on each of your turns to Dash, Disengage or Hide."],
+        [5, "Uncanny Dodge", "When an attacker you can see hits you, use your reaction to halve the damage."],
+        [6, "Expertise (two more)", "Choose two more proficiencies to gain the benefit of Expertise."],
+        [7, "Evasion", "On Dexterity saves for half damage, you take none on a success and half on a failure."],
+        [11, "Reliable Talent", "On ability checks that use your proficiency bonus, treat a d20 roll of 9 or lower as a 10."],
+        [14, "Blindsense", "If you can hear, you know the location of hidden or invisible creatures within 10 feet."],
+        [15, "Slippery Mind", "You gain proficiency in Wisdom saving throws."],
+        [18, "Elusive", "No attack roll has advantage against you while you aren't incapacitated."],
+        [20, "Stroke of Luck", "Once per rest, turn a missed attack into a hit or treat a failed ability check's d20 as a 20."]
+      ],
+      "subclases": [
+        {
+          "name": "Arcane Trickster",
+          "progression": {
+            "caster": "third", "spell_list": "Wizard", "spell_mode": "known",
+            "cantrips": { "3": 3, "10": 4 },
+            "spells": { "3": 3, "4": 4, "7": 5, "8": 6, "10": 7, "11": 8, "13": 9, "14": 10, "16": 11, "19": 12, "20": 13 }
+          },
+          "rasgos": [
+            [3, "Spellcasting", "You have the ability to cast spells using your spellcasting ability."],
+            [3, "Mage Hand Legerdemain", "Your mage hand can be invisible and can pick locks, disarm traps, and stow or retrieve objects unnoticed."],
+            [9, "Magical Ambush", "If you are hidden when you cast a spell on a creature, it has disadvantage on its save against it that turn."],
+            [13, "Versatile Trickster", "Use a bonus action to distract a creature near your mage hand and gain advantage on attacks against it this turn."],
+            [17, "Spell Thief", "Once per long rest, use your reaction to negate a spell cast on you and steal it for 8 hours."]
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Cleric",
+      "progression": {
+        "caster": "full", "subclass_level": 1, "asi_levels": [4, 8, 12, 16, 19],
+        "multiclass": [{ "WIS": 13 }],
+        "spell_mode": "prepared",
+        "cantrips": { "1": 3, "4": 4, "10": 5 }
+      },
+      "rasgos": [
+        [1, "Spellcasting", "You have the ability to cast spells using your spellcasting ability."],
+        [2, "Channel Divinity", "Once per rest, channel divine energy to fuel an effect such as Turn Undead or the one from your domain."],
+        [2, "Channel Divinity: Turn Undead", "As an action, each undead within 30 feet that fails a Wisdom save must flee from you for 1 minute or until it takes damage."],
+        [5, "Destroy Undead (CR 1/2)", "Undead of CR 1/2 or lower that fail their save against Turn Undead are destroyed."],
+        [6, "Channel Divinity (two uses)", "You can use Channel Divinity twice between rests."],
+        [8, "Destroy Undead (CR 1)", "Destroy Undead now affects undead of CR 1 or lower."],
+        [10, "Divine Intervention", "Ask your deity for aid as an action. It succeeds if you roll your cleric level or lower on a d100."],
+        [11, "Destroy Undead (CR 2)", "Destroy Undead now affects undead of CR 2 or lower."],
+        [14, "Destroy Undead (CR 3)", "Destroy Undead now affects undead of CR 3 or lower."],
+        [17, "Destroy Undead (CR 4)", "Destroy Undead now affects undead of CR 4 or lower."],
+        [18, "Channel Divinity (three uses)", "You can use Channel Divinity three times between rests."],
+        [20, "Divine Intervention Improvement", "Your call for Divine Intervention succeeds automatically."]
+      ],
+      "subclases": [
+        {
+          "name": "Life Domain",
+          "rasgos": [
+            [1, "Bonus Proficiency (heavy armor)", "You gain proficiency with heavy armor."],
+            [1, "Disciple of Life", "Your healing spells of 1st level or higher restore 2 + the spell's level additional hit points."],
+            [2, "Channel Divinity: Preserve Life", "Restore a total of five times your cleric level in hit points among creatures within 30 feet, up to half of each one's maximum."],
+            [6, "Blessed Healer", "When your spells heal others, you also regain 2 + the spell's level hit points."],
+            [8, "Divine Strike", "Once per turn, a weapon hit deals an extra 1d8 radiant damage, or 2d8 from level 14."],
+            [17, "Supreme Healing", "When you would roll dice to heal with a spell, use the highest number for each die."]
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Ranger",
+      "progression": {
+        "caster": "half", "subclass_level": 3, "asi_levels": [4, 8, 12, 16, 19],
+        "multiclass": [{ "DEX": 13, "WIS": 13 }],
+        "spell_mode": "known",
+        "cantrips": { "1": 0 },
+        "spells": { "2": 2, "3": 3, "5": 4, "7": 5, "9": 6, "11": 7, "13": 8, "15": 9, "17": 10, "19": 11 }
+      },
+      "rasgos": [
+        [1, "Favored Enemy", "Choose a type of enemy. You have advantage on checks to track it and recall information about it, and you learn one of its languages."],
+        [1, "Natural Explorer", "Choose a favored terrain. You are especially skilled at traveling, tracking and surviving in it."],
+        [2, "Fighting Style", "Choose a combat specialty, such as Archery, Defense, Dueling or Great Weapon Fighting. You can't take the same style twice."],
+        [2, "Spellcasting", "You have the ability to cast spells using your spellcasting ability."],
+        [3, "Primeval Awareness", "Expend a spell slot to sense whether certain kinds of creatures, such as dragons or undead, are nearby."],
+        [5, "Extra Attack", "You attack twice, instead of once, when you take the Attack action on your turn."],
+        [6, "Favored Enemy (second)", "Choose one additional favored enemy and an associated language."],
+        [6, "Natural Explorer (second terrain)", "Choose one additional favored terrain."],
+        [8, "Land's Stride", "Nonmagical difficult terrain costs you no extra movement, and you have advantage on saves against magical plants that impede movement."],
+        [10, "Hide in Plain Sight", "Spend 1 minute camouflaging yourself to gain +10 to Stealth checks while you stay still."],
+        [10, "Natural Explorer (third terrain)", "Choose one additional favored terrain."],
+        [14, "Favored Enemy (third)", "Choose one additional favored enemy and an associated language."],
+        [14, "Vanish", "You can Hide as a bonus action and can't be tracked by nonmagical means unless you choose to leave a trail."],
+        [18, "Feral Senses", "Not seeing a creature doesn't impose disadvantage on your attacks against it, and you sense invisible creatures within 30 feet."],
+        [20, "Foe Slayer", "Once per turn, add your Wisdom modifier to an attack or damage roll against a favored enemy."]
+      ]
+    }
+  ]
+}

@@ -19,6 +19,7 @@ class SubclassResource extends JsonResource
             'name'        => $this->name,
             'description' => $this->description,
             'manual_code' => $this->manual_code,
+            'modificadores' => $this->modificadores,
             'clase'       => new ClaseResource($this->whenLoaded('clase')),
             'passives'    => PassiveResource::collection($this->whenLoaded('passives')),
             'spells'      => SpellResource::collection($this->whenLoaded('spells')),

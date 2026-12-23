@@ -82,6 +82,12 @@ class DatabaseSeeder extends Seeder
             Clase_SpellSeeder::class,
 
             Character_ClaseSeeder::class,
+
+            ProgresionSeeder::class,
+
+            Character_ManualSeeder::class,
+
+            SrdSeeder::class,
         ]);
     }
 }

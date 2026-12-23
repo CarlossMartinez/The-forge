@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
 class Manual extends Model
@@ -12,6 +13,19 @@ class Manual extends Model
 
     protected $fillable = ['manual_code', 'name', 'description', 'system', 'manual_type', 'is_active', 'user_id'];
     protected $hidden = ['created_at', 'updated_at'];
+
+    /**
+     * ? Manuales que el usuario puede usar como base: los suyos (aunque estén desactivados)
+     * ? y los activos de cualquiera. Un admin puede usarlos todos.
+     */
+    public function scopeUsablesPor(Builder $query, User $user): void
+    {
+        if ((int) $user->role_id === 1) {
+            return;
+        }
+
+        $query->where(fn (Builder $q) => $q->where('is_active', true)->orWhere('user_id', $user->id));
+    }
 
     public function classes()
     {

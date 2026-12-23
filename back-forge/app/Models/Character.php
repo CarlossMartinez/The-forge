@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use App\Models\User;
 use App\Models\Race;
@@ -19,18 +20,82 @@ use App\Models\Passive;
 use App\Models\Proeficiencie;
 use App\Models\Folder;
 use App\Models\spellSlots;
+use App\Services\FichaCalculada;
+use App\Support\Dnd5e;
 class Character extends Model
 {
     use HasFactory;
+
+    // Todo lo que hace falta para devolver la ficha completa (ver CharacterResource)
+    public const FICHA = [
+        'race.passives', 'subrace.passives', 'background.proeficiencies', 'clases.subclass', 'clases.proeficiencies',
+        'manual', 'manuals', 'stats', 'items', 'spells', 'feats', 'passives', 'proeficiencies', 'spellSlots',
+    ];
 
     protected $fillable = [
         'name', 'description', 'level', 'experience',
         'hp_max', 'hp_current', 'hp_temp', 'alignment',
         'image', 'enabled', 'user_id', 'race_id', 'subrace_id',
         'background_id', 'clase_id', 'subclass_id', 'manual_code',
+        'suma_origen', 'ac_manual', 'inspiracion', 'elecciones', 'detalles', 'monedas', 'estados',
+        'salvaciones_muerte', 'dados_golpe_gastados', 'recursos_gastados',
     ];
 
-    protected $hidden = ['created_at', 'updated_at'];
+    protected $hidden = ['created_at', 'updated_at', 'token_compartir'];
+
+    /**
+     * ? elecciones: clave de la elección => lo elegido (ver FichaCalculada)
+     * ? detalles: textos libres (personalidad, ideales, notas...) · estados: {"lista": [...], "agotamiento": 0}
+     */
+    protected $casts = [
+        'suma_origen' => 'boolean', 'inspiracion' => 'boolean', 'enabled' => 'boolean',
+        'elecciones' => 'array', 'detalles' => 'array', 'monedas' => 'array', 'estados' => 'array',
+        'salvaciones_muerte' => 'array', 'dados_golpe_gastados' => 'array', 'recursos_gastados' => 'array',
+    ];
+
+    /**
+     * ? Hace un cambio que puede mover la Constitución y ajusta los PG de todos los niveles.
+     */
+    public function conservandoPG(callable $cambio): void
+    {
+        $antes = new FichaCalculada($this->fresh(self::FICHA), conObjetos: false);
+        $cambio();
+        $despues = new FichaCalculada($this->fresh(self::FICHA), conObjetos: false);
+
+        $diferencia = ($despues->mod('CON') - $antes->mod('CON')) * $this->level;
+        $hpMax = max(1, $this->hp_max + $diferencia);
+        $total = $diferencia + ($despues->hpPorNivel() - $antes->hpPorNivel()) * $this->level;
+        $this->update([
+            'hp_max'     => $hpMax,
+            'hp_current' => min(max(0, $this->hp_current + $total), $hpMax + $despues->hpPorNivel() * $this->level),
+        ]);
+    }
+
+    // Los PG de nivel 1 salen de la clase y de la Constitución con todos sus bonos
+    public function ponPGIniciales(): void
+    {
+        $ficha = new FichaCalculada($this, conObjetos: false);
+        $this->hp_max = max(1, $this->clases->first()->hit_die + $ficha->mod('CON'));
+        $this->hp_current = $this->hp_max + $ficha->hpPorNivel();
+    }
+
+    // Rasgos que dan la raza, la subraza, las clases y las subclases con el nivel que tiene
+    public function rasgosQueLeTocan(): Collection
+    {
+        $hasta = fn ($rasgos, int $nivel) => collect($rasgos)->filter(fn (Passive $p) => ($p->pivot->level_required ?? 1) <= $nivel);
+
+        return (new Collection($this->race?->passives))
+            ->concat($hasta($this->subrace?->passives, (int) $this->level))
+            ->concat($this->clases->flatMap(fn (Clase $c) => $hasta($c->passives, (int) $c->pivot->level)
+                ->concat($hasta($c->subclaseElegida()?->passives, (int) $c->pivot->level))))
+            ->unique('id')->values();
+    }
+
+    // Solo el dueño o un admin
+    public function esDe(?User $user): bool
+    {
+        return $user && ((int) $user->role_id === 1 || (int) $this->user_id === (int) $user->id);
+    }
 
     public function user()
     {
@@ -60,6 +125,49 @@ class Character extends Model
     public function manual()
     {
         return $this->belongsTo(Manual::class, 'manual_code', 'manual_code');
+    }
+
+    // ? Todos los manuales que usa. "manual" (characters.manual_code) es solo el principal.
+    public function manuals()
+    {
+        return $this->belongsToMany(Manual::class, 'character_manual', 'character_id', 'manual_code');
+    }
+
+    /**
+     * ? Guarda los manuales elegidos más los de todo lo que ya usa el personaje, así nunca
+     * ? tiene algo de un manual que no aparece en su lista. Sin $elegidos conserva los que tenía.
+     */
+    public function sincronizaManuales(?array $elegidos = null): void
+    {
+        $actual = $this->fresh();
+        $subclases = Subclass::findMany($actual->clases->pluck('pivot.subclass_id')->filter());
+
+        $enUso = collect([$actual->race, $actual->subrace, $actual->background])
+            ->concat($actual->clases)
+            ->concat($subclases)
+            ->concat($actual->items)
+            ->concat($actual->spells)
+            ->concat($actual->feats)
+            ->concat($actual->passives)
+            ->concat($actual->proeficiencies)
+            ->filter()
+            ->pluck('manual_code');
+
+        $codigos = collect($elegidos ?? [$actual->manual_code, ...$actual->manuals->modelKeys()])
+            ->concat($enUso)
+            ->unique()
+            ->values();
+
+        if ($codigos->isEmpty()) {
+            $codigos->push($actual->manual_code);
+        }
+
+        // El principal tiene que ser uno de la lista
+        if (!$codigos->contains($actual->manual_code)) {
+            $this->update(['manual_code' => $codigos->first()]);
+        }
+
+        $this->manuals()->sync($codigos->all());
     }
 
     public function stats()
@@ -102,9 +210,20 @@ class Character extends Model
     public function clases()
     {
         return $this->belongsToMany(Clase::class, 'character_clase')
-            ->withPivot('level', 'subclass_id')
+            ->withPivot('id', 'level', 'subclass_id')
             ->withTimestamps();
     }
+
+    /**
+     * @return array<int, int> nivel de conjuro => espacios que tiene en total
+     */
+    public function espaciosDeConjuro(): array
+    {
+        return Dnd5e::espacios($this->clases
+            ->map(fn (Clase $c) => [$c->tipoLanzador($c->subclaseElegida()), (int) $c->pivot->level])
+            ->all());
+    }
+
     public function folders()
     {
         return $this->belongsToMany(Folder::class, 'character_folder');

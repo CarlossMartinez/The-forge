@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Rules\ModificadoresValidos;
 use Illuminate\Foundation\Http\FormRequest;
 
 class StoreFeatRequest extends FormRequest
@@ -14,6 +15,7 @@ class StoreFeatRequest extends FormRequest
             'name'        => 'required|string',
             'description' => 'required|string',
             'manual_code' => 'required|string|exists:manuals,manual_code',
+            'modificadores' => ['nullable', 'array', new ModificadoresValidos()],
         ];
     }
 }

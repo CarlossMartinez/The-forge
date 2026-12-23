@@ -15,8 +15,11 @@ class Feat extends Model
         'name',
         'description',
         'manual_code',
+        'modificadores',
     ];
     protected $hidden = ['created_at', 'updated_at'];
+
+    protected $casts = ['modificadores' => 'array'];
 
     public function manual()
     {

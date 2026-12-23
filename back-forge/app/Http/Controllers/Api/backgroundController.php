@@ -42,6 +42,10 @@ class backgroundController extends Controller
         }
         $validatedData = $request->validated();
 
+        // El editor solo toca el dinero: el equipo que tuviera se queda
+        if (isset($validatedData['datos'])) {
+            $validatedData['datos'] += $background->datos ?? [];
+        }
         $background->update($validatedData);
         return response()->json(['message' => 'Background actualizado exitosamente', 'background' => $background], 200);
     }

@@ -30,6 +30,7 @@ class subraceController extends Controller
         $validatedData = $request->validated();
 
         $subrace = Subrace::create($validatedData);
+        $subrace->guardaRasgos($validatedData['rasgos'] ?? null);
 
         return response()->json(['message' => 'Subraza creada exitosamente', 'subrace' => $subrace], 201);
     }
@@ -43,6 +44,7 @@ class subraceController extends Controller
         $validatedData = $request->validated();
 
         $subrace->update($validatedData);
+        $subrace->guardaRasgos($validatedData['rasgos'] ?? null);
         return response()->json(['message' => 'Subraza actualizada exitosamente', 'subrace' => $subrace], 200);
     }
 

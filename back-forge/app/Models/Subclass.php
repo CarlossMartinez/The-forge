@@ -2,10 +2,13 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\ConRasgos;
 use Illuminate\Database\Eloquent\Model;
 
 class Subclass extends Model
 {
+    use ConRasgos;
+
     /**
      * The attributes that are mass assignable.
      *
@@ -16,8 +19,12 @@ class Subclass extends Model
         'description',
         'manual_code',
         'clase_id',
+        'modificadores',
     ];
     protected $hidden = ['created_at', 'updated_at'];
+
+    // Solo la tienen las subclases que dan conjuros a una clase que no lanza (ver Clase::reglas)
+    protected $casts = ['progression' => 'array', 'modificadores' => 'array'];
 
     public function manual()
     {
@@ -35,7 +42,8 @@ class Subclass extends Model
     }
 
     public function passives(){
-        return $this->belongsToMany(Passive::class  , 'subclass_passive');
+        return $this->belongsToMany(Passive::class  , 'subclass_passive')
+            ->withPivot('level_required');
     }
 
     public function spells()

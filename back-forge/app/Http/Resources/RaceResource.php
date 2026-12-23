@@ -19,6 +19,7 @@ class RaceResource extends JsonResource
             'name'        => $this->name,
             'description' => $this->description,
             'manual_code' => $this->manual_code,
+            'modificadores' => $this->modificadores,
             'subraces'    => SubraceResource::collection($this->whenLoaded('subraces')),
             'passives'    => PassiveResource::collection($this->whenLoaded('passives')),
         ];

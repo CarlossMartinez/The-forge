@@ -30,6 +30,7 @@ class raceController extends Controller
         $validatedData = $request->validated();
 
         $race = Race::create($validatedData);
+        $race->guardaRasgos($validatedData['rasgos'] ?? null);
 
         return response()->json(['message' => 'Raza creada exitosamente', 'race' => $race], 201);
     }
@@ -43,6 +44,7 @@ class raceController extends Controller
         $validatedData = $request->validated();
 
         $race->update($validatedData);
+        $race->guardaRasgos($validatedData['rasgos'] ?? null);
         return response()->json(['message' => 'Raza actualizada exitosamente', 'race' => $race], 200);
     }
 

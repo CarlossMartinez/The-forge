@@ -1,246 +1,455 @@
-import Navbar from "../NavBar/Navbar";
-import { useState, useEffect } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useAuth } from '../../context/AuthContext';
 import api from '../../api';
- 
-const ALIGNMENTS = [
-    'Legal Bueno', 'Neutral Bueno', 'Caótico Bueno',
-    'Legal Neutral', 'Neutral', 'Caótico Neutral',
-    'Legal Malvado', 'Neutral Malvado', 'Caótico Malvado'
+import { useAuth } from '../../context/AuthContext';
+import { botonCls, botonPrincipalCls, cajaCls, conSigno, nivelDeConjuro, normaliza, inputCls, primerError, tiraFormula } from '../../utiles';
+import { Aviso, Campo, Dato, Desplegable, Opcion, Pagina, Seccion } from '../ui';
+import BuscadorObjetos from './BuscadorObjetos';
+import Caracteristicas from './Caracteristicas';
+import DetallesForm from './DetallesForm';
+import Elecciones from './Elecciones';
+
+const PASOS = [
+    ['clase', 'Clase'], ['raza', 'Raza'], ['trasfondo', 'Trasfondo'], ['caracteristicas', 'Características'],
+    ['conjuros', 'Conjuros'], ['equipo', 'Equipo'], ['detalles', 'Detalles'], ['resumen', 'Resumen'],
 ];
- 
-function Field({ label, children }) {
+const REGLAS_BASICAS = 'SRD_5E';
+
+const VACIO = {
+    manuales: null, clase: null, subclase: null, raza: null, subraza: null, trasfondo: null, elecciones: {},
+    caracteristicas: { metodo: 'estandar', tiradas: [], valores: { STR: null, DEX: null, CON: null, INT: null, WIS: null, CHA: null } },
+    conjuros: [], equipo: { modo: 'clase', grupos: {}, oro: null, comprado: {} },
+    name: '', alignment: 'Neutral', image: '', description: '', detalles: {},
+};
+
+// El borrador sobrevive a recargar la página o a salir sin terminar
+function leeBorrador(clave) {
+    try {
+        return { ...VACIO, ...JSON.parse(localStorage.getItem(clave)) };
+    } catch {
+        return VACIO;
+    }
+}
+
+export default function CreateCharacter() {
+    const { user } = useAuth();
+    const navigate = useNavigate();
+    const claveBorrador = `borrador-personaje-${user.id}`;
+    const [pj, setPj] = useState(() => leeBorrador(claveBorrador));
+    const [paso, setPaso] = useState(0);
+    const [datos, setDatos] = useState(null);
+    const [previa, setPrevia] = useState({ clave: null, ficha: null });
+    const [hechizos, setHechizos] = useState({ clave: null, opciones: null });
+    const [error, setError] = useState('');
+    const [guardando, setGuardando] = useState(false);
+    const terminado = useRef(false);
+
+    const cambia = (campos) => setPj((antes) => ({ ...antes, ...campos }));
+
+    useEffect(() => {
+        api.get('/creacion').then((r) => setDatos(r.data)).catch((e) => setError(primerError(e)));
+    }, []);
+
+    useEffect(() => {
+        if (!terminado.current) localStorage.setItem(claveBorrador, JSON.stringify(pj));
+    }, [pj, claveBorrador]);
+
+    const manuales = useMemo(() => {
+        if (!datos) return [];
+        const todos = datos.manuales.map((m) => m.manual_code);
+        // De entrada, las reglas básicas; quien tenga otros manuales los marca
+        return (pj.manuales ?? (todos.includes(REGLAS_BASICAS) ? [REGLAS_BASICAS] : todos)).filter((c) => todos.includes(c));
+    }, [datos, pj.manuales]);
+
+    // Lo elegido, si sigue existiendo y su manual está marcado
+    const deManuales = (lista) => (lista ?? []).filter((e) => manuales.includes(e.manual_code));
+    const clase = deManuales(datos?.clases).find((c) => c.id === pj.clase);
+    const subclases = clase && clase.subclass_level <= 1 ? deManuales(clase.subclases) : [];
+    const subclase = subclases.find((s) => s.id === pj.subclase);
+    const raza = deManuales(datos?.razas).find((r) => r.id === pj.raza);
+    const subrazas = deManuales(raza?.subrazas);
+    const subraza = subrazas.find((s) => s.id === pj.subraza);
+    const trasfondo = deManuales(datos?.trasfondos).find((t) => t.id === pj.trasfondo);
+
+    const equipo = clase ? equipoElegido(datos.objetos, clase, trasfondo, pj.equipo) : { lista: [], pendiente: false, oro: 0 };
+
+    const cuerpo = clase && {
+        clase_id: clase.id, subclass_id: subclase?.id ?? null, race_id: raza?.id ?? null, subrace_id: subraza?.id ?? null,
+        background_id: trasfondo?.id ?? null, suma_origen: true, elecciones: pj.elecciones,
+        stats: datos.caracteristicas.map((c) => ({ id: c.id, value: pj.caracteristicas.valores[c.siglas] ?? 10 })),
+        equipo: equipo.lista,
+    };
+    const claveCuerpo = cuerpo ? JSON.stringify(cuerpo) : null;
+
+    // Las cuentas y las elecciones las hace el servidor con lo que haya hasta ahora
+    useEffect(() => {
+        if (!claveCuerpo) return undefined;
+        let vigente = true;
+        const espera = setTimeout(() => {
+            api.post('/creacion/ficha', JSON.parse(claveCuerpo))
+                .then((r) => { if (vigente) { setPrevia({ clave: claveCuerpo, ficha: r.data.ficha }); setError(''); } })
+                .catch((e) => { if (vigente) setError(primerError(e)); });
+        }, 150);
+        return () => { vigente = false; clearTimeout(espera); };
+    }, [claveCuerpo]);
+
+    const claveHechizos = clase ? `${clase.id}-${subclase?.id ?? ''}` : null;
+    useEffect(() => {
+        if (!claveHechizos) return undefined;
+        let vigente = true;
+        const [clase_id, subclass_id] = claveHechizos.split('-');
+        api.get('/creacion/clase', { params: { clase_id, subclass_id: subclass_id || undefined } })
+            .then((r) => { if (vigente) setHechizos({ clave: claveHechizos, opciones: r.data.hechizos }); })
+            .catch((e) => { if (vigente) setError(primerError(e)); });
+        return () => { vigente = false; };
+    }, [claveHechizos]);
+
+    if (!datos) return <Pagina ancho="max-w-3xl">{error ? <Aviso tono="error">{error}</Aviso> : <p className="text-stone-500 text-sm text-center py-24">Cargando el creador…</p>}</Pagina>;
+
+    const ficha = clase ? previa.ficha : null;
+    const alDia = previa.clave === claveCuerpo;
+    const magia = hechizos.clave === claveHechizos ? hechizos.opciones : null;
+    // Lo marcado se ve al momento, sin esperar a que el servidor devuelva los números
+    const elecciones = (ficha?.elecciones ?? []).map((e) => {
+        const elegido = (pj.elecciones[e.clave] ?? []).filter((id) => e.opciones.some((o) => o.id === id)).slice(0, e.cantidad);
+        return { ...e, elegido, pendientes: e.cantidad - elegido.length };
+    });
+    const eleccionesDe = (...claves) => elecciones.filter((e) => claves.some((c) => c && e.clave.startsWith(`${c}:`)));
+    const eleccionesDelPaso = {
+        clase: eleccionesDe(clase && `clase:${clase.id}`, subclase && `subclase:${subclase.id}`),
+        raza: eleccionesDe(raza && `raza:${raza.id}`, subraza && `subraza:${subraza.id}`),
+        trasfondo: eleccionesDe(trasfondo && `trasfondo:${trasfondo.id}`),
+    };
+    // Las que vienen de un rasgo se deciden junto a la clase
+    const colocadas = Object.values(eleccionesDelPaso).flat();
+    eleccionesDelPaso.clase = [...eleccionesDelPaso.clase, ...elecciones.filter((e) => !colocadas.includes(e))];
+
+    const conjuros = (magia?.opciones ?? []).filter((h) => pj.conjuros.includes(h.id));
+    const cuenta = { trucos: conjuros.filter((h) => h.level === 0).length, conjuros: conjuros.filter((h) => h.level > 0).length };
+    const sinPoner = datos.caracteristicas.filter((c) => pj.caracteristicas.valores[c.siglas] == null).length;
+    const sinElegir = (id) => (eleccionesDelPaso[id] ?? []).reduce((t, e) => t + e.pendientes, 0);
+
+    // Qué falta en cada paso. Solo la clase, el nombre y las características impiden crearlo
+    const falta = {
+        clase: !clase ? 'Elige una clase.' : subclases.length && !subclase ? 'Elige una subclase.' : sinElegir('clase') ? `Te quedan ${sinElegir('clase')} elecciones.` : '',
+        raza: !raza ? 'Elige una raza.' : subrazas.length && !subraza ? 'Elige una subraza.' : sinElegir('raza') ? `Te quedan ${sinElegir('raza')} elecciones.` : '',
+        trasfondo: !trasfondo ? 'Elige un trasfondo.' : sinElegir('trasfondo') ? `Te quedan ${sinElegir('trasfondo')} elecciones.` : '',
+        caracteristicas: sinPoner ? `Faltan ${sinPoner} características.` : '',
+        conjuros: magia && ((magia.trucos ?? 0) > cuenta.trucos || (magia.conjuros ?? 0) > cuenta.conjuros) ? 'Puedes elegir más conjuros.' : '',
+        equipo: equipo.pendiente ? 'Falta elegir parte del equipo.' : '',
+        detalles: pj.name.trim() ? '' : 'Ponle un nombre.',
+    };
+    const impide = (!clase && falta.clase) || falta.caracteristicas || falta.detalles;
+    const pasos = PASOS.filter(([id]) => id !== 'conjuros' || magia);
+    const actual = pasos[Math.min(paso, pasos.length - 1)][0];
+
+    function ve(n) {
+        setPaso(n);
+        setError('');
+        window.scrollTo(0, 0);
+    }
+
+    const elige = (clave, elegido) => cambia({ elecciones: { ...pj.elecciones, [clave]: elegido } });
+
+    function alternaConjuro(id) {
+        cambia({ conjuros: pj.conjuros.includes(id) ? pj.conjuros.filter((c) => c !== id) : [...pj.conjuros, id] });
+    }
+
+    async function crea() {
+        setGuardando(true);
+        setError('');
+        const claves = elecciones.map((e) => e.clave);
+        const maxPreparados = ficha?.conjuros[0]?.max_preparados;
+        let preparados = 0;
+        try {
+            const res = await api.post('/characters', {
+                ...cuerpo,
+                elecciones: Object.fromEntries(Object.entries(pj.elecciones).filter(([clave]) => claves.includes(clave))),
+                name: pj.name.trim(), alignment: pj.alignment, image: pj.image || null, description: pj.description || null,
+                detalles: pj.detalles, monedas: { po: Math.floor(equipo.oro), pp: Math.floor((equipo.oro * 10) % 10), pc: Math.round((equipo.oro * 100) % 10) },
+                manual_codes: manuales, manual_code: clase.manual_code,
+                conjuros: conjuros.map((h) => ({ id: h.id, preparado: h.level === 0 || maxPreparados == null || preparados++ < maxPreparados })),
+            });
+            terminado.current = true;
+            localStorage.removeItem(claveBorrador);
+            navigate(`/Personaje/${res.data.id}`, { replace: true });
+        } catch (e) {
+            setError(primerError(e));
+            setGuardando(false);
+        }
+    }
+
+    function empiezaDeNuevo() {
+        setPj(VACIO);
+        ve(0);
+    }
+
     return (
-        <div className="flex flex-col gap-1">
-            <label className="text-xs text-stone-500 uppercase tracking-wider">{label}</label>
-            {children}
+        <Pagina ancho="max-w-3xl">
+            <header className="flex items-start justify-between gap-3">
+                <div>
+                    <p className="text-xs text-stone-500">Paso {paso + 1} de {pasos.length}</p>
+                    <h1 className="text-2xl font-bold text-stone-100">{pj.name.trim() || 'Nuevo aventurero'}</h1>
+                </div>
+                <button type="button" onClick={empiezaDeNuevo} className="text-xs text-stone-500 hover:text-stone-300 mt-1">Empezar de cero</button>
+            </header>
+
+            <nav aria-label="Pasos" className="flex flex-wrap gap-1.5">
+                {pasos.map(([id, nombre], i) => (
+                    <button key={id} type="button" onClick={() => ve(i)} aria-current={actual === id ? 'step' : undefined}
+                        className={`px-2.5 py-1.5 rounded border text-xs transition-colors ${actual === id ? 'border-amber-700 text-amber-500 bg-amber-950/20' : 'border-stone-800 text-stone-400 hover:border-stone-600'}`}>
+                        {id !== 'resumen' && <span aria-hidden="true" className={falta[id] ? 'text-stone-600' : 'text-emerald-500'}>{falta[id] ? '○ ' : '✓ '}</span>}
+                        {nombre}
+                    </button>
+                ))}
+            </nav>
+
+            {ficha && <Resumen ficha={ficha} alDia={alDia} />}
+
+            {actual === 'clase' && (
+                <>
+                    <Desplegable titulo="Manuales" detalle={`${manuales.length} de ${datos.manuales.length}`}>
+                        <div className="grid gap-1.5 min-[480px]:grid-cols-2 pt-1">
+                            {datos.manuales.map((m) => (
+                                <Opcion key={m.manual_code} tipo="checkbox" titulo={m.name} marcada={manuales.includes(m.manual_code)}
+                                    onChange={() => cambia({ manuales: manuales.includes(m.manual_code) ? manuales.filter((c) => c !== m.manual_code) : [...manuales, m.manual_code] })} />
+                            ))}
+                        </div>
+                    </Desplegable>
+                    <Galeria titulo="Clase" lista={deManuales(datos.clases)} elegido={clase} detalle={(c) => `d${c.hit_die}${c.lanzador ? ' · conjuros' : ''}`}
+                        onElige={(id) => cambia({ clase: id, subclase: null, conjuros: [], equipo: VACIO.equipo })} />
+                    {subclases.length > 0 && <Galeria titulo="Subclase" lista={subclases} elegido={subclase} onElige={(id) => cambia({ subclase: id })} />}
+                    {clase && subclases.length === 0 && clase.subclass_level > 1 && <p className="text-xs text-stone-500">La subclase se elige en el nivel {clase.subclass_level}, al subir de nivel.</p>}
+                </>
+            )}
+
+            {actual === 'raza' && (
+                <>
+                    <Galeria titulo="Raza" lista={deManuales(datos.razas)} elegido={raza} onElige={(id) => {
+                        const nuevas = deManuales(datos.razas.find((r) => r.id === id).subrazas);
+                        cambia({ raza: id, subraza: nuevas.length === 1 ? nuevas[0].id : null });
+                    }} />
+                    {subrazas.length > 0 && <Galeria titulo="Subraza" lista={subrazas} elegido={subraza} onElige={(id) => cambia({ subraza: id })} />}
+                </>
+            )}
+
+            {actual === 'trasfondo' && <Galeria titulo="Trasfondo" lista={deManuales(datos.trasfondos)} elegido={trasfondo} onElige={(id) => cambia({ trasfondo: id })} />}
+
+            {eleccionesDelPaso[actual]?.length > 0 && (
+                <Seccion titulo="Elecciones"><div className="space-y-5"><Elecciones lista={eleccionesDelPaso[actual]} onElige={elige} /></div></Seccion>
+            )}
+            {['raza', 'trasfondo'].includes(actual) && !clase && <Aviso>Elige antes una clase para ver aquí las elecciones y los números.</Aviso>}
+
+            {actual === 'caracteristicas' && (
+                <Seccion titulo="Características">
+                    <Caracteristicas lista={datos.caracteristicas} valor={pj.caracteristicas} final={ficha?.caracteristicas} onCambia={(caracteristicas) => cambia({ caracteristicas })} />
+                </Seccion>
+            )}
+
+            {actual === 'conjuros' && <Conjuros magia={magia} cuenta={cuenta} elegidos={pj.conjuros} maxPreparados={ficha?.conjuros[0]?.max_preparados} onAlterna={alternaConjuro} />}
+
+            {actual === 'equipo' && (!clase ? <Aviso>El equipo depende de la clase. Elígela primero.</Aviso>
+                : <Equipo objetos={deManuales(datos.objetos)} clase={clase} trasfondo={trasfondo} valor={pj.equipo} equipo={equipo} onCambia={(campos) => cambia({ equipo: { ...pj.equipo, ...campos } })} />)}
+
+            {actual === 'detalles' && <DetallesForm datos={pj} onCambia={cambia} />}
+
+            {actual === 'resumen' && (
+                <Seccion titulo="Resumen">
+                    <div className={`${cajaCls} p-3 text-sm space-y-1`}>
+                        <Linea nombre="Clase" valor={[clase?.name, subclase?.name].filter(Boolean).join(', ')} />
+                        <Linea nombre="Raza" valor={[raza?.name, subraza?.name].filter(Boolean).join(', ')} />
+                        <Linea nombre="Trasfondo" valor={trasfondo?.name} />
+                        <Linea nombre="Habilidades" valor={ficha && Object.values(ficha.habilidades).filter((h) => h.grado).map((h) => h.nombre).join(', ')} />
+                        <Linea nombre="Idiomas" valor={ficha?.idiomas.join(', ')} />
+                        {magia && <Linea nombre="Conjuros" valor={conjuros.map((h) => h.name).join(', ')} />}
+                        <Linea nombre="Equipo" valor={equipo.lista.map((o) => `${o.nombre}${o.cantidad > 1 ? ` ×${o.cantidad}` : ''}`).join(', ')} />
+                        <Linea nombre="Dinero" valor={`${Math.round(equipo.oro * 100) / 100} po`} />
+                    </div>
+                    {pasos.some(([id]) => falta[id]) && (
+                        <Aviso>
+                            <p>Queda algo por elegir. Lo que falte de elecciones, conjuros o equipo lo puedes completar después en la ficha.</p>
+                            <ul className="mt-1 list-disc pl-4">
+                                {pasos.map(([id, nombre], i) => falta[id] && <li key={id}><button type="button" className="underline" onClick={() => ve(i)}>{nombre}</button>: {falta[id]}</li>)}
+                            </ul>
+                        </Aviso>
+                    )}
+                    <p className="text-xs text-stone-500">El personaje se crea en el nivel 1. Si empezáis más arriba, súbelo nivel a nivel desde su ficha.</p>
+                </Seccion>
+            )}
+
+            {error && <Aviso tono="error">{error}</Aviso>}
+            <div className="flex justify-between gap-3">
+                <button type="button" disabled={paso === 0} onClick={() => ve(paso - 1)} className={botonCls}>Anterior</button>
+                {actual === 'resumen'
+                    ? <button type="button" disabled={Boolean(impide) || guardando || !alDia} onClick={crea} className={botonPrincipalCls}>{guardando ? 'Creando…' : 'Crear personaje'}</button>
+                    : <button type="button" onClick={() => ve(paso + 1)} className={botonPrincipalCls}>Siguiente</button>}
+            </div>
+        </Pagina>
+    );
+}
+
+/**
+ * Pasa lo elegido a objetos con cantidad y deja puestos la armadura, el escudo y la primera arma.
+ */
+function equipoElegido(objetos, clase, trasfondo, { modo, grupos, oro, comprado }) {
+    const cantidades = new Map();
+    const suma = (objeto, n) => objeto && cantidades.set(objeto, (cantidades.get(objeto) ?? 0) + n);
+    const busca = (nombre, manual) => objetos.find((o) => o.name === nombre && o.manual_code === manual) ?? objetos.find((o) => o.name === nombre);
+    let dinero = 0;
+    let pendiente = false;
+
+    if (modo === 'clase') {
+        clase.equipo.forEach((alternativas, i) => {
+            const eleccion = alternativas[alternativas.length === 1 ? 0 : grupos[i]];
+            if (!eleccion) pendiente = true;
+            Object.entries(eleccion ?? {}).forEach(([nombre, n]) => suma(busca(nombre, clase.manual_code), n));
+        });
+        Object.entries(trasfondo?.datos?.equipo ?? {}).forEach(([nombre, n]) => suma(busca(nombre, trasfondo.manual_code), n));
+        dinero = trasfondo?.datos?.oro ?? 0;
+    } else {
+        dinero = oro ?? 0;
+        pendiente = oro === null;
+        Object.entries(comprado).forEach(([id, n]) => {
+            const objeto = objetos.find((o) => o.id === Number(id));
+            suma(objeto, n);
+            dinero -= (objeto?.value ?? 0) * n;
+        });
+    }
+
+    const lista = [...cantidades].map(([o, cantidad]) => ({ id: o.id, nombre: o.name, cantidad, datos: o.datos }));
+    const armadura = lista.find((o) => o.datos?.armadura && o.datos.armadura !== 'escudo');
+    const arma = lista.find((o) => o.datos?.dano);
+    const escudo = !arma?.datos.propiedades?.includes('A dos manos') && lista.find((o) => o.datos?.armadura === 'escudo');
+
+    return {
+        lista: lista.map((o) => ({ id: o.id, nombre: o.nombre, cantidad: o.cantidad, equipado: [armadura?.id, arma?.id, escudo?.id].includes(o.id) })),
+        oro: Math.max(0, Math.round(dinero * 100) / 100), pendiente,
+    };
+}
+
+function Resumen({ ficha, alDia }) {
+    return (
+        <div className={`grid grid-cols-3 sm:grid-cols-6 gap-1.5 transition-opacity ${alDia ? '' : 'opacity-60'}`} aria-live="polite">
+            <Dato nombre="PG" valor={ficha.hp_max} />
+            <Dato nombre="CA" valor={ficha.ca.total} />
+            <Dato nombre="Iniciativa" valor={conSigno(ficha.iniciativa)} />
+            <Dato nombre="Velocidad" valor={ficha.velocidad} />
+            <Dato nombre="Percepción" valor={ficha.percepcion_pasiva} />
+            {ficha.conjuros[0] ? <Dato nombre="CD conjuros" valor={ficha.conjuros[0].cd} /> : <Dato nombre="Competencia" valor={conSigno(ficha.competencia)} />}
         </div>
     );
 }
- 
-const inputCls = "bg-stone-900 border border-stone-700 rounded px-3 py-2 text-sm text-stone-100 outline-none focus:border-amber-600 transition-colors";
-const selectCls = `${inputCls} cursor-pointer`;
- 
-export default function CreateCharacter() {
-    const { user }  = useAuth();
-    const navigate  = useNavigate();
- 
-    const [name,        setName]        = useState('');
-    const [description, setDescription] = useState('');
-    const [alignment,   setAlignment]   = useState('');
-    const [image,       setImage]       = useState('');
-    const [race,        setRace]        = useState('');
-    const [subrace,     setSubrace]     = useState('');
-    const [background,  setBackground]  = useState('');
-    const [clas,        setClas]        = useState('');
-    const [subclass,    setSubclass]    = useState('');
-    const [manual,      setManual]      = useState('');
- 
-    const [races,       setRaces]       = useState([]);
-    const [subraces,    setSubraces]    = useState([]);
-    const [backgrounds, setBackgrounds] = useState([]);
-    const [classes,     setClasses]     = useState([]);
-    const [subclasses,  setSubclasses]  = useState([]);
-    const [manuals,     setManuals]     = useState([]);
- 
-    const [hpMax,     setHpMax]     = useState(1);
-    const [hpCurrent, setHpCurrent] = useState(1);
- 
-    const [statsOptions, setStatsOptions] = useState([]);
-    const [statValues,   setStatValues]   = useState({});
-    const [loadingOptions, setLoadingOptions] = useState(true);
- 
-    const level = 1;
-    const xp    = 0;
- 
-    useEffect(() => {
-        if (!clas || !classes.length) return;
-        const selectedClass = classes.find(c => c.id == clas);
-        if (!selectedClass) return;
-        const conMod = Math.floor(((statValues[3] ?? 10) - 10) / 2);
-        const hp = Math.max(1, selectedClass.hit_die + conMod);
-        setHpMax(hp);
-        setHpCurrent(hp);
-    }, [clas, classes, statValues]);
- 
-    useEffect(() => {
-        async function loadOptions() {
-            try {
-                const [optionsRes, statsRes] = await Promise.all([
-                    api.get('/form-options'),
-                    api.get('/stats'),
-                ]);
-                setRaces(optionsRes.data.races);
-                setBackgrounds(optionsRes.data.backgrounds);
-                setClasses(optionsRes.data.classes);
-                setManuals(optionsRes.data.manuals);
-                setStatsOptions(statsRes.data);
-                const init = {};
-                statsRes.data.forEach(s => { init[s.id] = 10; });
-                setStatValues(init);
-            } catch (e) {
-                console.error('Error cargando opciones:', e);
-            } finally {
-                setLoadingOptions(false);
-            }
-        }
-        loadOptions();
-    }, []);
- 
-    useEffect(() => {
-        if (!race) { setSubraces([]); setSubrace(''); return; }
-        api.get('/subraces')
-            .then(res => setSubraces(res.data.filter(s => s.race_id == race)))
-            .catch(() => setSubraces([]));
-        setSubrace('');
-    }, [race]);
- 
-    useEffect(() => {
-        if (!clas) { setSubclasses([]); setSubclass(''); return; }
-        api.get('/subclasses')
-            .then(res => setSubclasses(res.data.filter(s => s.class_id == clas)))
-            .catch(() => setSubclasses([]));
-        setSubclass('');
-    }, [clas]);
- 
-    async function guardaPersonaje(e) {
-        e.preventDefault();
-        try {
-            await api.post('/characters', {
-                name, description, alignment, image,
-                user_id: user.id,
-                race_id: race || null,
-                subrace_id: subrace || null,
-                background_id: background || null,
-                clase_id: clas || null,
-                subclass_id: subclass || null,
-                manual_code: manual || null,
-                level, experience: xp,
-                hp_max: parseInt(hpMax),
-                hp_current: parseInt(hpCurrent),
-                hp_temp: 0,
-                stats: Object.entries(statValues).map(([id, value]) => ({
-                    id: parseInt(id), value: parseInt(value)
-                })),
-            });
-            navigate('/dashboard');
-        } catch (e) {
-            console.error('Error al guardar el personaje:', e.response?.data);
-        }
-    }
-    const calcMod = (v) => { const m = Math.floor((v - 10) / 2); return m >= 0 ? `+${m}` : `${m}`; };
-    if (loadingOptions) return (
-        <div className="min-h-screen bg-stone-950 flex flex-col items-center justify-center gap-3">
-            <div className="w-8 h-8 border-2 border-stone-600 border-t-amber-500 rounded-full animate-spin" />
-            <p className="text-stone-500 text-sm">Cargando opciones…</p>
-        </div>
-    );
+
+// Lista de opciones con la descripción y los rasgos de la elegida
+function Galeria({ titulo, lista, elegido, detalle, onElige }) {
     return (
-        <div className="min-h-screen bg-stone-950 text-stone-200">
-            <Navbar />
-            <div className="max-w-2xl mx-auto px-4 py-8">
-                <div className="mb-6">
-                    <p className="text-xs text-stone-500 uppercase tracking-widest mb-1">Creación</p>
-                    <h1 className="text-2xl font-bold text-stone-100">Nuevo Aventurero</h1>
-                </div>
-                <form onSubmit={guardaPersonaje} className="space-y-6">
-                    {/* Básicos */}
-                    <section className="space-y-4">
-                        <p className="text-xs text-stone-500 uppercase tracking-widest border-b border-stone-800 pb-1">General</p>
-                        <Field label="Manual">
-                            <select value={manual} onChange={e => setManual(e.target.value)} className={selectCls}>
-                                <option value="">— Selecciona manual —</option>
-                                {manuals.map(m => <option key={m.manual_code} value={m.manual_code}>{m.manual_code} — {m.name}</option>)}
-                            </select>
-                        </Field>
-                        <Field label="Nombre *">
-                            <input type="text" value={name} onChange={e => setName(e.target.value)} placeholder="Varis Thornwood" required className={inputCls} />
-                        </Field>
-                        <Field label="Descripción">
-                            <textarea value={description} onChange={e => setDescription(e.target.value)} placeholder="Un breve trasfondo del personaje…" rows={3} className={`${inputCls} resize-none`} />
-                        </Field>
-                        <div className="grid grid-cols-2 gap-4">
-                            <Field label="Alineamiento">
-                                <select value={alignment} onChange={e => setAlignment(e.target.value)} className={selectCls}>
-                                    <option value="">— Alineamiento —</option>
-                                    {ALIGNMENTS.map(a => <option key={a} value={a}>{a}</option>)}
-                                </select>
-                            </Field>
-                            <Field label="URL de imagen">
-                                <input type="url" value={image} onChange={e => setImage(e.target.value)} placeholder="https://…" className={inputCls} />
-                            </Field>
-                        </div>
-                    </section>
-                    {/* Raza / Clase */}
-                    <section className="space-y-4">
-                        <p className="text-xs text-stone-500 uppercase tracking-widest border-b border-stone-800 pb-1">Raza y Clase</p>
-                        <div className="grid grid-cols-2 gap-4">
-                            <Field label="Raza">
-                                <select value={race} onChange={e => setRace(e.target.value)} className={selectCls}>
-                                    <option value="">— Raza —</option>
-                                    {races.map(r => <option key={r.id} value={r.id}>{r.name}</option>)}
-                                </select>
-                            </Field>
-                            <Field label="Subraza">
-                                <select value={subrace} onChange={e => setSubrace(e.target.value)} disabled={!race} className={`${selectCls} disabled:opacity-40`}>
-                                    <option value="">— Subraza —</option>
-                                    {subraces.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
-                                </select>
-                            </Field>
-                            <Field label="Clase">
-                                <select value={clas} onChange={e => setClas(e.target.value)} className={selectCls}>
-                                    <option value="">— Clase —</option>
-                                    {classes.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
-                                </select>
-                            </Field>
-                            <Field label="Subclase">
-                                <select value={subclass} onChange={e => setSubclass(e.target.value)} disabled={!clas} className={`${selectCls} disabled:opacity-40`}>
-                                    <option value="">— Subclase —</option>
-                                    {subclasses.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
-                                </select>
-                            </Field>
-                        </div>
-                        <Field label="Trasfondo">
-                            <select value={background} onChange={e => setBackground(e.target.value)} className={selectCls}>
-                                <option value="">— Trasfondo —</option>
-                                {backgrounds.map(b => <option key={b.id} value={b.id}>{b.name}</option>)}
-                            </select>
-                        </Field>
-                    </section>
-                    {/* Stats */}
-                    <section className="space-y-4">
-                        <p className="text-xs text-stone-500 uppercase tracking-widest border-b border-stone-800 pb-1">Estadísticas</p>
-                        <div className="grid grid-cols-3 gap-3">
-                            {statsOptions.map(stat => (
-                                <div key={stat.id} className="bg-stone-900 border border-stone-700 rounded-lg p-3 text-center">
-                                    <p className="text-[10px] text-stone-500 uppercase tracking-wider mb-1">{stat.name}</p>
-                                    <input
-                                        type="number" min={1} max={99}
-                                        value={statValues[stat.id] ?? 10}
-                                        onChange={e => setStatValues(prev => ({ ...prev, [stat.id]: parseInt(e.target.value) || 1 }))}
-                                        className="w-full bg-transparent text-center text-xl font-bold text-stone-100 outline-none border-b border-stone-700 focus:border-amber-600 transition-colors"
-                                    />
-                                    <p className="text-xs text-amber-500 mt-1">{calcMod(statValues[stat.id] ?? 10)}</p>
-                                </div>
-                            ))}
-                        </div>
-                    </section>
-                    {/* HP */}
-                    <section className="space-y-4">
-                        <p className="text-xs text-stone-500 uppercase tracking-widest border-b border-stone-800 pb-1">Hit Points</p>
-                        <div className="bg-stone-900 border border-stone-700 rounded-lg px-4 py-3 flex justify-between items-center">
-                            <span className="text-sm text-stone-400">HP Máximo <span className="text-stone-600 text-xs">(calculado por clase y CON)</span></span>
-                            <span className="font-bold text-2xl text-amber-500">{hpMax}</span>
-                        </div>
-                    </section>
-                    {/* Submit */}
-                    <button type="submit"
-                        className="w-full py-2.5 border border-amber-700 text-amber-600 rounded-lg text-sm font-medium hover:bg-amber-700 hover:text-black transition-colors">
-                        Crear personaje
-                    </button>
-                </form>
+        <Seccion titulo={titulo}>
+            {lista.length === 0 && <p className="text-sm text-stone-400">Los manuales marcados no traen nada aquí. Puedes marcar otros en el paso Clase.</p>}
+            <div className="grid grid-cols-1 min-[420px]:grid-cols-2 sm:grid-cols-3 gap-1.5">
+                {lista.map((o) => (
+                    <Opcion key={o.id} tipo="radio" name={titulo} marcada={elegido?.id === o.id} titulo={o.name} detalle={detalle?.(o)} onChange={() => onElige(o.id)} />
+                ))}
             </div>
-        </div>
+            {elegido && (
+                <div className="space-y-1.5 pt-1">
+                    <p className="text-sm text-stone-400 leading-relaxed">{elegido.description}</p>
+                    {(elegido.rasgos ?? []).map((r) => <Desplegable key={r.id} titulo={r.name}>{r.description}</Desplegable>)}
+                </div>
+            )}
+        </Seccion>
     );
+}
+
+function Conjuros({ magia, cuenta, elegidos, maxPreparados, onAlterna }) {
+    const [texto, setTexto] = useState('');
+    const visibles = magia.opciones.filter((h) => normaliza(h.name).includes(normaliza(texto)));
+    const limite = { trucos: magia.trucos, conjuros: magia.conjuros };
+
+    return (
+        <Seccion titulo="Conjuros">
+            <p className="text-sm text-stone-400">
+                Trucos: {cuenta.trucos}{limite.trucos !== null && ` de ${limite.trucos}`}. Conjuros de nivel 1: {cuenta.conjuros}{limite.conjuros !== null && ` de ${limite.conjuros}`}.
+                {maxPreparados != null && ` Puedes preparar ${maxPreparados} a la vez: se preparan los primeros que elijas y se cambian en la ficha.`}
+            </p>
+            <input type="search" aria-label="Buscar un conjuro" placeholder="Buscar un conjuro" value={texto} onChange={(e) => setTexto(e.target.value)} className={inputCls} />
+            {[0, 1].map((nivel) => {
+                const lista = visibles.filter((h) => h.level === nivel);
+                const maximo = nivel === 0 ? limite.trucos : limite.conjuros;
+                const lleno = maximo !== null && (nivel === 0 ? cuenta.trucos : cuenta.conjuros) >= maximo;
+                return lista.length > 0 && (
+                    <div key={nivel} className="space-y-1.5">
+                        <h3 className="text-sm text-stone-300 pt-2">{nivelDeConjuro(nivel)}</h3>
+                        {lista.map((h) => {
+                            const marcada = elegidos.includes(h.id);
+                            return <Opcion key={h.id} tipo="checkbox" marcada={marcada} disabled={!marcada && lleno} onChange={() => onAlterna(h.id)} titulo={h.name} detalle={h.school} descripcion={h.description} />;
+                        })}
+                    </div>
+                );
+            })}
+        </Seccion>
+    );
+}
+
+function Equipo({ objetos, clase, trasfondo, valor, equipo, onCambia }) {
+    const enTienda = objetos.filter((o) => o.rarity === 'Common' && o.value != null);
+    const describe = (alternativa) => Object.entries(alternativa).map(([nombre, n]) => (n > 1 ? `${nombre} ×${n}` : nombre)).join(' + ');
+    const pon = (objeto, n) => {
+        const comprado = { ...valor.comprado, [objeto.id]: (valor.comprado[objeto.id] ?? 0) + n };
+        if (comprado[objeto.id] <= 0) delete comprado[objeto.id];
+        onCambia({ comprado });
+    };
+
+    return (
+        <Seccion titulo="Equipo inicial">
+            <div className="grid min-[480px]:grid-cols-2 gap-1.5">
+                <Opcion tipo="radio" name="modo" marcada={valor.modo === 'clase'} onChange={() => onCambia({ modo: 'clase' })} titulo="Equipo de la clase y el trasfondo" />
+                <Opcion tipo="radio" name="modo" marcada={valor.modo === 'oro'} onChange={() => onCambia({ modo: 'oro' })} titulo="Dinero para comprar" detalle={clase.oro ? `${clase.oro.replace('x', ' × ')} po` : ''} />
+            </div>
+
+            {valor.modo === 'clase' ? (
+                <>
+                    {clase.equipo.length === 0 && <p className="text-sm text-stone-400">Esta clase no trae equipo definido. Puedes comprarlo con dinero o añadirlo en la ficha.</p>}
+                    {clase.equipo.map((alternativas, i) => (alternativas.length === 1
+                        ? <p key={i} className={`${cajaCls} px-3 py-2 text-sm text-stone-300`}>Siempre: {describe(alternativas[0])}</p>
+                        : (
+                            <fieldset key={i} className="space-y-1.5">
+                                <legend className="text-sm text-stone-300 mb-1.5">Elige una opción</legend>
+                                <div className="grid min-[480px]:grid-cols-2 gap-1.5">
+                                    {alternativas.map((a, j) => (
+                                        <Opcion key={j} tipo="radio" name={`grupo-${i}`} marcada={valor.grupos[i] === j} titulo={describe(a)} onChange={() => onCambia({ grupos: { ...valor.grupos, [i]: j } })} />
+                                    ))}
+                                </div>
+                            </fieldset>
+                        )))}
+                    {trasfondo?.datos && <p className={`${cajaCls} px-3 py-2 text-sm text-stone-300`}>Del trasfondo: {describe(trasfondo.datos.equipo ?? {})} y {trasfondo.datos.oro ?? 0} po</p>}
+                </>
+            ) : (
+                <>
+                    <div className="flex items-end gap-2">
+                        <Campo etiqueta="Dinero inicial (po)">
+                            <input type="number" min={0} value={valor.oro ?? ''} onChange={(e) => onCambia({ oro: e.target.value === '' ? null : Math.max(0, Number(e.target.value)) })} className={inputCls} />
+                        </Campo>
+                        {clase.oro && <button type="button" className={botonCls} onClick={() => onCambia({ oro: tiraFormula(clase.oro).total, comprado: {} })}>Tirar {clase.oro.replace('x', ' × ')}</button>}
+                    </div>
+                    {valor.oro !== null && (
+                        <>
+                            <p className="text-sm text-stone-400">Te quedan <span className="font-bold text-amber-500">{equipo.oro} po</span>.</p>
+                            {equipo.lista.length > 0 && (
+                                <ul className="flex flex-wrap gap-1.5">
+                                    {equipo.lista.map((o) => (
+                                        <li key={o.id}><button type="button" onClick={() => pon(o, -1)} aria-label={`Quitar ${o.nombre}`} className={botonCls}>{o.nombre} ×{o.cantidad} <span aria-hidden="true">✕</span></button></li>
+                                    ))}
+                                </ul>
+                            )}
+                            <BuscadorObjetos objetos={enTienda} accion="Comprar" dinero={equipo.oro} onElige={(o) => pon(o, 1)} />
+                        </>
+                    )}
+                </>
+            )}
+        </Seccion>
+    );
+}
+
+function Linea({ nombre, valor }) {
+    return <p><span className="text-stone-500">{nombre}: </span><span className="text-stone-200">{valor || 'sin elegir'}</span></p>;
 }

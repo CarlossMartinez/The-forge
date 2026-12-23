@@ -15,8 +15,11 @@ class Passive extends Model
         'name',
         'description',
         'manual_code',
+        'modificadores',
     ];
     protected $hidden = ['created_at', 'updated_at'];
+
+    protected $casts = ['modificadores' => 'array'];
 
     public function manual()
     {
@@ -29,19 +32,19 @@ class Passive extends Model
     }
 
     public function races(){
-        return $this->belongsToMany(Race::class, 'passive_race');
+        return $this->belongsToMany(Race::class, 'race_passive');
     }
 
     public function subraces(){
-        return $this->belongsToMany(Subrace::class, 'passive_subrace');
+        return $this->belongsToMany(Subrace::class, 'subrace_passive')->withPivot('level_required');
     }
 
     public function classes(){
-        return $this->belongsToMany(Clase::class, 'passive_clase')->withPivot('level_required');
+        return $this->belongsToMany(Clase::class, 'clase_passive')->withPivot('level_required');
     }   
 
     public function subclasses(){
-        return $this->belongsToMany(Subclass::class, 'passive_subclass')->withPivot('level_required');
+        return $this->belongsToMany(Subclass::class, 'subclass_passive')->withPivot('level_required');
     }
 
 }

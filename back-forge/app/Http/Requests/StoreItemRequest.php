@@ -2,6 +2,8 @@
 
 namespace App\Http\Requests;
 
+use App\Models\Item;
+use App\Rules\ModificadoresValidos;
 use Illuminate\Foundation\Http\FormRequest;
 
 class StoreItemRequest extends FormRequest
@@ -21,6 +23,8 @@ class StoreItemRequest extends FormRequest
             'weight'      => 'nullable|numeric|min:0',
             'value'       => 'nullable|numeric|min:0',
             'manual_code' => 'required|string|exists:manuals,manual_code',
+            'modificadores' => ['nullable', 'array', new ModificadoresValidos()],
+            ...Item::REGLAS_DATOS,
         ];
     }
 }

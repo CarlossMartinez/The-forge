@@ -19,6 +19,8 @@ export const API = {
         ME: '/user',
         LOGOUT: '/logout',
     },
+    // Clases de mis manuales y de los activos de otros (para el select de subclases)
+    CLASES_USABLES: '/Compedium/clases/usables',
     // * Cada sección del manual tiene el mismo CRUD: GET, POST, PUT /{id}, DELETE /{id}
     SECTIONS : {
         spells: '/Compedium/spells',

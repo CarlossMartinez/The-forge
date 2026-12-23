@@ -15,8 +15,12 @@ class Background extends Model
         'name',
         'description',
         'manual_code',
+        'modificadores',
+        'datos',
     ];
     protected $hidden = ['created_at', 'updated_at'];
+
+    protected $casts = ['modificadores' => 'array', 'datos' => 'array'];
 
     public function manual()
     {
@@ -30,6 +34,6 @@ class Background extends Model
 
     public function proeficiencies()
     {
-        return $this->belongsToMany(Proeficiencie::class, 'background_proficiencie');
+        return $this->belongsToMany(Proeficiencie::class, 'background_proeficiencie', 'background_id', 'proeficiencie_id');
     }
 }

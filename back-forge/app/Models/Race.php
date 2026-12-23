@@ -2,10 +2,13 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\ConRasgos;
 use Illuminate\Database\Eloquent\Model;
 
 class Race extends Model
 {
+    use ConRasgos;
+
     /**
      * The attributes that are mass assignable.
      *
@@ -15,6 +18,7 @@ class Race extends Model
         'name',
         'description',
         'manual_code',
+        'modificadores',
     ];
 
     public function manual()
@@ -22,6 +26,8 @@ class Race extends Model
         return $this->belongsTo(Manual::class);
     }
     protected $hidden = ['created_at', 'updated_at'];
+
+    protected $casts = ['modificadores' => 'array'];
 
     public function character()
     {

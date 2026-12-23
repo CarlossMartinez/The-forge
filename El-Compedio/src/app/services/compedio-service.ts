@@ -2,9 +2,11 @@ import { Injectable} from '@angular/core';
 import{HttpClient} from '@angular/common/http';
 import { Observable, map } from 'rxjs';
 import { Manual, ManualPayload } from '../models/manual-interface';
+import { Clase } from '../models/clase-interface';
 import { environment } from '../../environments/environment';
 import { API } from '../shared/API/api';
 import { ManualFull } from '../models/manualFull-interface';
+import { ClaseUsable } from '../models/clase-interface';
 import { ManualSection } from '../shared/constantes/manualSection';
 
 // ? Las tablas de las secciones solo tienen en común el id, el resto lo define seccionesConfig
@@ -73,6 +75,10 @@ export class CompedioService {
     // ================== SECCIONES (clases, razas, subrazas...) ==================
     // * Todas comparten el mismo CRUD, así que con la key de la sección saco la ruta de API.SECTIONS
 
+    obtenerClasesUsables(manual_code : string) : Observable<ClaseUsable[]> {
+        return this.http.get<ClaseUsable[]>(this.url(API.CLASES_USABLES), { params: { manual_code } });
+    }
+
     crearElemento(seccion : ManualSection, datos : Record<string, unknown>) : Observable<unknown> {
         return this.http.post(this.url(API.SECTIONS[seccion]), datos);
     }
@@ -83,5 +89,10 @@ export class CompedioService {
 
     eliminarElemento(seccion : ManualSection, id : number) : Observable<unknown> {
         return this.http.delete(this.url(`${API.SECTIONS[seccion]}/${id}`));
+    }
+
+    // Todas las clases de todos los manuales, sin necesidad de sesión
+    obtenerClases() : Observable<Clase[]> {
+        return this.http.get<Clase[]>(this.url(API.SECTIONS.classes));
     }
 }

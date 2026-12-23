@@ -64,4 +64,7 @@ export const normaliza = (texto) => (texto ?? '').normalize('NFD').replace(/[\u0
 
 export const nivelDeConjuro = (nivel) => (nivel === 0 ? 'Truco' : `Nivel ${nivel}`);
 
+// Con qué clase va cada conjuro del personaje y si puede lanzarlo ya: { [id]: { clase_id, tipo, listo } }
+export const grimorioDe = (pj) => Object.fromEntries(pj.ficha.grimorio.map((g) => [g.id, g]));
+
 export const nombreClases = (pj) => (pj.clases ?? []).map((c) => `${c.name} ${c.level ?? ''}`.trim()).join(' / ');

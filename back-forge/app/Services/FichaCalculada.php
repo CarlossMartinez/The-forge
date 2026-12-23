@@ -47,6 +47,7 @@ class FichaCalculada
         $habilidades = $this->habilidades();
         $ca = $this->ca();
         $conjuros = $this->conjuros();
+        $grimorio = $this->grimorio($conjuros);
 
         return [
             'competencia'     => $this->competencia,
@@ -63,6 +64,7 @@ class FichaCalculada
             'ataques'         => $this->ataques(),
             'conjuros'        => $conjuros,
             'hechizos'        => $this->hechizos($conjuros),
+            'grimorio'        => $grimorio,
             'recursos'        => $this->recursos(),
             'competencias'    => $this->textos('competencia'),
             'idiomas'         => $this->textos('idioma'),
@@ -518,7 +520,9 @@ class FichaCalculada
             $reglas = $porSubclase ? $subclase->progression : $clase->reglas();
             $siglas = Dnd5e::siglas($reglas['ability'] ?? $clase->spellcasting_ability ?? 'INT');
             $nivel = (int) $clase->pivot->level;
-            $prepara = ($reglas['spell_mode'] ?? 'prepared') !== 'known';
+            $modo = $reglas['spell_mode'] ?? 'prepared';
+            $prepara = $modo !== 'known';
+            $tabla = fn (string $cual) => isset($reglas[$cual]) ? (int) Dnd5e::escalon($reglas[$cual], $nivel) : null;
             $bono = $this->competencia + $this->mod($siglas) + $this->suma('conjuros');
 
             $resultado[] = [
@@ -530,12 +534,93 @@ class FichaCalculada
                 'caracteristica' => $siglas,
                 'cd'             => 8 + $bono,
                 'ataque'         => $bono,
+                'modo'           => $modo,
+                'nivel_maximo'   => Dnd5e::nivelMaximoDeConjuro($tipo, $nivel),
                 'prepara'        => $prepara,
-                'max_preparados' => $prepara ? max(1, $this->mod($siglas) + ($tipo === 'full' ? $nivel : intdiv($nivel, 2))) : null,
+                // Lo que lleva de cada cosa lo cuenta grimorio(). Un máximo null es "sin límite"
+                'preparados'     => 0,
+                'max_preparados' => $prepara ? Dnd5e::preparados($tipo, $nivel, $this->mod($siglas)) : null,
+                'conocidos'      => 0,
+                'max_conocidos'  => $prepara ? null : $tabla('spells'),
+                'trucos'         => 0,
+                'max_trucos'     => $tabla('cantrips'),
             ];
         }
 
         return $resultado;
+    }
+
+    /**
+     * ? Con qué clase va cada conjuro y si se puede lanzar ya. Cada clase tiene su propio límite, así que aquí se cuentan.
+     * ? tipo: truco, conocido, preparable, siempre (los da la subclase y no cuentan) o aparte (de un rasgo, una dote
+     * ? o un objeto: no está en la lista de ninguna de sus clases y tampoco cuenta).
+     *
+     * @return array<array{id: int, clase_id: ?int, tipo: string, listo: bool}>
+     */
+    private function grimorio(array &$lanzadores): array
+    {
+        $candidatas = function (Spell $s) use ($lanzadores) {
+            $suyas = array_filter($lanzadores, fn ($l) => $this->esDeSuLista($s, $l));
+
+            // Cada clase prepara conjuros de los niveles que alcanza ella sola
+            return array_keys(array_filter($suyas, fn ($l) => (int) $s->level <= $l['nivel_maximo']) ?: $suyas);
+        };
+        // Los que solo pueden ir con una clase se colocan antes; el resto, donde quede sitio
+        $conjuros = $this->pj->spells->map(fn (Spell $s) => [$s, $candidatas($s)])
+            ->sortBy(fn ($par) => [count($par[1]), $par[0]->id])->values();
+
+        $resultado = [];
+        foreach ($conjuros as [$s, $claves]) {
+            $preparado = (bool) $s->pivot->is_prepared;
+            $con = fn (?int $i, string $tipo, bool $listo = true) => [
+                'id' => $s->id, 'clase_id' => $i === null ? null : $lanzadores[$i]['clase_id'], 'tipo' => $tipo, 'listo' => $listo,
+            ];
+            // La clase a la que más sitio le queda para esto
+            $conSitio = fn (array $entre, string $que) => collect($entre)
+                ->sortByDesc(fn ($i) => ($lanzadores[$i]["max_$que"] ?? PHP_INT_MAX) - $lanzadores[$i][$que])->first();
+
+            if (!$claves) {
+                $resultado[] = $con(null, (int) $s->level === 0 ? 'truco' : 'aparte');
+                continue;
+            }
+            if ((int) $s->level === 0) {
+                $i = $conSitio($claves, 'trucos');
+                $lanzadores[$i]['trucos']++;
+                $resultado[] = $con($i, 'truco');
+                continue;
+            }
+            $siempre = collect($claves)->first(fn ($i) => $this->esSiemprePreparado($s, $lanzadores[$i]));
+            if ($siempre !== null) {
+                $resultado[] = $con($siempre, 'siempre');
+                continue;
+            }
+            $preparan = array_filter($claves, fn ($i) => $lanzadores[$i]['prepara']);
+            $conoce = $conSitio(array_diff($claves, $preparan), 'conocidos');
+            $lleno = $conoce !== null && $lanzadores[$conoce]['max_conocidos'] !== null
+                && $lanzadores[$conoce]['conocidos'] >= $lanzadores[$conoce]['max_conocidos'];
+            if ($conoce !== null && (!$preparan || !$lleno)) {
+                $lanzadores[$conoce]['conocidos']++;
+                $resultado[] = $con($conoce, 'conocido');
+                continue;
+            }
+            $i = $conSitio($preparan, 'preparados');
+            $lanzadores[$i]['preparados'] += $preparado ? 1 : 0;
+            $resultado[] = $con($i, 'preparable', $preparado);
+        }
+
+        return $resultado;
+    }
+
+    private function esDeSuLista(Spell $s, array $lanzador): bool
+    {
+        return $s->classes->contains('id', $lanzador['lista_id'])
+            || ($lanzador['subclase_id'] && $s->subclasses->contains('id', $lanzador['subclase_id']));
+    }
+
+    // Los de dominio o de juramento. En las demás clases los de la subclase solo amplían la lista
+    private function esSiemprePreparado(Spell $s, array $lanzador): bool
+    {
+        return $lanzador['modo'] === 'prepared' && $lanzador['subclase_id'] && $s->subclasses->contains('id', $lanzador['subclase_id']);
     }
 
     /**
@@ -579,8 +664,7 @@ class FichaCalculada
     // La clase que lo tiene en su lista; si son varias o ninguna, la de mejor bono
     private function lanzadorDe(Spell $s, array $lanzadores): array
     {
-        $propios = array_filter($lanzadores, fn ($l) => $s->classes->contains('id', $l['lista_id'])
-            || ($l['subclase_id'] && $s->subclasses->contains('id', $l['subclase_id'])));
+        $propios = array_filter($lanzadores, fn ($l) => $this->esDeSuLista($s, $l));
         $mejor = collect($propios ?: $lanzadores)->sortByDesc('ataque')->first();
         if ($mejor) {
             return $mejor;

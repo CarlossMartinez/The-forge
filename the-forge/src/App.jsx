@@ -39,6 +39,8 @@ export default function App() {
                         <Route path="/Personaje/:id/imprimir" element={<ImprimirFicha />} />
                     </Route>
 
+                    {/* Una dirección que no existe no se queda en blanco */}
+                    <Route path="*" element={<Navigate to="/dashboard" replace />} />
                     <Route path="/" element={<Navigate to="/dashboard" replace />} />
                 </Routes>
             </AuthProvider>

@@ -1,31 +1,33 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import api from '../api';
 import CharacterGrid from '../components/Characters/CharacterGrid';
-import { Pagina, Seccion } from '../components/ui';
-import { cajaCls, enlacePrincipalCls } from '../utiles';
+import { Aviso, Pagina, Seccion } from '../components/ui';
+import { botonCls, cajaCls, enlacePrincipalCls, primerError } from '../utiles';
 
 export default function Dashboard() {
     const { user } = useAuth();
     const [characters, setCharacters] = useState([]);
     const [loading, setLoading] = useState(true);
 
-    useEffect(() => { 
-        fetchCharacters(); 
-    }, []);
+    const [error, setError] = useState('');
 
-    const fetchCharacters = async () => {
+    const fetchCharacters = useCallback(async () => {
         try {
             const res = await api.get(`/users/characters/${user.id}`);
             setCharacters(res.data.characters);
+            setError('');
         } catch (e) {
-            console.error('Error al cargar personajes', e);
-            setCharacters([]);
+            setError(primerError(e));
         } finally {
             setLoading(false);
         }
-    };
+    }, [user.id]);
+
+    useEffect(() => {
+        fetchCharacters();
+    }, [fetchCharacters]);
 
     if (loading) return <Pagina ancho="max-w-5xl"><p className="text-stone-500 text-sm text-center py-24">Cargando tus aventureros…</p></Pagina>;
 
@@ -39,7 +41,12 @@ export default function Dashboard() {
                 {characters.length > 0 && <Link to="/nuevoPersonaje" className={enlacePrincipalCls}>Crear personaje</Link>}
             </header>
 
-            {characters.length === 0 ? (
+            {error ? (
+                <div className="space-y-3">
+                    <Aviso tono="error">No se han podido cargar tus personajes. {error}</Aviso>
+                    <button type="button" onClick={() => { setLoading(true); fetchCharacters(); }} className={botonCls}>Reintentar</button>
+                </div>
+            ) : characters.length === 0 ? (
                 <div className={`${cajaCls} px-4 py-12 text-center space-y-5`}>
                     <p className="text-stone-400 text-sm">Aún no tienes personajes.</p>
                     <Link to="/nuevoPersonaje" className={`${enlacePrincipalCls} inline-block`}>Crear personaje</Link>

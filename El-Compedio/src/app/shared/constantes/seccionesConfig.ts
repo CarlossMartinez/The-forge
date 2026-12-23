@@ -65,7 +65,7 @@ export const seccionesConfig: Record<ManualSection, SeccionConfig> = {
         ],
         avanzados: [
             { key: 'progression.caster', label: 'Progresión de conjuros', tipo: 'select', opciones: ['full', 'half', 'third', 'pact'], etiquetas: { full: 'Completa (mago)', half: 'Media (paladín)', third: 'Un tercio', pact: 'Magia de pacto (brujo)' } },
-            { key: 'progression.spell_mode', label: 'Cómo tiene los conjuros', tipo: 'select', opciones: ['prepared', 'known', 'spellbook'], etiquetas: { prepared: 'Los prepara de toda su lista', known: 'Conoce un número fijo', spellbook: 'Libro de conjuros' } },
+            { key: 'progression.spell_mode', label: 'Cómo tiene los conjuros', tipo: 'select', opciones: ['prepared', 'known', 'spellbook'], etiquetas: { prepared: 'Los prepara de toda su lista', known: 'Conoce un número fijo', spellbook: 'Libro de conjuros' }, ayuda: 'Quien prepara puede tener a la vez tantos como su característica más su nivel (la mitad del nivel si la progresión es media).' },
             { key: 'progression.cantrips', label: 'Trucos conocidos por nivel', tipo: 'escala', ayuda: 'Por ejemplo 1:3, 4:4, 10:5. Vacío: sin límite.' },
             { key: 'progression.spells', label: 'Conjuros conocidos por nivel', tipo: 'escala', ayuda: 'Por ejemplo 1:2, 2:3, 3:4. Vacío: sin límite.' },
             { key: 'progression.subclass_level', label: 'Nivel en el que elige subclase', tipo: 'number', min: 1, max: 20 },

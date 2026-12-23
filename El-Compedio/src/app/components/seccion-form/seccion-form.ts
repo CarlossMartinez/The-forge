@@ -218,6 +218,9 @@ export class SeccionForm implements OnInit {
   guardar(): void {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
+      // El formulario es largo: lleva al primer campo que falla
+      const falla = this.config().campos.find((c) => this.form.get(c.key)?.invalid);
+      document.getElementById(falla?.key ?? '')?.focus();
       return;
     }
     const datos = this.construirPayload();

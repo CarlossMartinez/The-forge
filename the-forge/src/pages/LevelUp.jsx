@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import api from '../api';
+import ListaConjuros from '../components/Characters/ListaConjuros';
 import { Aviso, BarraAcciones, BotonPunto, Campo, Opcion, Pagina, Seccion } from '../components/ui';
-import { botonCls, botonPrincipalCls, cajaCls, conSigno, inputCls, primerError, resumenDeConjuro, selectCls } from '../utiles';
+import { botonCls, botonPrincipalCls, cajaCls, conSigno, inputCls, primerError, selectCls } from '../utiles';
 
 // Todo lo que se elige al subir. Se vacía al cambiar de clase o de subclase, porque cambian las opciones
 const SIN_ELEGIR = { hpMetodo: 'media', tirada: '', tipoMejora: 'caracteristicas', puntos: {}, dote: '', hechizos: [], olvidado: '' };
@@ -73,6 +74,14 @@ export default function LevelUp() {
     const conjurosElegidos = elegidos.length - trucosElegidos;
     const maxConjuros = hechizos?.conjuros == null ? null : hechizos.conjuros + (eleccion.olvidado ? 1 : 0);
     const cambioListo = !eleccion.olvidado || conjurosElegidos > 0;
+    const faltan = {
+        trucos: Math.max(0, Math.min(hechizos?.trucos ?? 0, (hechizos?.opciones ?? []).filter((h) => h.level === 0).length) - trucosElegidos),
+        conjuros: Math.max(0, Math.min(maxConjuros ?? 0, (hechizos?.opciones ?? []).filter((h) => h.level > 0).length) - conjurosElegidos),
+    };
+    // Si en este nivel sube la característica con la que lanza, también prepara más
+    const lanza = hechizos?.preparados && mejora.caracteristicas.find((s) => s.name.toUpperCase().startsWith(hechizos.preparados.caracteristica));
+    const subeMod = lanza ? Math.floor((lanza.value + (eleccion.puntos[lanza.id] ?? 0) - 10) / 2) - Math.floor((lanza.value - 10) / 2) : 0;
+    const preparados = hechizos?.preparados && { antes: hechizos.preparados.antes, despues: hechizos.preparados.despues && hechizos.preparados.despues + subeMod };
     const hechizosListos = cambioListo && (maxConjuros === null || conjurosElegidos <= maxConjuros);
 
     const subclaseLista = !subclase.opciones.length || Boolean(peticion.subclase);
@@ -82,6 +91,9 @@ export default function LevelUp() {
         : !cambioListo ? 'Elige el conjuro que sustituye al que olvidas.'
         : !hechizosListos ? 'Has elegido más conjuros de los que puedes aprender.'
         : '';
+    // Se puede subir igual: lo que falte se añade luego en la ficha
+    const recuerda = faltan.trucos + faltan.conjuros > 0
+        && `Aún puedes elegir ${[faltan.trucos && `${faltan.trucos} ${faltan.trucos === 1 ? 'truco' : 'trucos'}`, faltan.conjuros && `${faltan.conjuros} ${faltan.conjuros === 1 ? 'conjuro' : 'conjuros'}`].filter(Boolean).join(' y ')}.`;
 
     function reparte(stat, cambio) {
         const nuevo = (eleccion.puntos[stat.id] ?? 0) + cambio;
@@ -92,9 +104,9 @@ export default function LevelUp() {
 
     function alternaHechizo(hechizo) {
         cambia({
-            hechizos: eleccion.hechizos.includes(hechizo.id)
-                ? eleccion.hechizos.filter((h) => h !== hechizo.id)
-                : [...eleccion.hechizos, hechizo.id],
+            hechizos: eleccion.hechizos.includes(hechizo)
+                ? eleccion.hechizos.filter((h) => h !== hechizo)
+                : [...eleccion.hechizos, hechizo],
         });
     }
 
@@ -230,11 +242,13 @@ export default function LevelUp() {
 
                     {hechizos && (
                         <Seccion titulo="Hechizos">
-                            <p className="text-xs text-stone-500">
-                                {hechizos.trucos !== 0 && <>Trucos: {trucosElegidos}{hechizos.trucos !== null && ` de ${hechizos.trucos}`}. </>}
-                                {hechizos.nivel_maximo > 0 && <>Conjuros hasta nivel {hechizos.nivel_maximo}: {conjurosElegidos}{maxConjuros !== null && ` de ${maxConjuros}`}. </>}
-                                {hechizos.conjuros === null && 'Los que marques se añaden a tu ficha para poder prepararlos.'}
+                            <p className="text-sm text-stone-400">
+                                {hechizos.modo === 'known' ? 'Los que aprendas quedan siempre listos.'
+                                    : hechizos.modo === 'spellbook' ? 'Los que elijas se copian en tu libro.'
+                                    : 'Ya conoces toda la lista de tu clase. Marca los que quieras tener en la ficha para prepararlos.'}
+                                {preparados?.despues > 0 && ` Podrás tener ${preparados.despues} preparados a la vez.`}
                             </p>
+                            {hechizos.siempre.length > 0 && <Aviso>Tu subclase te da siempre preparados {hechizos.siempre.map((h) => h.name).join(' y ')}. No cuentan para el límite.</Aviso>}
                             {hechizos.cambiables.length > 0 && (
                                 <Campo etiqueta="Cambiar un conjuro que ya conoces (opcional)">
                                     <select value={eleccion.olvidado} onChange={(e) => cambia({ olvidado: e.target.value })} className={selectCls}>
@@ -243,23 +257,17 @@ export default function LevelUp() {
                                     </select>
                                 </Campo>
                             )}
-                            {hechizos.opciones.length === 0 && <p className="text-sm text-stone-400">No quedan hechizos por aprender en los manuales que puedes usar.</p>}
-                            {hechizos.opciones.map((h) => {
-                                const marcado = eleccion.hechizos.includes(h.id);
-                                const lleno = h.level === 0
-                                    ? hechizos.trucos !== null && trucosElegidos >= hechizos.trucos
-                                    : maxConjuros !== null && conjurosElegidos >= maxConjuros;
-                                return (
-                                    <Opcion key={h.id} tipo="checkbox" marcada={marcado} disabled={!marcado && lleno} onChange={() => alternaHechizo(h)}
-                                        titulo={h.name} detalle={[h.level === 0 ? 'Truco' : `Nivel ${h.level}`, resumenDeConjuro(h.datos)].filter(Boolean).join(' · ')} descripcion={h.description} />
-                                );
-                            })}
+                            {hechizos.opciones.length === 0
+                                ? <p className="text-sm text-stone-400">No quedan hechizos por aprender en los manuales que puedes usar.</p>
+                                : <ListaConjuros key={`${clase.id}-${peticion.subclase}`} opciones={hechizos.opciones} elegidos={eleccion.hechizos} limites={{ trucos: hechizos.trucos, conjuros: maxConjuros }}
+                                    nombre={hechizos.modo === 'spellbook' ? 'Para tu libro' : hechizos.modo === 'known' ? 'Conjuros nuevos' : 'Para tu ficha'} onAlterna={alternaHechizo} />}
                         </Seccion>
                     )}
 
                     <Seccion titulo="Lo que ganas">
                         <div className="flex flex-wrap gap-1.5">
                             <Cambio nombre="Competencia" antes={conSigno(competencia.antes)} despues={conSigno(competencia.despues)} />
+                            {preparados && preparados.despues !== preparados.antes && <Cambio nombre="Conjuros preparados a la vez" antes={preparados.antes} despues={preparados.despues} />}
                             {escalas.map((e) => <Cambio key={e.nombre} nombre={e.nombre} antes={e.antes} despues={e.despues} />)}
                             {Object.entries(espacios.despues)
                                 .filter(([nivel, total]) => total !== espacios.antes[nivel])
@@ -279,8 +287,7 @@ export default function LevelUp() {
 
                 <div className="space-y-3 pt-6">
                     {error && <Aviso tono="error">{error}</Aviso>}
-                    {pendiente && <p className="text-xs max-md:text-sm text-stone-400 text-right">{pendiente}</p>}
-                    <BarraAcciones>
+                    <BarraAcciones nota={pendiente || recuerda}>
                         <BotonVolver onClick={() => navigate(-1)} />
                         <button type="submit" disabled={Boolean(pendiente) || cargando || guardando} className={botonPrincipalCls}>
                             {guardando ? 'Subiendo…' : `Subir a nivel ${opciones.nivel_nuevo}`}

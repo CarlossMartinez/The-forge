@@ -86,10 +86,19 @@ export class ManualDetailed {
 
   filtrados = computed(() => {
     const texto = normalizar(this.busqueda());
+    // "nivel 3" es el nivel del conjuro, no los que lo nombran en su descripción
+    if (this.seccionActiva() === 'spells' && /^nivel \d$/.test(texto)) {
+      return this.elementos().filter((e) => Number(e['level']) === Number(texto.slice(-1)));
+    }
     return this.elementos().filter((e) =>
       normalizar(`${e['name']} ${this.subtitulo(e)} ${e['description']}`).includes(texto),
     );
   });
+
+  // Un manual puede traer cientos de conjuros: se enseñan por partes
+  readonly POR_PAGINA = 40;
+  limite = linkedSignal({ source: () => `${this.seccionActiva()} ${this.busqueda()}`, computation: () => this.POR_PAGINA });
+  visibles = computed(() => this.filtrados().slice(0, this.limite()));
 
   esMio = computed(() => {
     const user = this.auth.usuario();

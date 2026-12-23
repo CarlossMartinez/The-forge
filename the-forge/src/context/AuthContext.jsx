@@ -9,6 +9,8 @@ const AuthContext = createContext(null);
 export function AuthProvider({ children }) {
     const [user, setUser]       = useState(null);
     const [loading, setLoading] = useState(true);
+    // Hay sesión, pero el servidor no contesta
+    const [sinConexion, setSinConexion] = useState(false);
 
     useEffect(() => {
         // Miramos si hay token o no 
@@ -21,12 +23,17 @@ export function AuthProvider({ children }) {
     }, []);
 
     const fetchUser = async () => {
+        setSinConexion(false);
         try {
             const res = await api.get('/user');
             setUser(res.data);
-        } catch {
-            localStorage.removeItem('token');
+            return true;
+        } catch (e) {
             setUser(null);
+            // Un corte de red o un fallo del servidor no cierra la sesión; un token que no vale sí (ver api.js)
+            if (!e.response || e.response.status >= 500) setSinConexion(true);
+            else localStorage.removeItem('token');
+            return false;
         } finally {
             setLoading(false);
         }
@@ -35,9 +42,6 @@ export function AuthProvider({ children }) {
     const loginWithGithub = async () => {
         const res = await api.get('/auth/github');
         window.location.href = res.data.url;
-        console.log('token después:', localStorage.getItem('token'));
-        setUser(null);
-
     };
 
     const logout = async () => {
@@ -54,7 +58,7 @@ export function AuthProvider({ children }) {
     };
 
     return (
-        <AuthContext.Provider value={{ user, loading, loginWithGithub, logout, fetchUser }}>
+        <AuthContext.Provider value={{ user, loading, sinConexion, loginWithGithub, logout, fetchUser }}>
             {children}
         </AuthContext.Provider>
     );

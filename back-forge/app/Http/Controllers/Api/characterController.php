@@ -90,6 +90,9 @@ class characterController extends Controller
                 }
             }
 
+            // Los que da la subclase los tiene desde el principio y no gastan elecciones
+            $character->spells()->syncWithoutDetaching($character->conjurosDeSubclase()->mapWithKeys(fn ($id) => [$id => ['is_prepared' => true]])->all());
+
             $character->passives()->sync($character->rasgosQueLeTocan()->modelKeys());
             $character->sincronizaManuales($manuales);
 
@@ -97,6 +100,9 @@ class characterController extends Controller
                 $personaje = Character::find($character->id);
                 $personaje->ponPGIniciales();
                 $personaje->save();
+            }
+            if ($conjuros) {
+                $character->compruebaPreparados();
             }
 
             return $character;

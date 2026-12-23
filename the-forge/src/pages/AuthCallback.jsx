@@ -16,13 +16,13 @@ export default function AuthCallback() {
 
         // Si hay error o no hay token
         if (error || !token) {
-            navigate('/login');
+            navigate('/login?error=true', { replace: true });
             return;
         }
 
         // Si todo va bien, guardamos el token y llevamos a dashboard
         localStorage.setItem('token', token);
-        fetchUser().then(() => navigate('/dashboard'));
+        fetchUser().then(() => navigate('/dashboard', { replace: true }));
     }, []);
 
     return <PantallaCargando>Iniciando sesión…</PantallaCargando>;

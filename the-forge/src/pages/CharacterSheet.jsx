@@ -136,7 +136,6 @@ export default function CharacterSheet() {
                 <Vital nombre="Insp." valor={pj.inspiracion ? 'Sí' : 'No'} etiqueta="Inspiración" activo={pj.inspiracion} disabled={ocupado} onClick={() => guarda({ inspiracion: !pj.inspiracion })} />
             </div>
 
-            {error && <Aviso tono="error">{error}</Aviso>}
             {aviso && <Aviso>{aviso}</Aviso>}
             {pendientes.length > 0 && (
                 <Aviso>Te quedan elecciones por hacer: {pendientes.map((e) => e.titulo).join(', ')}. <button type="button" className="underline" onClick={() => abre('rasgos')}>Elegir ahora</button></Aviso>
@@ -200,6 +199,13 @@ export default function CharacterSheet() {
             </div>
 
             <div className="fixed inset-x-0 bottom-0 bg-stone-950 border-t border-stone-800 z-10 max-md:pb-[env(safe-area-inset-bottom)]">
+                {/* Aquí se ve desde cualquier parte de la ficha */}
+                {error && (
+                    <div className="max-w-3xl mx-auto px-4 pt-2 flex items-start gap-2">
+                        <div className="flex-1 min-w-0"><Aviso tono="error">{error}</Aviso></div>
+                        <button type="button" aria-label="Cerrar el aviso" onClick={() => setError('')} className="shrink-0 w-8 h-8 max-md:w-11 max-md:h-11 text-stone-400 hover:text-stone-100">✕</button>
+                    </div>
+                )}
                 <div className="max-w-3xl mx-auto px-4 py-2 flex items-center justify-between gap-3">
                     <p role="status" className="min-w-0 text-sm text-stone-400 max-md:leading-tight max-md:max-h-24 max-md:overflow-y-auto break-words">
                         {tirada ? <>{tirada.nombre}: <b className={`text-lg ${tirada.critico ? 'text-emerald-400' : tirada.pifia ? 'text-red-400' : 'text-amber-500'}`}>{tirada.total}</b> <span className="text-xs">{tirada.detalle}{tirada.critico && ' · 20 natural'}{tirada.pifia && ' · 1 natural'}{tirada.mitad != null && ` · la mitad: ${tirada.mitad}`}</span></> : 'Pulsa un número para tirar'}

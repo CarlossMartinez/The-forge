@@ -1,5 +1,5 @@
-<section class="border-b border-stone-800 pt-6 pb-10 sm:pt-12 sm:pb-14">
-  <h1 class="max-w-3xl font-serif text-4xl font-bold leading-tight text-balance text-stone-100 sm:text-5xl">
+<section class="border-b border-stone-800 pt-2 pb-8 sm:pt-12 sm:pb-14">
+  <h1 class="max-w-3xl font-serif text-3xl font-bold leading-tight text-balance text-stone-100 sm:text-5xl">
     Los manuales con los que se forjan tus personajes
   </h1>
   <p class="mt-5 max-w-2xl leading-relaxed text-stone-400">
@@ -37,7 +37,7 @@
     <div class="mb-6 flex flex-wrap gap-2" role="group" aria-label="Filtrar por tipo de manual">
       <button
         type="button"
-        class="badge cursor-pointer py-1.5 transition"
+        class="badge cursor-pointer py-1.5 transition max-md:min-h-11 max-md:px-4 max-md:text-sm"
         [class]="tipo() === null ? 'border-amber-600 bg-amber-950/40 text-amber-400' : 'border-stone-700 text-stone-400 hover:text-stone-100'"
         [attr.aria-pressed]="tipo() === null"
         (click)="tipo.set(null)"
@@ -47,7 +47,7 @@
       @for (opcion of tipos(); track opcion.tipo) {
         <button
           type="button"
-          class="badge cursor-pointer py-1.5 transition"
+          class="badge cursor-pointer py-1.5 transition max-md:min-h-11 max-md:px-4 max-md:text-sm"
           [class]="tipo() === opcion.tipo ? 'border-amber-600 bg-amber-950/40 text-amber-400' : 'border-stone-700 text-stone-400 hover:text-stone-100'"
           [attr.aria-pressed]="tipo() === opcion.tipo"
           (click)="tipo.set(opcion.tipo)"
@@ -82,7 +82,7 @@
   } @else {
     <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       @for (manual of filtrados(); track manual.manual_code) {
-        <li>
+        <li class="min-w-0">
           <a
             [routerLink]="['/manual', manual.manual_code]"
             class="card group flex h-full flex-col transition hover:border-amber-700/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500"

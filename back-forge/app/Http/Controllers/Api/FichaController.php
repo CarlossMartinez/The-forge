@@ -201,6 +201,10 @@ class FichaController extends Controller
         return $this->cambia($request, $id, function (Character $pj) use ($datos, $conjuro) {
             abort_unless($pj->spells->contains('id', $conjuro), 404, 'El personaje no tiene ese conjuro');
             $pj->spells()->updateExistingPivot($conjuro, ['is_prepared' => $datos['preparado']]);
+            // Quitar siempre se puede, aunque siga pasado (p. ej. si le ha bajado la característica)
+            if ($datos['preparado']) {
+                $pj->compruebaPreparados("conjuros.$conjuro");
+            }
         });
     }
 

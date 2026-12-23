@@ -35,8 +35,8 @@
                 <option [value]="c[0]" [selected]="c[0] === m.caracteristica">+ {{ c[1] }}</option>
               }
             </select>
-            <label class="flex items-center gap-2 text-xs text-stone-300">
-              <input type="checkbox" class="accent-amber-600" [checked]="!!m.por_nivel" (change)="pon(i, { por_nivel: $any($event.target).checked })" /> Multiplicar por el nivel
+            <label class="flex items-center gap-2 text-xs text-stone-300 max-md:min-h-11 max-md:text-sm">
+              <input type="checkbox" class="casilla" [checked]="!!m.por_nivel" (change)="pon(i, { por_nivel: $any($event.target).checked })" /> Multiplicar por el nivel
             </label>
           }
         </div>
@@ -48,12 +48,12 @@
               <option [value]="e[0]" [selected]="e[0] === m.que">{{ e[1] }}</option>
             }
           </select>
-          <label class="flex items-center gap-2 text-xs text-stone-300">
+          <label class="flex items-center gap-2 text-xs text-stone-300 max-md:min-h-11 max-md:text-sm">
             Cuántas
             <input type="number" min="1" max="10" class="campo-input" [value]="m.cantidad ?? 1" (change)="pon(i, { cantidad: numero($any($event.target).value) ?? 1 })" />
           </label>
           @if (m.que === 'caracteristica') {
-            <label class="flex items-center gap-2 text-xs text-stone-300">
+            <label class="flex items-center gap-2 text-xs text-stone-300 max-md:min-h-11 max-md:text-sm">
               Suma
               <input type="number" class="campo-input" [value]="m.valor ?? 1" (change)="pon(i, { valor: numero($any($event.target).value) })" />
             </label>
@@ -63,8 +63,8 @@
           <p class="text-xs text-stone-500">Marca entre cuáles se elige. Sin marcar ninguna, valen todas.</p>
           <div class="grid grid-cols-2 gap-1 sm:grid-cols-3">
             @for (o of marcables(m); track o[0]) {
-              <label class="flex items-center gap-2 text-xs text-stone-300">
-                <input type="checkbox" class="accent-amber-600" [checked]="marcada(m, o[0])" (change)="alterna(i, o[0])" /> {{ o[1] }}
+              <label class="flex items-center gap-2 text-xs text-stone-300 max-md:min-h-11 max-md:text-sm">
+                <input type="checkbox" class="casilla" [checked]="marcada(m, o[0])" (change)="alterna(i, o[0])" /> {{ o[1] }}
               </label>
             }
           </div>
@@ -93,7 +93,7 @@
           </label>
           @if (deClase()) {
             <label class="flex items-center gap-2">
-              <input type="checkbox" class="accent-amber-600" [checked]="!!m.primera" (change)="pon(i, { primera: $any($event.target).checked })" /> No se gana en multiclase
+              <input type="checkbox" class="casilla" [checked]="!!m.primera" (change)="pon(i, { primera: $any($event.target).checked })" /> No se gana en multiclase
             </label>
           }
         </div>

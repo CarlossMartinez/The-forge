@@ -1,8 +1,8 @@
-<section class="border-b border-stone-800 pt-2 pb-8 sm:pt-12 sm:pb-14">
-  <h1 class="max-w-3xl font-serif text-3xl font-bold leading-tight text-balance text-stone-100 sm:text-5xl">
+<section class="border-b border-borde pt-2 pb-8 sm:pt-12 sm:pb-14">
+  <h1 class="max-w-3xl font-serif text-3xl font-bold leading-tight text-balance text-titulo sm:text-5xl">
     Los manuales con los que se forjan tus personajes
   </h1>
-  <p class="mt-5 max-w-2xl leading-relaxed text-stone-400">
+  <p class="mt-5 max-w-2xl leading-relaxed text-suave">
     Consulta las clases, razas, conjuros y objetos de cada manual, o escribe el tuyo y úsalo para
     crear personajes en The Forge.
   </p>
@@ -38,7 +38,7 @@
       <button
         type="button"
         class="badge cursor-pointer py-1.5 transition max-md:min-h-11 max-md:px-4 max-md:text-sm"
-        [class]="tipo() === null ? 'border-amber-600 bg-amber-950/40 text-amber-400' : 'border-stone-700 text-stone-400 hover:text-stone-100'"
+        [class]="tipo() === null ? 'border-acento bg-acento-fondo text-acento' : 'border-borde-fuerte text-suave hover:text-titulo'"
         [attr.aria-pressed]="tipo() === null"
         (click)="tipo.set(null)"
       >
@@ -48,7 +48,7 @@
         <button
           type="button"
           class="badge cursor-pointer py-1.5 transition max-md:min-h-11 max-md:px-4 max-md:text-sm"
-          [class]="tipo() === opcion.tipo ? 'border-amber-600 bg-amber-950/40 text-amber-400' : 'border-stone-700 text-stone-400 hover:text-stone-100'"
+          [class]="tipo() === opcion.tipo ? 'border-acento bg-acento-fondo text-acento' : 'border-borde-fuerte text-suave hover:text-titulo'"
           [attr.aria-pressed]="tipo() === opcion.tipo"
           (click)="tipo.set(opcion.tipo)"
         >
@@ -67,16 +67,16 @@
     </div>
   } @else if (error()) {
     <div class="card text-center" role="alert">
-      <p class="text-stone-300">{{ error() }}</p>
+      <p class="text-texto">{{ error() }}</p>
       <button type="button" class="btn-secundario mt-4" (click)="cargarManuales()">Reintentar</button>
     </div>
   } @else if (manuales().length === 0) {
     <div class="card text-center">
-      <p class="text-stone-400">Todavía no hay ningún manual publicado.</p>
+      <p class="text-suave">Todavía no hay ningún manual publicado.</p>
     </div>
   } @else if (filtrados().length === 0) {
     <div class="card text-center" role="status">
-      <p class="text-stone-400">Ningún manual coincide con tu búsqueda.</p>
+      <p class="text-suave">Ningún manual coincide con tu búsqueda.</p>
       <button type="button" class="btn-secundario mt-4" (click)="limpiarFiltros()">Ver todos</button>
     </div>
   } @else {
@@ -85,20 +85,20 @@
         <li class="min-w-0">
           <a
             [routerLink]="['/manual', manual.manual_code]"
-            class="card group flex h-full flex-col transition hover:border-amber-700/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500"
+            class="card group flex h-full flex-col transition hover:border-acento-borde focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-acento"
           >
-            <span class="font-mono text-xs text-amber-600">{{ manual.manual_code }}</span>
-            <h3 class="mt-1 font-serif text-xl font-bold text-stone-100 transition group-hover:text-amber-400">
+            <span class="font-mono text-xs text-acento">{{ manual.manual_code }}</span>
+            <h3 class="mt-1 font-serif text-xl font-bold text-titulo transition group-hover:text-acento-vivo">
               {{ manual.name }}
             </h3>
-            <p class="mt-3 mb-5 line-clamp-3 text-sm leading-relaxed text-stone-400">
+            <p class="mt-3 mb-5 line-clamp-3 text-sm leading-relaxed text-suave">
               {{ manual.description }}
             </p>
             <span class="mt-auto flex flex-wrap gap-2">
-              <span class="badge border-amber-800/60 text-amber-500">{{ etiquetaTipo(manual.manual_type) }}</span>
-              <span class="badge border-stone-700 text-stone-400">{{ manual.system }}</span>
+              <span class="badge border-acento-borde bg-acento-fondo text-acento">{{ etiquetaTipo(manual.manual_type) }}</span>
+              <span class="badge border-borde-fuerte text-suave">{{ manual.system }}</span>
               @if (esMio(manual)) {
-                <span class="badge border-emerald-800 text-emerald-400">Tuyo</span>
+                <span class="badge border-exito-borde bg-exito-fondo text-exito">Tuyo</span>
               }
             </span>
           </a>

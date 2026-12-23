@@ -22,23 +22,23 @@ export default function BuscadorObjetos({ objetos, accion, dinero = null, onElig
                     {tipos.map((t) => <option key={t}>{t}</option>)}
                 </select>
             </div>
-            <ul className={`${cajaCls} divide-y divide-stone-800 max-h-72 max-md:max-h-[60dvh] overflow-y-auto`}>
+            <ul className={`${cajaCls} divide-y divide-borde max-h-72 max-md:max-h-[60dvh] overflow-y-auto`}>
                 {encontrados.slice(0, MAXIMO).map((o) => (
                     <li key={o.id} className="flex items-center justify-between gap-3 px-3 py-2">
-                        <span className="min-w-0 text-sm text-stone-200">
+                        <span className="min-w-0 text-sm text-texto">
                             {o.name}
-                            <span className="block text-xs text-stone-500">
+                            <span className="block text-xs text-tenue">
                                 {[o.type, o.datos?.dano && `${o.datos.dano} ${o.datos.tipo_dano ?? ''}`, o.datos?.armadura && `CA ${o.datos.armadura === 'escudo' ? '+' : ''}${o.datos.ca}`, o.value != null && `${o.value} po`].filter(Boolean).join(' · ')}
                             </span>
                         </span>
                         <button type="button" aria-label={`${accion} ${o.name}`} disabled={dinero !== null && (o.value ?? 0) > dinero} onClick={() => onElige(o)}
-                            className="shrink-0 text-xs max-md:text-sm max-md:min-h-11 text-amber-500 disabled:opacity-30 px-2 max-md:px-3 py-1 border border-stone-700 rounded enabled:hover:border-amber-700">
+                            className="shrink-0 text-xs max-md:text-sm max-md:min-h-11 text-acento disabled:opacity-30 px-2 max-md:px-3 py-1 border border-borde-fuerte rounded enabled:hover:border-acento-borde">
                             {accion}
                         </button>
                     </li>
                 ))}
-                {encontrados.length === 0 && <li className="px-3 py-2 text-xs text-stone-500">Ningún objeto coincide.</li>}
-                {encontrados.length > MAXIMO && <li className="px-3 py-2 text-xs text-stone-500">Hay {encontrados.length - MAXIMO} más. Escribe parte del nombre para encontrarlos.</li>}
+                {encontrados.length === 0 && <li className="px-3 py-2 text-xs text-tenue">Ningún objeto coincide.</li>}
+                {encontrados.length > MAXIMO && <li className="px-3 py-2 text-xs text-tenue">Hay {encontrados.length - MAXIMO} más. Escribe parte del nombre para encontrarlos.</li>}
             </ul>
         </div>
     );

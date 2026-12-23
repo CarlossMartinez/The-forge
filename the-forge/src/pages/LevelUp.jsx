@@ -44,7 +44,7 @@ export default function LevelUp() {
         <Pagina ancho="max-w-3xl">
             {error
                 ? <Aviso tono="error">{error}</Aviso>
-                : <p className="text-stone-500 text-sm text-center py-24">Cargando subida de nivel…</p>}
+                : <p className="text-tenue text-sm text-center py-24">Cargando subida de nivel…</p>}
             {error && <BotonVolver onClick={() => navigate(-1)} />}
         </Pagina>
     );
@@ -137,10 +137,10 @@ export default function LevelUp() {
 
     return (
         <Pagina ancho="max-w-3xl" barra>
-            <header className="border-b border-stone-800 pb-4">
-                <p className="text-xs text-stone-500">Subida de nivel</p>
-                <h1 className="text-2xl font-bold text-stone-100">
-                    Nivel {opciones.nivel_actual} <span className="text-stone-600">→</span> <span className="text-amber-500">{opciones.nivel_nuevo}</span>
+            <header className="border-b border-borde pb-4">
+                <p className="text-xs text-tenue">Subida de nivel</p>
+                <h1 className="text-2xl font-bold text-titulo">
+                    Nivel {opciones.nivel_actual} <span className="text-tenue">→</span> <span className="text-acento">{opciones.nivel_nuevo}</span>
                 </h1>
             </header>
 
@@ -171,7 +171,7 @@ export default function LevelUp() {
                     {subclase.elegir && (
                         <Seccion titulo="Subclase">
                             {subclase.opciones.length === 0
-                                ? <p className="text-sm text-stone-400">Aún no hay subclases de {clase.name} en los manuales que puedes usar. Podrás elegirla en una próxima subida.</p>
+                                ? <p className="text-sm text-suave">Aún no hay subclases de {clase.name} en los manuales que puedes usar. Podrás elegirla en una próxima subida.</p>
                                 : subclase.opciones.map((s) => (
                                     <Opcion key={s.id} tipo="radio" name="subclase" marcada={peticion.subclase === s.id}
                                         onChange={() => pide({ clase: clase.id, subclase: s.id })}
@@ -198,8 +198,8 @@ export default function LevelUp() {
                             </div>
                         )}
                         {tiradaValida && (
-                            <p className="text-sm text-stone-400">
-                                {dado} {conSigno(conDespues)} (CON){hpPorConstitucion !== 0 && ` ${conSigno(hpPorConstitucion)} (niveles anteriores)`} = <span className="font-bold text-amber-500">{conSigno(hpGanados)} PG</span>
+                            <p className="text-sm text-suave">
+                                {dado} {conSigno(conDespues)} (CON){hpPorConstitucion !== 0 && ` ${conSigno(hpPorConstitucion)} (niveles anteriores)`} = <span className="font-bold text-acento">{conSigno(hpGanados)} PG</span>
                             </p>
                         )}
                     </Seccion>
@@ -214,16 +214,16 @@ export default function LevelUp() {
                             </div>
                             {eleccion.tipoMejora === 'caracteristicas' ? (
                                 <>
-                                    <p className="text-xs text-stone-500">Puntos por repartir: {aRepartir - repartidos}. Máximo {mejora.maximo} en cada una.</p>
+                                    <p className="text-xs text-tenue">Puntos por repartir: {aRepartir - repartidos}. Máximo {mejora.maximo} en cada una.</p>
                                     <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
                                         {mejora.caracteristicas.map((s) => {
                                             const suma = eleccion.puntos[s.id] ?? 0;
                                             return (
                                                 <div key={s.id} className={`${cajaCls} p-2 text-center`}>
-                                                    <p className="text-[10px] text-stone-500 uppercase tracking-wider">{s.name}</p>
+                                                    <p className="text-[11px] text-tenue uppercase tracking-wider">{s.name}</p>
                                                     <div className="flex items-center justify-between mt-1">
                                                         <BotonPunto etiqueta={`Quitar un punto a ${s.name}`} disabled={!suma} onClick={() => reparte(s, -1)}>-</BotonPunto>
-                                                        <span className={`font-bold ${suma ? 'text-amber-500' : 'text-stone-100'}`}>{s.value + suma}</span>
+                                                        <span className={`font-bold ${suma ? 'text-acento' : 'text-titulo'}`}>{s.value + suma}</span>
                                                         <BotonPunto etiqueta={`Añadir un punto a ${s.name}`} disabled={repartidos >= aRepartir || s.value + suma >= mejora.maximo} onClick={() => reparte(s, 1)}>+</BotonPunto>
                                                     </div>
                                                 </div>
@@ -232,7 +232,7 @@ export default function LevelUp() {
                                     </div>
                                 </>
                             ) : mejora.dotes.length === 0
-                                ? <p className="text-sm text-stone-400">No quedan dotes en los manuales que puedes usar.</p>
+                                ? <p className="text-sm text-suave">No quedan dotes en los manuales que puedes usar.</p>
                                 : mejora.dotes.map((d) => (
                                     <Opcion key={d.id} tipo="radio" name="dote" marcada={eleccion.dote === d.id} onChange={() => cambia({ dote: d.id })}
                                         titulo={d.name} detalle={d.manual_code} descripcion={d.description} />
@@ -242,7 +242,7 @@ export default function LevelUp() {
 
                     {hechizos && (
                         <Seccion titulo="Hechizos">
-                            <p className="text-sm text-stone-400">
+                            <p className="text-sm text-suave">
                                 {hechizos.modo === 'known' ? 'Los que aprendas quedan siempre listos.'
                                     : hechizos.modo === 'spellbook' ? 'Los que elijas se copian en tu libro.'
                                     : 'Ya conoces toda la lista de tu clase. Marca los que quieras tener en la ficha para prepararlos.'}
@@ -258,7 +258,7 @@ export default function LevelUp() {
                                 </Campo>
                             )}
                             {hechizos.opciones.length === 0
-                                ? <p className="text-sm text-stone-400">No quedan hechizos por aprender en los manuales que puedes usar.</p>
+                                ? <p className="text-sm text-suave">No quedan hechizos por aprender en los manuales que puedes usar.</p>
                                 : <ListaConjuros key={`${clase.id}-${peticion.subclase}`} opciones={hechizos.opciones} elegidos={eleccion.hechizos} limites={{ trucos: hechizos.trucos, conjuros: maxConjuros }}
                                     nombre={hechizos.modo === 'spellbook' ? 'Para tu libro' : hechizos.modo === 'known' ? 'Conjuros nuevos' : 'Para tu ficha'} onAlterna={alternaHechizo} />}
                         </Seccion>
@@ -274,11 +274,11 @@ export default function LevelUp() {
                                 .map(([nivel, total]) => <Cambio key={nivel} nombre={`Espacios de nivel ${nivel}`} antes={espacios.antes[nivel] ?? 0} despues={total} />)}
                         </div>
                         {rasgos.length === 0
-                            ? <p className="text-sm text-stone-400">No hay rasgos nuevos en este nivel.</p>
+                            ? <p className="text-sm text-suave">No hay rasgos nuevos en este nivel.</p>
                             : rasgos.map((r) => (
                                 <div key={r.id} className={`${cajaCls} px-3 py-2`}>
-                                    <span className="text-stone-200 text-sm font-medium">{r.name}</span>
-                                    <p className="text-stone-400 text-xs mt-1 leading-relaxed">{r.description}</p>
+                                    <span className="text-texto text-sm font-medium">{r.name}</span>
+                                    <p className="text-suave text-xs mt-1 leading-relaxed">{r.description}</p>
                                 </div>
                             ))}
                     </Seccion>
@@ -302,10 +302,10 @@ export default function LevelUp() {
 function Cambio({ nombre, antes, despues }) {
     return (
         <span className={`${cajaCls} px-2.5 py-1 text-xs`}>
-            <span className="text-stone-500">{nombre} </span>
+            <span className="text-tenue">{nombre} </span>
             {antes === despues || antes == null
-                ? <span className="text-stone-100 font-medium">{despues}</span>
-                : <span className="text-stone-100 font-medium">{antes} → <span className="text-amber-500">{despues}</span></span>}
+                ? <span className="text-titulo font-medium">{despues}</span>
+                : <span className="text-titulo font-medium">{antes} → <span className="text-acento">{despues}</span></span>}
         </span>
     );
 }

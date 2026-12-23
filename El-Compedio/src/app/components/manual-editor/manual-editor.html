@@ -8,18 +8,18 @@
 }
 
 @if (cargando()) {
-  <p class="mt-6 text-stone-400" role="status">Cargando manual…</p>
+  <p class="mt-6 text-suave" role="status">Cargando manual…</p>
 } @else if (manualFull(); as manual) {
   <!-- Cabecera del manual -->
-  <header class="mt-4 mb-8 flex flex-wrap items-start justify-between gap-4 border-b border-stone-800 pb-8">
+  <header class="mt-4 mb-8 flex flex-wrap items-start justify-between gap-4 border-b border-borde pb-8">
     <div class="min-w-0">
-      <p class="font-mono text-xs text-amber-600">{{ manual.manual_code }}</p>
-      <h1 class="mt-1 font-serif text-3xl font-bold leading-tight text-balance text-stone-100 sm:text-4xl">{{ manual.name }}</h1>
-      <p class="mt-4 max-w-2xl whitespace-pre-line leading-relaxed text-stone-400">{{ manual.description }}</p>
+      <p class="font-mono text-xs text-acento">{{ manual.manual_code }}</p>
+      <h1 class="mt-1 font-serif text-3xl font-bold leading-tight text-balance text-titulo sm:text-4xl">{{ manual.name }}</h1>
+      <p class="mt-4 max-w-2xl whitespace-pre-line leading-relaxed text-suave">{{ manual.description }}</p>
       <div class="mt-5 flex flex-wrap gap-2">
-        <span class="badge border-amber-800/60 text-amber-500">{{ etiquetaTipo(manual.manual_type) }}</span>
-        <span class="badge border-stone-700 text-stone-400">{{ manual.system }}</span>
-        <span class="badge" [class]="manual.is_active ? 'border-emerald-800 text-emerald-400' : 'border-stone-700 text-stone-400'">
+        <span class="badge border-acento-borde bg-acento-fondo text-acento">{{ etiquetaTipo(manual.manual_type) }}</span>
+        <span class="badge border-borde-fuerte text-suave">{{ manual.system }}</span>
+        <span class="badge" [class]="manual.is_active ? 'border-exito-borde bg-exito-fondo text-exito' : 'border-borde-fuerte text-suave'">
           {{ manual.is_active ? 'Activo' : 'Inactivo' }}
         </span>
       </div>
@@ -38,11 +38,11 @@
           <button
             type="button"
             class="flex shrink-0 items-center justify-between gap-3 rounded-lg px-3 py-2 text-left text-sm transition max-md:min-h-11"
-            [class]="seccionActiva() === seccion ? 'bg-amber-950/40 text-amber-400' : 'text-stone-400 hover:bg-stone-900 hover:text-stone-100'"
+            [class]="seccionActiva() === seccion ? 'bg-acento-fondo text-acento' : 'text-suave hover:bg-panel hover:text-titulo'"
             [attr.aria-current]="seccionActiva() === seccion ? 'true' : null"
             (click)="seccionActiva.set(seccion)">
             <span>{{ config[seccion].titulo }}</span>
-            <span class="text-xs tabular-nums text-stone-400">{{ contar(seccion) }}</span>
+            <span class="text-xs tabular-nums text-suave">{{ contar(seccion) }}</span>
           </button>
         }
       </nav>
@@ -51,7 +51,7 @@
     <!-- Contenido de la sección -->
     <section class="min-w-0">
       <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <h2 class="font-serif text-2xl font-bold text-stone-100">{{ config[seccionActiva()].titulo }}</h2>
+        <h2 class="font-serif text-2xl font-bold text-titulo">{{ config[seccionActiva()].titulo }}</h2>
         <button class="btn-primario" (click)="enEdicion.set(null)">+ Añadir {{ config[seccionActiva()].singular }}</button>
       </div>
 
@@ -68,32 +68,32 @@
       }
 
       @if (elementos().length === 0) {
-        <div class="card text-center text-stone-400">
+        <div class="card text-center text-suave">
           Este manual no tiene {{ config[seccionActiva()].titulo.toLowerCase() }} todavía.
         </div>
       } @else if (filtrados().length === 0) {
-        <p class="card text-center text-stone-400" role="status">Nada coincide con tu búsqueda.</p>
+        <p class="card text-center text-suave" role="status">Nada coincide con tu búsqueda.</p>
       } @else {
         <ul class="space-y-3">
           @for (elemento of visibles(); track elemento.id) {
             <li class="card">
               <div class="flex items-start justify-between gap-4 max-md:flex-col max-md:gap-2">
                 <div class="min-w-0">
-                  <h3 class="font-serif text-lg font-bold text-stone-100">{{ elemento['name'] }}</h3>
+                  <h3 class="font-serif text-lg font-bold text-titulo">{{ elemento['name'] }}</h3>
                   @if (camposExtra().length) {
                     <div class="mt-1 flex flex-wrap gap-1.5">
                       @for (campo of camposExtra(); track campo.key) {
                         @if (valorCampo(elemento, campo); as texto) {
-                          <span class="badge border-stone-700 text-stone-400">{{ texto }}</span>
+                          <span class="badge border-borde-fuerte text-suave">{{ texto }}</span>
                         }
                       }
                     </div>
                   }
-                  <p class="mt-2 max-w-prose whitespace-pre-line text-sm leading-relaxed text-stone-300">{{ elemento['description'] }}</p>
+                  <p class="mt-2 max-w-prose whitespace-pre-line text-sm leading-relaxed text-texto">{{ elemento['description'] }}</p>
                 </div>
                 <div class="flex shrink-0 gap-1 max-md:-mx-3 max-md:self-stretch max-md:justify-between">
                   <button class="btn-icono" (click)="enEdicion.set(elemento)">Editar</button>
-                  <button class="btn-icono text-red-400 hover:text-red-300" (click)="elementoAEliminar.set(elemento)">Eliminar</button>
+                  <button class="btn-icono text-peligro hover:text-peligro" (click)="elementoAEliminar.set(elemento)">Eliminar</button>
                 </div>
               </div>
             </li>

@@ -3,13 +3,97 @@
 @import 'tailwindcss';
 
 /*
- * ? Misma paleta que the-forge (stone + amber) para que las dos apps se vean de la misma familia.
+ * Colores de las dos webs: «acero y brasas». Los componentes usan estos nombres y nunca un color fijo,
+ * así que un tema se cambia entero desde aquí. Es la misma lista en the-forge y en El-Compedio.
+ * El modo lo pone public/tema.js en <html data-tema="claro|oscuro">; sin él se ve el oscuro.
+ * El texto llega a un contraste de 4,5:1 sobre todos los fondos en los que se usa.
+ */
+@theme {
+  /* Fondos: página, tarjetas, campos donde se escribe y lo que resalta */
+  --color-fondo: #0e1628;
+  --color-panel: #1a2642;
+  --color-campo: #101a30;
+  --color-realce: #2c3b60;
+  --color-borde: #334569;
+  --color-borde-fuerte: #6b7fa8;
+
+  /* Texto, de más a menos importante */
+  --color-titulo: #ffffff;
+  --color-texto: #e1e9f7;
+  --color-suave: #bccae2;
+  --color-tenue: #a3b3d0;
+
+  /* Brasas: enlaces, selección y botones. sobre-acento es el texto encima de acento-solido */
+  --color-acento: #ffb43a;
+  --color-acento-vivo: #ffcd78;
+  --color-acento-borde: #b87418;
+  --color-acento-fondo: #3b2b14;
+  --color-acento-solido: #ffa21f;
+  --color-acento-solido-vivo: #ffba52;
+  --color-sobre-acento: #1f1300;
+
+  --color-peligro: #ff938e;
+  --color-peligro-borde: #b34747;
+  --color-peligro-fondo: #40191f;
+  --color-peligro-solido: #f0524d;
+  --color-exito: #4fe3a1;
+  --color-exito-borde: #238a61;
+  --color-exito-fondo: #113a33;
+  --color-exito-solido: #27bd7a;
+  --color-alerta: #ff9a52;
+  --color-magia: #66ccff;
+}
+
+/* tema-claro:hidden, tema-oscuro:hidden... para lo que cambia algo más que el color */
+@custom-variant tema-claro (&:where([data-tema='claro'] *));
+@custom-variant tema-oscuro (&:where(:root:not([data-tema='claro']) *));
+
+:root {
+  color-scheme: dark;
+}
+
+[data-tema='claro'] {
+  color-scheme: light;
+
+  --color-fondo: #edf2f8;
+  --color-panel: #ffffff;
+  --color-campo: #ffffff;
+  --color-realce: #d9e2ed;
+  --color-borde: #c8d3e0;
+  --color-borde-fuerte: #75859b;
+
+  --color-titulo: #0d1624;
+  --color-texto: #233044;
+  --color-suave: #415066;
+  --color-tenue: #526176;
+
+  --color-acento: #a03f00;
+  --color-acento-vivo: #7a3000;
+  --color-acento-borde: #dd8f36;
+  --color-acento-fondo: #ffecd0;
+  --color-acento-solido: #ff9f1a;
+  --color-acento-solido-vivo: #ffb648;
+  --color-sobre-acento: #1f1300;
+
+  --color-peligro: #b3182a;
+  --color-peligro-borde: #e2848c;
+  --color-peligro-fondo: #fde7e9;
+  --color-peligro-solido: #d92d3a;
+  --color-exito: #07693b;
+  --color-exito-borde: #67bd90;
+  --color-exito-fondo: #ddf6e8;
+  --color-exito-solido: #149a58;
+  --color-alerta: #b83a00;
+  --color-magia: #005f9e;
+}
+
+/*
  * ? Clases reutilizables para no repetir 20 utilidades en cada botón.
  * ? En el móvil lo que se pulsa mide 44px, y los campos llevan letra de 16px para que iOS no amplíe la página.
  */
 @layer base {
   body {
-    @apply min-h-screen bg-stone-950 text-stone-200 antialiased;
+    @apply min-h-screen bg-fondo text-texto antialiased;
   }
   /* Una dirección web larga no ensancha la página */
   p, h1, h2, h3, dd {
@@ -19,45 +103,45 @@
 
 @layer components {
   .btn-primario {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-amber-600 px-4 py-2 text-sm font-medium text-stone-950 transition hover:bg-amber-500 disabled:cursor-not-allowed disabled:opacity-50 max-md:min-h-11;
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-acento-solido px-4 py-2 text-sm font-semibold text-sobre-acento transition hover:bg-acento-solido-vivo disabled:cursor-not-allowed disabled:opacity-50 max-md:min-h-11;
   }
   .btn-secundario {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-amber-700/60 px-4 py-2 text-sm text-amber-500 transition hover:border-amber-500 hover:bg-amber-950/20 hover:text-amber-400 disabled:cursor-not-allowed disabled:opacity-50 max-md:min-h-11;
+    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-acento-borde px-4 py-2 text-sm text-acento transition hover:border-acento hover:bg-acento-fondo hover:text-acento-vivo disabled:cursor-not-allowed disabled:opacity-50 max-md:min-h-11;
   }
   .btn-peligro {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-red-800/60 px-4 py-2 text-sm text-red-400 transition hover:border-red-500 hover:bg-red-950/30 disabled:cursor-not-allowed disabled:opacity-50 max-md:min-h-11;
+    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-peligro-borde px-4 py-2 text-sm text-peligro transition hover:border-peligro hover:bg-peligro-fondo disabled:cursor-not-allowed disabled:opacity-50 max-md:min-h-11;
   }
   .btn-icono {
-    @apply inline-flex items-center justify-center rounded px-2 py-1 text-xs text-stone-400 transition max-md:min-h-11 max-md:px-3 max-md:text-sm hover:bg-stone-800 hover:text-stone-100;
+    @apply inline-flex items-center justify-center rounded px-2 py-1 text-xs text-suave transition max-md:min-h-11 max-md:px-3 max-md:text-sm hover:bg-realce hover:text-titulo;
   }
   .btn-login {
-    @apply flex w-full items-center justify-center gap-3 rounded-lg border border-amber-700/60 bg-stone-950 px-5 py-3.5 text-xs font-medium uppercase tracking-wider text-amber-500 shadow-lg transition hover:border-amber-500 hover:bg-amber-950/20 hover:text-amber-400 active:scale-[0.98] disabled:opacity-50;
+    @apply flex w-full items-center justify-center gap-3 rounded-lg border border-acento-borde bg-campo px-5 py-3.5 text-xs font-medium uppercase tracking-wider text-acento shadow-lg transition hover:border-acento hover:bg-acento-fondo hover:text-acento-vivo active:scale-[0.98] disabled:opacity-50;
   }
   .card {
-    @apply rounded-xl border border-stone-800 bg-stone-900 p-5 max-md:p-4;
+    @apply rounded-xl border border-borde bg-panel p-5 shadow-sm max-md:p-4;
   }
   .campo-label {
-    @apply mb-1 block text-xs font-medium uppercase tracking-wider text-stone-400;
+    @apply mb-1 block text-xs font-medium uppercase tracking-wider text-suave;
   }
   .campo-input {
-    @apply w-full rounded-lg border border-stone-700 bg-stone-950 px-3 py-2 text-sm text-stone-100 placeholder-stone-600 outline-none transition focus:border-amber-600 focus:ring-1 focus:ring-amber-600 disabled:opacity-60 max-md:min-h-11 max-md:text-base;
+    @apply w-full rounded-lg border border-borde-fuerte bg-campo px-3 py-2 text-sm text-titulo placeholder-tenue outline-none transition focus:border-acento focus:ring-1 focus:ring-acento disabled:opacity-60 max-md:min-h-11 max-md:text-base;
   }
   .campo-error {
-    @apply mt-1 text-xs text-red-400;
+    @apply mt-1 text-xs text-peligro;
   }
   .aviso-error {
-    @apply rounded-lg border border-red-900 bg-red-950/40 px-4 py-3 text-sm text-red-300;
+    @apply rounded-lg border border-peligro-borde bg-peligro-fondo px-4 py-3 text-sm text-peligro;
   }
   .enlace-volver {
-    @apply inline-flex items-center text-sm text-stone-400 hover:text-stone-100 max-md:min-h-11;
+    @apply inline-flex items-center text-sm text-suave hover:text-titulo max-md:min-h-11;
   }
   .casilla {
-    @apply h-4 w-4 shrink-0 accent-amber-600 max-md:h-5 max-md:w-5;
+    @apply h-4 w-4 shrink-0 accent-acento max-md:h-5 max-md:w-5;
   }
   .badge {
     @apply inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs;
   }
   .titulo-pagina {
-    @apply font-serif text-2xl font-bold uppercase tracking-wide text-stone-100;
+    @apply font-serif text-2xl font-bold uppercase tracking-wide text-titulo;
   }
 }

@@ -29,14 +29,14 @@ export default function Dashboard() {
         fetchCharacters();
     }, [fetchCharacters]);
 
-    if (loading) return <Pagina ancho="max-w-5xl"><p className="text-stone-500 text-sm text-center py-24">Cargando tus aventureros…</p></Pagina>;
+    if (loading) return <Pagina ancho="max-w-5xl"><p className="text-tenue text-sm text-center py-24">Cargando tus aventureros…</p></Pagina>;
 
     return (
         <Pagina ancho="max-w-5xl">
-            <header className="flex flex-wrap items-end justify-between gap-3 border-b border-stone-800 pb-4">
+            <header className="flex flex-wrap items-end justify-between gap-3 border-b border-borde pb-4">
                 <div className="min-w-0">
-                    <p className="text-xs text-stone-500">Bienvenido de vuelta</p>
-                    <h1 className="text-2xl font-bold text-stone-100 break-words">{user?.username}</h1>
+                    <p className="text-xs text-tenue">Bienvenido de vuelta</p>
+                    <h1 className="text-2xl font-bold text-titulo break-words">{user?.username}</h1>
                 </div>
                 {characters.length > 0 && <Link to="/nuevoPersonaje" className={enlacePrincipalCls}>Crear personaje</Link>}
             </header>
@@ -48,11 +48,11 @@ export default function Dashboard() {
                 </div>
             ) : characters.length === 0 ? (
                 <div className={`${cajaCls} px-4 py-12 text-center space-y-5`}>
-                    <p className="text-stone-400 text-sm">Aún no tienes personajes.</p>
+                    <p className="text-suave text-sm">Aún no tienes personajes.</p>
                     <Link to="/nuevoPersonaje" className={`${enlacePrincipalCls} inline-block`}>Crear personaje</Link>
                 </div>
             ) : (
-                <Seccion titulo="Tus aventureros" extra={<span className="text-xs text-stone-500">{characters.length}</span>}>
+                <Seccion titulo="Tus aventureros" extra={<span className="text-xs text-tenue">{characters.length}</span>}>
                     <CharacterGrid characters={characters} />
                 </Seccion>
             )}

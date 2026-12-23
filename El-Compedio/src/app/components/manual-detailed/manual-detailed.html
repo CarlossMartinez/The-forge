@@ -1,25 +1,25 @@
 <a routerLink="/" class="enlace-volver">← Todos los manuales</a>
 
 @if (cargando()) {
-  <p class="mt-6 text-stone-400" role="status">Cargando manual…</p>
+  <p class="mt-6 text-suave" role="status">Cargando manual…</p>
 } @else if (error()) {
   <div class="card mt-6 text-center" role="alert">
-    <p class="text-stone-300">{{ error() }}</p>
+    <p class="text-texto">{{ error() }}</p>
     <button type="button" class="btn-secundario mt-4" (click)="cargarManualFull()">Reintentar</button>
   </div>
 } @else if (manualFull(); as manual) {
-  <header class="mt-4 mb-8 flex flex-wrap items-start justify-between gap-4 border-b border-stone-800 pb-8">
+  <header class="mt-4 mb-8 flex flex-wrap items-start justify-between gap-4 border-b border-borde pb-8">
     <div class="min-w-0">
-      <p class="font-mono text-xs text-amber-600">{{ manual.manual_code }}</p>
-      <h1 class="mt-1 font-serif text-3xl font-bold leading-tight text-balance text-stone-100 sm:text-4xl">
+      <p class="font-mono text-xs text-acento">{{ manual.manual_code }}</p>
+      <h1 class="mt-1 font-serif text-3xl font-bold leading-tight text-balance text-titulo sm:text-4xl">
         {{ manual.name }}
       </h1>
-      <p class="mt-4 max-w-2xl whitespace-pre-line leading-relaxed text-stone-400">{{ manual.description }}</p>
+      <p class="mt-4 max-w-2xl whitespace-pre-line leading-relaxed text-suave">{{ manual.description }}</p>
       <div class="mt-5 flex flex-wrap gap-2">
-        <span class="badge border-amber-800/60 text-amber-500">{{ etiquetaTipo(manual.manual_type) }}</span>
-        <span class="badge border-stone-700 text-stone-400">{{ manual.system }}</span>
+        <span class="badge border-acento-borde bg-acento-fondo text-acento">{{ etiquetaTipo(manual.manual_type) }}</span>
+        <span class="badge border-borde-fuerte text-suave">{{ manual.system }}</span>
         @if (!manual.is_active) {
-          <span class="badge border-stone-700 text-stone-400">Desactivado</span>
+          <span class="badge border-borde-fuerte text-suave">Desactivado</span>
         }
       </div>
     </div>
@@ -39,18 +39,18 @@
             [routerLink]="[]"
             [queryParams]="{ seccion }"
             class="flex shrink-0 items-center justify-between gap-3 rounded-lg px-3 py-2 text-sm transition max-md:min-h-11"
-            [class]="activa === seccion ? 'bg-amber-950/40 text-amber-400' : 'text-stone-400 hover:bg-stone-900 hover:text-stone-100'"
+            [class]="activa === seccion ? 'bg-acento-fondo text-acento' : 'text-suave hover:bg-panel hover:text-titulo'"
             [attr.aria-current]="activa === seccion ? 'true' : null"
           >
             <span>{{ config[seccion].titulo }}</span>
-            <span class="text-xs tabular-nums text-stone-400">{{ contar(seccion) }}</span>
+            <span class="text-xs tabular-nums text-suave">{{ contar(seccion) }}</span>
           </a>
         }
       </nav>
 
       <section aria-labelledby="titulo-seccion">
         <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <h2 id="titulo-seccion" class="font-serif text-2xl font-bold text-stone-100">
+          <h2 id="titulo-seccion" class="font-serif text-2xl font-bold text-titulo">
             {{ config[activa].titulo }}
           </h2>
           @if (elementos().length > 5) {
@@ -67,23 +67,23 @@
         </div>
 
         @if (filtrados().length === 0) {
-          <p class="card text-center text-stone-400" role="status">Nada coincide con tu búsqueda.</p>
+          <p class="card text-center text-suave" role="status">Nada coincide con tu búsqueda.</p>
         } @else {
           <ul class="space-y-3">
             @for (elemento of visibles(); track elemento.id) {
               <li class="card">
-                <h3 class="font-serif text-lg font-bold text-stone-100">{{ elemento['name'] }}</h3>
+                <h3 class="font-serif text-lg font-bold text-titulo">{{ elemento['name'] }}</h3>
                 @if (subtitulo(elemento); as texto) {
-                  <p class="mt-0.5 text-sm text-amber-500">{{ texto }}</p>
+                  <p class="mt-0.5 text-sm text-acento">{{ texto }}</p>
                 }
-                <p class="mt-2 max-w-prose whitespace-pre-line text-sm leading-relaxed text-stone-300">{{ elemento['description'] }}</p>
+                <p class="mt-2 max-w-prose whitespace-pre-line text-sm leading-relaxed text-texto">{{ elemento['description'] }}</p>
                 @if (ficha(elemento); as datos) {
                   @if (datos.length > 0) {
-                    <dl class="mt-4 flex flex-wrap gap-x-8 gap-y-3 border-t border-stone-800 pt-3 text-sm">
+                    <dl class="mt-4 flex flex-wrap gap-x-8 gap-y-3 border-t border-borde pt-3 text-sm">
                       @for (dato of datos; track dato.label) {
                         <div>
-                          <dt class="text-xs text-stone-400">{{ dato.label }}</dt>
-                          <dd class="text-stone-200">{{ dato.valor }}</dd>
+                          <dt class="text-xs text-suave">{{ dato.label }}</dt>
+                          <dd class="text-texto">{{ dato.valor }}</dd>
                         </div>
                       }
                     </dl>
@@ -102,7 +102,7 @@
     </div>
   } @else {
     <div class="card text-center">
-      <p class="text-stone-400">Este manual todavía no tiene contenido.</p>
+      <p class="text-suave">Este manual todavía no tiene contenido.</p>
       @if (esMio()) {
         <a [routerLink]="['/editor', manual.manual_code]" class="btn-secundario mt-4">Añadir contenido</a>
       }

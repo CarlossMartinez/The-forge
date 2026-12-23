@@ -7,11 +7,11 @@ import { Opcion } from '../ui';
 export default function Elecciones({ lista, onElige, disabled }) {
     return lista.map((e) => (
         <fieldset key={e.clave} disabled={disabled} className="space-y-1.5">
-            <legend className="text-sm text-stone-300 mb-1.5">
-                {e.titulo} <span className="text-xs text-stone-500">· {e.origen} · {e.elegido.length} de {e.cantidad}
+            <legend className="text-sm text-texto mb-1.5">
+                {e.titulo} <span className="text-xs text-tenue">· {e.origen} · {e.elegido.length} de {e.cantidad}
                     {e.que === 'caracteristica' && ` (+${e.valor})`}</span>
             </legend>
-            {e.opciones.length === 0 && <p className="text-xs text-stone-500">Todavía no hay nada que elegir aquí.</p>}
+            {e.opciones.length === 0 && <p className="text-xs text-tenue">Todavía no hay nada que elegir aquí.</p>}
             <div className={`grid gap-1.5 ${e.que === 'opcion' && e.opciones.some((o) => o.descripcion) ? '' : 'grid-cols-2 sm:grid-cols-3'}`}>
                 {e.opciones.map((o) => {
                     const marcada = e.elegido.includes(o.id);

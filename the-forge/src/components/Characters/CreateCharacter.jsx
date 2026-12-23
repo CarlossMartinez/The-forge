@@ -107,7 +107,7 @@ export default function CreateCharacter() {
         return () => { vigente = false; };
     }, [claveHechizos]);
 
-    if (!datos) return <Pagina ancho="max-w-3xl">{error ? <Aviso tono="error">{error}</Aviso> : <p className="text-stone-500 text-sm text-center py-24">Cargando el creador…</p>}</Pagina>;
+    if (!datos) return <Pagina ancho="max-w-3xl">{error ? <Aviso tono="error">{error}</Aviso> : <p className="text-tenue text-sm text-center py-24">Cargando el creador…</p>}</Pagina>;
 
     const ficha = clase ? previa.ficha : null;
     const alDia = previa.clave === claveCuerpo;
@@ -199,33 +199,33 @@ export default function CreateCharacter() {
         <Pagina ancho="max-w-3xl" barra>
             <header className="flex items-start justify-between gap-3">
                 <div>
-                    <p className="text-xs text-stone-500">Paso {paso + 1} de {pasos.length}</p>
-                    <h1 className="text-2xl font-bold text-stone-100">{pj.name.trim() || 'Nuevo aventurero'}</h1>
+                    <p className="text-xs text-tenue">Paso {paso + 1} de {pasos.length}</p>
+                    <h1 className="text-2xl font-bold text-titulo">{pj.name.trim() || 'Nuevo aventurero'}</h1>
                 </div>
-                <button type="button" aria-expanded={confirmaVaciar} onClick={() => setConfirmaVaciar(!confirmaVaciar)} className="shrink-0 text-xs text-stone-500 hover:text-stone-300 md:mt-1 max-md:min-h-11 max-md:text-sm">Empezar de cero</button>
+                <button type="button" aria-expanded={confirmaVaciar} onClick={() => setConfirmaVaciar(!confirmaVaciar)} className="shrink-0 text-xs text-tenue hover:text-texto md:mt-1 max-md:min-h-11 max-md:text-sm">Empezar de cero</button>
             </header>
 
             {confirmaVaciar && (
                 <Aviso>
                     <p>Se borra todo lo que has elegido para este personaje.</p>
                     <div className="flex gap-1.5 mt-2">
-                        <button type="button" onClick={empiezaDeNuevo} className={`${botonCls} !border-red-800 text-red-300`}>Borrar y empezar</button>
+                        <button type="button" onClick={empiezaDeNuevo} className={`${botonCls} !border-peligro-borde text-peligro`}>Borrar y empezar</button>
                         <button type="button" onClick={() => setConfirmaVaciar(false)} className={botonCls}>Seguir con este</button>
                     </div>
                 </Aviso>
             )}
 
             <div aria-hidden="true" className="md:hidden flex gap-1 !mt-3">
-                {pasos.map(([id], i) => <span key={id} className={`h-1 flex-1 rounded ${actual === id ? 'bg-amber-500' : i < paso && !falta[id] ? 'bg-emerald-700' : 'bg-stone-800'}`} />)}
+                {pasos.map(([id], i) => <span key={id} className={`h-1 flex-1 rounded ${actual === id ? 'bg-acento-solido' : i < paso && !falta[id] ? 'bg-exito-solido' : 'bg-realce'}`} />)}
             </div>
 
             {/* En el móvil la lista se abre desde la barra de abajo */}
             {verPasos && <button type="button" aria-label="Cerrar la lista de pasos" onClick={() => setVerPasos(false)} className="md:hidden fixed inset-0 z-10 bg-black/60 !m-0" />}
-            <nav id="pasos" aria-label="Pasos" className={`flex flex-wrap gap-1.5 max-md:fixed max-md:inset-x-0 max-md:bottom-[calc(3.75rem+env(safe-area-inset-bottom))] max-md:z-10 max-md:grid max-md:grid-cols-2 max-md:p-4 max-md:bg-stone-950 max-md:border-t max-md:border-stone-800 ${verPasos ? '' : 'max-md:hidden'}`}>
+            <nav id="pasos" aria-label="Pasos" className={`flex flex-wrap gap-1.5 max-md:fixed max-md:inset-x-0 max-md:bottom-[calc(3.75rem+env(safe-area-inset-bottom))] max-md:z-10 max-md:grid max-md:grid-cols-2 max-md:p-4 max-md:bg-fondo max-md:border-t max-md:border-borde ${verPasos ? '' : 'max-md:hidden'}`}>
                 {pasos.map(([id, nombre], i) => (
                     <button key={id} type="button" onClick={() => ve(i)} aria-current={actual === id ? 'step' : undefined}
-                        className={`px-2.5 py-1.5 max-md:min-h-12 max-md:text-left max-md:text-sm rounded border text-xs transition-colors ${actual === id ? 'border-amber-700 text-amber-500 bg-amber-950/20' : 'border-stone-800 text-stone-400 hover:border-stone-600'}`}>
-                        {id !== 'resumen' && <span aria-hidden="true" className={falta[id] ? 'text-stone-600' : 'text-emerald-500'}>{falta[id] ? '○ ' : '✓ '}</span>}
+                        className={`px-2.5 py-1.5 max-md:min-h-12 max-md:text-left max-md:text-sm rounded border text-xs transition-colors ${actual === id ? 'border-acento-borde text-acento bg-acento-fondo' : 'border-borde text-suave hover:border-borde-fuerte'}`}>
+                        {id !== 'resumen' && <span aria-hidden="true" className={falta[id] ? 'text-tenue' : 'text-exito'}>{falta[id] ? '○ ' : '✓ '}</span>}
                         {nombre}
                     </button>
                 ))}
@@ -246,7 +246,7 @@ export default function CreateCharacter() {
                     <Galeria titulo="Clase" lista={deManuales(datos.clases)} elegido={clase} detalle={(c) => `d${c.hit_die}${c.lanzador ? ' · conjuros' : ''}`}
                         onElige={(id) => cambia({ clase: id, subclase: null, conjuros: [], preparados: null, equipo: VACIO.equipo })} />
                     {subclases.length > 0 && <Galeria titulo="Subclase" lista={subclases} elegido={subclase} onElige={(id) => cambia({ subclase: id })} />}
-                    {clase && subclases.length === 0 && clase.subclass_level > 1 && <p className="text-xs text-stone-500">La subclase se elige en el nivel {clase.subclass_level}, al subir de nivel.</p>}
+                    {clase && subclases.length === 0 && clase.subclass_level > 1 && <p className="text-xs text-tenue">La subclase se elige en el nivel {clase.subclass_level}, al subir de nivel.</p>}
                 </>
             )}
 
@@ -300,7 +300,7 @@ export default function CreateCharacter() {
                             </ul>
                         </Aviso>
                     )}
-                    <p className="text-xs text-stone-500">El personaje se crea en el nivel 1. Si empezáis más arriba, súbelo nivel a nivel desde su ficha.</p>
+                    <p className="text-xs text-tenue">El personaje se crea en el nivel 1. Si empezáis más arriba, súbelo nivel a nivel desde su ficha.</p>
                 </Seccion>
             )}
 
@@ -308,8 +308,8 @@ export default function CreateCharacter() {
             <BarraAcciones>
                 <button type="button" disabled={paso === 0} onClick={() => ve(paso - 1)} className={botonCls}>Anterior</button>
                 <button type="button" aria-expanded={verPasos} aria-controls="pasos" onClick={() => setVerPasos(!verPasos)} className="md:hidden min-h-11 min-w-0 flex-1 text-center leading-tight">
-                    <span className="block text-sm text-stone-200 truncate">{pasos[Math.min(paso, pasos.length - 1)][1]} <span aria-hidden="true" className="text-stone-500">{verPasos ? '▾' : '▴'}</span></span>
-                    <span className="block text-[11px] text-stone-500">Ver los pasos</span>
+                    <span className="block text-sm text-texto truncate">{pasos[Math.min(paso, pasos.length - 1)][1]} <span aria-hidden="true" className="text-tenue">{verPasos ? '▾' : '▴'}</span></span>
+                    <span className="block text-[11px] text-tenue">Ver los pasos</span>
                 </button>
                 {actual === 'resumen'
                     ? <button type="button" disabled={Boolean(impide) || guardando || !alDia} onClick={crea} className={botonPrincipalCls}>{guardando ? 'Creando…' : <>Crear<span className="max-md:hidden">&nbsp;personaje</span></>}</button>
@@ -375,7 +375,7 @@ function Resumen({ ficha, alDia }) {
 function Galeria({ titulo, lista, elegido, detalle, onElige }) {
     return (
         <Seccion titulo={titulo}>
-            {lista.length === 0 && <p className="text-sm text-stone-400">Los manuales marcados no traen nada aquí. Puedes marcar otros en el paso Clase.</p>}
+            {lista.length === 0 && <p className="text-sm text-suave">Los manuales marcados no traen nada aquí. Puedes marcar otros en el paso Clase.</p>}
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
                 {lista.map((o) => (
                     <Opcion key={o.id} tipo="radio" name={titulo} marcada={elegido?.id === o.id} titulo={o.name} detalle={detalle?.(o)} onChange={() => onElige(o.id)} />
@@ -383,7 +383,7 @@ function Galeria({ titulo, lista, elegido, detalle, onElige }) {
             </div>
             {elegido && (
                 <div className="space-y-1.5 pt-1">
-                    <p className="text-sm text-stone-400 leading-relaxed">{elegido.description}</p>
+                    <p className="text-sm text-suave leading-relaxed">{elegido.description}</p>
                     {(elegido.rasgos ?? []).map((r) => <Desplegable key={r.id} titulo={r.name}>{r.description}</Desplegable>)}
                 </div>
             )}
@@ -400,7 +400,7 @@ function Conjuros({ magia, maximos, elegidos, aprendidos, preparados, maxPrepara
 
     return (
         <Seccion titulo="Conjuros">
-            <p className="text-sm text-stone-400">{explica}</p>
+            <p className="text-sm text-suave">{explica}</p>
             {magia.siempre.length > 0 && <Aviso>Tu subclase te da siempre preparados {magia.siempre.map((h) => h.name).join(' y ')}. No cuentan para el límite.</Aviso>}
             <ListaConjuros opciones={magia.opciones} elegidos={elegidos} limites={maximos} nombre={{ prepared: 'Preparados', spellbook: 'En el libro', known: 'Conocidos' }[magia.modo]} onAlterna={onAlterna} />
             {magia.modo === 'spellbook' && aprendidos.length > 0 && (
@@ -435,12 +435,12 @@ function Equipo({ objetos, clase, trasfondo, valor, equipo, onCambia }) {
 
             {valor.modo === 'clase' ? (
                 <>
-                    {clase.equipo.length === 0 && <p className="text-sm text-stone-400">Esta clase no trae equipo definido. Puedes comprarlo con dinero o añadirlo en la ficha.</p>}
+                    {clase.equipo.length === 0 && <p className="text-sm text-suave">Esta clase no trae equipo definido. Puedes comprarlo con dinero o añadirlo en la ficha.</p>}
                     {clase.equipo.map((alternativas, i) => (alternativas.length === 1
-                        ? <p key={i} className={`${cajaCls} px-3 py-2 text-sm text-stone-300`}>Siempre: {describe(alternativas[0])}</p>
+                        ? <p key={i} className={`${cajaCls} px-3 py-2 text-sm text-texto`}>Siempre: {describe(alternativas[0])}</p>
                         : (
                             <fieldset key={i} className="space-y-1.5">
-                                <legend className="text-sm text-stone-300 mb-1.5">Elige una opción</legend>
+                                <legend className="text-sm text-texto mb-1.5">Elige una opción</legend>
                                 <div className="grid min-[480px]:grid-cols-2 gap-1.5">
                                     {alternativas.map((a, j) => (
                                         <Opcion key={j} tipo="radio" name={`grupo-${i}`} marcada={valor.grupos[i] === j} titulo={describe(a)} onChange={() => onCambia({ grupos: { ...valor.grupos, [i]: j } })} />
@@ -448,7 +448,7 @@ function Equipo({ objetos, clase, trasfondo, valor, equipo, onCambia }) {
                                 </div>
                             </fieldset>
                         )))}
-                    {trasfondo?.datos && <p className={`${cajaCls} px-3 py-2 text-sm text-stone-300`}>Del trasfondo: {describe(trasfondo.datos.equipo ?? {})} y {trasfondo.datos.oro ?? 0} po</p>}
+                    {trasfondo?.datos && <p className={`${cajaCls} px-3 py-2 text-sm text-texto`}>Del trasfondo: {describe(trasfondo.datos.equipo ?? {})} y {trasfondo.datos.oro ?? 0} po</p>}
                 </>
             ) : (
                 <>
@@ -460,7 +460,7 @@ function Equipo({ objetos, clase, trasfondo, valor, equipo, onCambia }) {
                     </div>
                     {valor.oro !== null && (
                         <>
-                            <p className="text-sm text-stone-400">Te quedan <span className="font-bold text-amber-500">{equipo.oro} po</span>.</p>
+                            <p className="text-sm text-suave">Te quedan <span className="font-bold text-acento">{equipo.oro} po</span>.</p>
                             {equipo.lista.length > 0 && (
                                 <ul className="flex flex-wrap gap-1.5">
                                     {equipo.lista.map((o) => (
@@ -478,5 +478,5 @@ function Equipo({ objetos, clase, trasfondo, valor, equipo, onCambia }) {
 }
 
 function Linea({ nombre, valor }) {
-    return <p><span className="text-stone-500">{nombre}: </span><span className="text-stone-200">{valor || 'sin elegir'}</span></p>;
+    return <p><span className="text-tenue">{nombre}: </span><span className="text-texto">{valor || 'sin elegir'}</span></p>;
 }

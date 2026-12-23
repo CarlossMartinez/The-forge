@@ -2,7 +2,7 @@ import { cajaCls, conSigno } from '../../utiles';
 import { Seccion } from '../ui';
 
 const GRADOS = [['○', 'sin competencia'], ['●', 'con competencia'], ['◆', 'con pericia']];
-const filaCls = `${cajaCls} flex items-center gap-2 px-3 py-2 max-md:min-h-11 text-left text-sm hover:border-amber-700/60 transition-colors`;
+const filaCls = `${cajaCls} flex items-center gap-2 px-3 py-2 max-md:min-h-11 text-left text-sm hover:border-acento-borde transition-colors`;
 
 export default function Habilidades({ ficha, tira }) {
     const listas = [['Competencias', ficha.competencias], ['Idiomas', ficha.idiomas], ['Sentidos', ficha.sentidos], ['Resistencias', ficha.resistencias]];
@@ -22,10 +22,10 @@ export default function Habilidades({ ficha, tira }) {
                         <Fila key={id} nombre={h.nombre} detalle={ficha.caracteristicas[h.caracteristica].nombre} grado={h.grado} bono={h.bono} onClick={() => tira(h.nombre, h.bono)} />
                     ))}
                 </div>
-                {ficha.ca.desventaja_sigilo && <p className="text-xs text-stone-500">Tu armadura da desventaja en Sigilo.</p>}
+                {ficha.ca.desventaja_sigilo && <p className="text-xs text-tenue">Tu armadura da desventaja en Sigilo.</p>}
             </Seccion>
             {listas.filter(([, l]) => l.length).map(([titulo, lista]) => (
-                <Seccion key={titulo} titulo={titulo}><p className="text-sm text-stone-300">{lista.join(', ')}</p></Seccion>
+                <Seccion key={titulo} titulo={titulo}><p className="text-sm text-texto">{lista.join(', ')}</p></Seccion>
             ))}
         </div>
     );
@@ -34,10 +34,10 @@ export default function Habilidades({ ficha, tira }) {
 function Fila({ nombre, detalle, grado, bono, onClick }) {
     return (
         <button type="button" onClick={onClick} className={filaCls}>
-            <span aria-hidden="true" className={grado ? 'text-amber-500' : 'text-stone-600'}>{GRADOS[grado][0]}</span>
+            <span aria-hidden="true" className={grado ? 'text-acento' : 'text-tenue'}>{GRADOS[grado][0]}</span>
             <span className="sr-only">{GRADOS[grado][1]}</span>
-            <span className="flex-1 min-w-0 text-stone-200">{nombre}{detalle && <span className="text-stone-500 text-xs"> · {detalle}</span>}</span>
-            <span className="text-amber-500 font-medium">{conSigno(bono)}</span>
+            <span className="flex-1 min-w-0 text-texto">{nombre}{detalle && <span className="text-tenue text-xs"> · {detalle}</span>}</span>
+            <span className="text-acento font-medium">{conSigno(bono)}</span>
         </button>
     );
 }

@@ -29,8 +29,9 @@ services:
     depends_on:
       db:
         condition: service_healthy
+    # Solo accesible desde este ordenador, como los demás
     ports:
-      - "8000:8080"  
+      - "127.0.0.1:8000:8080"  
 
   the-forge:
     build:
@@ -41,7 +42,7 @@ services:
     depends_on:
       - back-forge
     ports:
-      - "3000:80"
+      - "127.0.0.1:3000:80"
 
   el-compedio:
     build: ./El-Compedio
@@ -49,7 +50,7 @@ services:
     depends_on:
       - back-forge
     ports:
-      - "4200:80"
+      - "127.0.0.1:4200:80"
 
   # Crea en Postgres el usuario de solo lectura que usa n8n y termina.
   n8n-db-init:

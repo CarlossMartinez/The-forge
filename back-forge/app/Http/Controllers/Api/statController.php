@@ -53,12 +53,13 @@ class statController extends Controller{
 
     }
 
-    public function update(UpdateStatRequest $request)
+    public function update(UpdateStatRequest $request, $id)
     {
         
         $validatedData = $request->validated();
 
-        $stat = Stat::find($request->id);
+        // ! El id de la ruta, que es el que comprueba manual.owner: $request->id se podía cambiar desde el body
+        $stat = Stat::find($id);
 
         if (!$stat) {
             return response()->json(['message' => 'Stat no encontrada'], 404);

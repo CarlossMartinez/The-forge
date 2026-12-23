@@ -16,8 +16,11 @@ use App\Http\Requests\StoreUserRequest;
 
 class userController extends Controller
 {
-    public function index()
+    // La lista entera, con los correos, es solo para los admins
+    public function index(Request $request)
     {
+        $this->soloAdmin($request);
+
         $users = User::all();
 
         if($users->isEmpty()) {
@@ -27,9 +30,10 @@ class userController extends Controller
         return response()->json($users, 200);
     }
 
-    public function show($id)
+    public function show(Request $request, $id)
     {
-        
+        $this->soloDuenioOAdmin($request, $id);
+
         $user = User::find($id);
         if(!$user){
             return response()->json(['message' => 'Usuario no encontrado'], 404);
@@ -50,8 +54,11 @@ class userController extends Controller
         return response()->json(['message' => 'Usuario creado exitosamente', 'user' => $user], 201); // El codigo 201 es para decir que se ha creado bien
     }
 
-    public function update(UpdateUserRequest $request, User $user)
+    public function update(UpdateUserRequest $request)
     {
+        // Los permisos y los campos permitidos se comprueban en UpdateUserRequest
+        $user = $request->usuario();
+
         try {
             $data = $request->validated();
             $user->update($data);
@@ -67,8 +74,12 @@ class userController extends Controller
         }
     }
 
-    public function destroy(User $user)
+    public function destroy(Request $request, $userUpdateDestroy)
     {
+        $user = User::deRuta($userUpdateDestroy);
+        $this->soloDuenioOAdmin($request, $user?->id);
+        abort_unless($user, 404, 'Usuario no encontrado');
+
         try {
             $user->delete();
             return (new UserResource($user))->additional(['msg' => 'Usuari eliminat correctament']);
@@ -94,5 +105,16 @@ class userController extends Controller
         } catch (Exception $e) {
             return response()->json(['message' => 'Error al obtener personajes del usuario', 'error' => $e->getMessage()], 500);
         }
+    }
+
+    private function soloAdmin(Request $request): void
+    {
+        abort_unless($request->user()->esAdmin(), 403, 'Solo un administrador puede hacer esto');
+    }
+
+    // Un id que no existe da también 403: así no se puede averiguar qué usuarios hay
+    private function soloDuenioOAdmin(Request $request, $id): void
+    {
+        abort_unless($request->user()->esAdmin() || (int) $request->user()->id === (int) $id, 403, 'No puedes ver ni cambiar a otro usuario');
     }
 }

@@ -29,7 +29,7 @@ export default function Inventario({ pj, pide, guarda, ocupado }) {
                 <div className="grid grid-cols-5 gap-1.5">
                     {MONEDAS.map(([clave, nombre]) => (
                         <Campo key={clave} etiqueta={nombre}>
-                            <input key={pj.monedas[clave] ?? 0} type="number" min={0} defaultValue={pj.monedas[clave] ?? 0} onBlur={(e) => guardaMoneda(clave, e.target.value)} className={`${inputCls} !px-1 text-center`} />
+                            <input key={pj.monedas[clave] ?? 0} type="number" inputMode="numeric" min={0} defaultValue={pj.monedas[clave] ?? 0} onBlur={(e) => guardaMoneda(clave, e.target.value)} className={`${inputCls} !px-1 text-center`} />
                         </Campo>
                     ))}
                 </div>
@@ -49,7 +49,7 @@ export default function Inventario({ pj, pide, guarda, ocupado }) {
                                 <BotonPunto etiqueta={`Uno más de ${o.name}`} disabled={ocupado} onClick={() => pide('put', `objetos/${o.id}`, { cantidad: o.quantity + 1 })}>+</BotonPunto>
                                 {puesto && <button type="button" disabled={ocupado} className={botonCls} onClick={() => pide('put', `objetos/${o.id}`, { equipado: !o.is_equipped })}>{o.is_equipped ? 'Guardar' : 'Equipar'}</button>}
                                 {o.datos?.sintonizacion && <button type="button" disabled={ocupado} className={botonCls} onClick={() => pide('put', `objetos/${o.id}`, { sintonizado: !o.is_attuned })}>{o.is_attuned ? 'Dejar de sintonizar' : 'Sintonizar'}</button>}
-                                <button type="button" disabled={ocupado} className="text-red-400 underline" onClick={() => pide('delete', `objetos/${o.id}`)}>Quitar</button>
+                                <button type="button" disabled={ocupado} className={`${botonCls} text-red-300`} onClick={() => pide('delete', `objetos/${o.id}`)}>Quitar</button>
                             </div>
                             {o.datos?.sintonizacion && !(o.is_attuned && o.is_equipped) && o.modificadores?.length > 0 && <p className="mt-2 text-stone-500">Tiene efecto cuando está equipado y sintonizado.</p>}
                         </Desplegable>
@@ -59,7 +59,7 @@ export default function Inventario({ pj, pide, guarda, ocupado }) {
 
             {error && <Aviso tono="error">{error}</Aviso>}
             {!catalogo ? <button type="button" onClick={abre} className={botonCls}>Añadir objetos</button> : (
-                <Seccion titulo="Añadir objetos" extra={<button type="button" onClick={() => setCatalogo(null)} className="text-xs text-stone-500">Cerrar</button>}>
+                <Seccion titulo="Añadir objetos" extra={<button type="button" onClick={() => setCatalogo(null)} className="text-xs max-md:text-sm max-md:min-h-11 max-md:px-2 text-stone-400">Cerrar</button>}>
                     <BuscadorObjetos objetos={catalogo} accion="Añadir" onElige={(o) => pide('post', 'objetos', { item_id: o.id })} />
                 </Seccion>
             )}

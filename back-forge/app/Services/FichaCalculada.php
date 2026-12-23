@@ -5,8 +5,10 @@ namespace App\Services;
 use App\Models\Character;
 use App\Models\Clase;
 use App\Models\Item;
+use App\Models\Spell;
 use App\Support\Dnd5e;
 use App\Support\Modificadores;
+use App\Support\TiradaDeConjuro;
 use Illuminate\Support\Collection;
 
 /**
@@ -44,6 +46,7 @@ class FichaCalculada
     {
         $habilidades = $this->habilidades();
         $ca = $this->ca();
+        $conjuros = $this->conjuros();
 
         return [
             'competencia'     => $this->competencia,
@@ -58,7 +61,8 @@ class FichaCalculada
             'hp_max'          => $this->hpMax(),
             'dados_golpe'     => $this->dadosDeGolpe(),
             'ataques'         => $this->ataques(),
-            'conjuros'        => $this->conjuros(),
+            'conjuros'        => $conjuros,
+            'hechizos'        => $this->hechizos($conjuros),
             'recursos'        => $this->recursos(),
             'competencias'    => $this->textos('competencia'),
             'idiomas'         => $this->textos('idioma'),
@@ -519,6 +523,9 @@ class FichaCalculada
 
             $resultado[] = [
                 'clase_id'       => $clase->id,
+                'subclase_id'    => $subclase?->id,
+                // De qué clase es la lista de conjuros: una subclase puede usar la de otra
+                'lista_id'       => $porSubclase ? ($reglas['spell_list'] ?? $clase->id) : $clase->id,
                 'clase'          => $porSubclase ? $subclase->name : $clase->name,
                 'caracteristica' => $siglas,
                 'cd'             => 8 + $bono,
@@ -529,6 +536,61 @@ class FichaCalculada
         }
 
         return $resultado;
+    }
+
+    /**
+     * ? Lo que se tira con cada conjuro que tenga ataque, salvación o dados. Sale del editor (Spell::$casts) y de los
+     * ? números de la clase con la que lo lanza.
+     */
+    private function hechizos(array $lanzadores): array
+    {
+        $espacios = array_keys($this->pj->espaciosDeConjuro());
+        foreach ($this->clases() as $clase) {
+            if ($clase->tipoLanzador($clase->subclaseElegida()) === 'pact') {
+                $espacios[] = Dnd5e::pacto((int) $clase->pivot->level)['nivel'];
+            }
+        }
+        $espacios = array_values(array_unique($espacios));
+        sort($espacios);
+
+        return $this->pj->spells->filter(fn (Spell $s) => array_filter($s->datos ?? []))->map(function (Spell $s) use ($lanzadores, $espacios) {
+            $datos = $s->datos;
+            $nivel = (int) $s->level;
+            $lanza = $this->lanzadorDe($s, $lanzadores);
+            $niveles = $nivel ? array_values(array_filter($espacios, fn ($e) => $e >= $nivel)) : [];
+            $salvacion = $datos['salvacion'] ?? null;
+
+            return [
+                'id'             => $s->id,
+                'clase'          => $lanza['clase'],
+                'caracteristica' => $lanza['caracteristica'],
+                'ataque'         => $datos['ataque'] ?? null,
+                'bono'           => empty($datos['ataque']) ? null : $lanza['ataque'],
+                'salvacion'      => $salvacion ? Modificadores::CARACTERISTICAS[$salvacion] : null,
+                'cd'             => $salvacion ? $lanza['cd'] : null,
+                'mitad'          => !empty($datos['mitad']),
+                'tipo_dano'      => $datos['tipo_dano'] ?? null,
+                'tipo_dano2'     => $datos['tipo_dano2'] ?? null,
+                'opciones'       => TiradaDeConjuro::opciones($datos, $nivel, $niveles ?: [$nivel], (int) $this->pj->level, $this->mod($lanza['caracteristica'])),
+            ];
+        })->values()->all();
+    }
+
+    // La clase que lo tiene en su lista; si son varias o ninguna, la de mejor bono
+    private function lanzadorDe(Spell $s, array $lanzadores): array
+    {
+        $propios = array_filter($lanzadores, fn ($l) => $s->classes->contains('id', $l['lista_id'])
+            || ($l['subclase_id'] && $s->subclasses->contains('id', $l['subclase_id'])));
+        $mejor = collect($propios ?: $lanzadores)->sortByDesc('ataque')->first();
+        if ($mejor) {
+            return $mejor;
+        }
+
+        // Sin clase lanzadora (lo da un rasgo o un objeto): su mejor característica mental
+        $siglas = collect(['INT', 'WIS', 'CHA'])->sortByDesc(fn ($c) => $this->mod($c))->first();
+        $bono = $this->competencia + $this->mod($siglas) + $this->suma('conjuros');
+
+        return ['clase' => null, 'caracteristica' => $siglas, 'cd' => 8 + $bono, 'ataque' => $bono];
     }
 
     private function recursos(): array

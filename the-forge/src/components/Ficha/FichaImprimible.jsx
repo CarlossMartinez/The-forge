@@ -8,10 +8,11 @@ export default function FichaImprimible({ pj }) {
     const dinero = MONEDAS.filter(([c]) => pj.monedas[c]).map(([c, nombre]) => `${pj.monedas[c]} ${nombre.toLowerCase()}`).join(', ');
     const elegidas = f.elecciones.filter((e) => e.que === 'opcion' && e.elegido.length);
     const niveles = [...new Set(pj.spells.map((s) => s.level))].sort((a, b) => a - b);
+    const hechizos = f.hechizos.map((h) => ({ ...h, nombre: pj.spells.find((s) => s.id === h.id)?.name })).filter((h) => h.ataque || h.opciones[0].dano);
     const prepara = f.conjuros.some((c) => c.prepara);
 
     return (
-        <article className="bg-white text-black text-[11px] leading-snug max-w-[190mm] mx-auto p-5 print:p-0 space-y-3">
+        <article className="bg-white text-black text-[11px] max-sm:text-[13px] print:!text-[11px] leading-snug max-w-[190mm] mx-auto p-5 print:p-0 space-y-3">
             <header className="flex justify-between gap-4 border-b-2 border-black pb-2">
                 <div>
                     <h1 className="text-2xl font-bold">{pj.name}</h1>
@@ -21,7 +22,7 @@ export default function FichaImprimible({ pj }) {
                 <div className="text-right"><p>Nivel {pj.level}</p><p>{pj.experience ?? 0} PX</p><p>Competencia {conSigno(f.competencia)}</p></div>
             </header>
 
-            <div className="grid grid-cols-6 gap-1.5 text-center">
+            <div className="grid grid-cols-3 sm:grid-cols-6 print:grid-cols-6 gap-1.5 text-center">
                 {Object.entries(f.caracteristicas).map(([s, c]) => <Caja key={s} nombre={c.nombre} valor={conSigno(c.mod)} detalle={c.valor} />)}
                 <Caja nombre="Clase de armadura" valor={f.ca.total} />
                 <Caja nombre="Puntos de golpe" valor={`${pj.hp_current} / ${f.hp_max}`} detalle={pj.hp_temp ? `+${pj.hp_temp} temporales` : null} />
@@ -31,7 +32,7 @@ export default function FichaImprimible({ pj }) {
                 <Caja nombre="Dados de golpe" valor={f.dados_golpe.map((d) => `${d.total}d${d.dado}`).join(' + ')} />
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid sm:grid-cols-2 print:grid-cols-2 gap-4">
                 <div className="space-y-3">
                     <Bloque titulo="Salvaciones"><Lista filas={Object.values(f.salvaciones).map((s) => [s.nombre, s.competente ? 1 : 0, s.bono])} /></Bloque>
                     <Bloque titulo="Habilidades"><Lista filas={Object.values(f.habilidades).map((h) => [h.nombre, h.grado, h.bono])} /></Bloque>
@@ -40,6 +41,7 @@ export default function FichaImprimible({ pj }) {
                     <Bloque titulo="Ataques">
                         <table className="w-full"><tbody>
                             {f.ataques.map((a) => <tr key={a.nombre}><td className="pr-2">{a.nombre}</td><td className="pr-2">{conSigno(a.ataque)}</td><td>{conBono(a.dano, a.dano_bono)} {a.tipo}</td></tr>)}
+                            {hechizos.map((h) => <tr key={h.id}><td className="pr-2">{h.nombre}</td><td className="pr-2">{h.ataque ? conSigno(h.bono) : h.cd ? `CD ${h.cd}` : ''}</td><td>{danoDe(h)}</td></tr>)}
                         </tbody></table>
                     </Bloque>
                     {f.recursos.length > 0 && <Bloque titulo="Recursos">{f.recursos.map((r) => <p key={r.nombre}>{r.nombre}: {r.total >= 99 ? 'sin límite' : `${r.total} por descanso ${r.recupera}`}</p>)}</Bloque>}
@@ -64,7 +66,7 @@ export default function FichaImprimible({ pj }) {
             )}
 
             <Bloque titulo="Rasgos y dotes">
-                <div className="columns-2 gap-4 space-y-1.5">
+                <div className="sm:columns-2 print:columns-2 gap-4 space-y-1.5">
                     {elegidas.map((e) => <p key={e.clave}><b>{e.titulo}:</b> {e.elegido.join(', ')}</p>)}
                     {[...pj.passives, ...pj.feats].map((r) => <p key={`${r.id}-${r.name}`} className="break-inside-avoid"><b>{r.name}.</b> {r.description}</p>)}
                 </div>
@@ -72,6 +74,12 @@ export default function FichaImprimible({ pj }) {
             {DETALLES.map(([clave, nombre]) => <Texto key={clave} titulo={nombre} valor={pj.detalles[clave]} />)}
         </article>
     );
+}
+
+// Con el espacio más bajo: lo que gana con uno mayor está en su descripción
+function danoDe({ opciones: [o], tipo_dano, tipo_dano2 }) {
+    const dano = [[o.dano, tipo_dano], [o.dano2, tipo_dano2]].filter(([d]) => d).map((p) => p.filter(Boolean).join(' ')).join(' + ');
+    return o.rayos > 1 && dano ? `${o.rayos} × ${dano}` : dano;
 }
 
 function Caja({ nombre, valor, detalle }) {

@@ -91,6 +91,16 @@ describe('ManualDetailed', () => {
     expect(nombres().length).toBe(2);
   });
 
+  it('enseña lo que se tira con un conjuro', () => {
+    const bola = { ...conjuro(1, 'Bola de fuego', 3), datos: { salvacion: 'DEX', dano: '8d6', tipo_dano: 'fuego' } };
+    const rayo = { ...conjuro(2, 'Rayo guía', 1), datos: { ataque: 'distancia', dano: '4d6', tipo_dano: 'radiante' } };
+    obtenerManualFull.mockReturnValue(of({ ...vacio, spells: [bola, rayo, conjuro(3, 'Luz', 0)] }));
+    crear('spells');
+    expect(texto()).toContain('Destreza');
+    expect(texto()).toContain('8d6 fuego');
+    expect(texto()).toContain('A distancia');
+  });
+
   it('solo el dueño ve el botón de editar', () => {
     crear();
     expect(texto()).not.toContain('Editar manual');

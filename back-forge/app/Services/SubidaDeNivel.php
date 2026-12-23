@@ -350,7 +350,7 @@ class SubidaDeNivel
             return null;
         }
 
-        $resumen = fn (Collection $hechizos) => $hechizos->toBase()->map->only('id', 'name', 'description', 'level', 'school', 'manual_code')->values();
+        $resumen = fn (Collection $hechizos) => $hechizos->toBase()->map->only('id', 'name', 'description', 'level', 'school', 'manual_code', 'datos')->values();
         $modo = $reglas['spell_mode'] ?? 'prepared';
 
         return [

@@ -2,8 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '../../api';
 import { useAuth } from '../../context/AuthContext';
-import { botonCls, botonPrincipalCls, cajaCls, conSigno, nivelDeConjuro, normaliza, inputCls, primerError, tiraFormula } from '../../utiles';
-import { Aviso, Campo, Dato, Desplegable, Opcion, Pagina, Seccion } from '../ui';
+import { botonCls, botonPrincipalCls, cajaCls, conSigno, nivelDeConjuro, normaliza, inputCls, primerError, resumenDeConjuro, tiraFormula } from '../../utiles';
+import { Aviso, BarraAcciones, Campo, Dato, Desplegable, Opcion, Pagina, Seccion } from '../ui';
 import BuscadorObjetos from './BuscadorObjetos';
 import Caracteristicas from './Caracteristicas';
 import DetallesForm from './DetallesForm';
@@ -42,6 +42,7 @@ export default function CreateCharacter() {
     const [hechizos, setHechizos] = useState({ clave: null, opciones: null });
     const [error, setError] = useState('');
     const [guardando, setGuardando] = useState(false);
+    const [verPasos, setVerPasos] = useState(false);
     const terminado = useRef(false);
 
     const cambia = (campos) => setPj((antes) => ({ ...antes, ...campos }));
@@ -145,6 +146,7 @@ export default function CreateCharacter() {
 
     function ve(n) {
         setPaso(n);
+        setVerPasos(false);
         setError('');
         window.scrollTo(0, 0);
     }
@@ -185,19 +187,25 @@ export default function CreateCharacter() {
     }
 
     return (
-        <Pagina ancho="max-w-3xl">
+        <Pagina ancho="max-w-3xl" barra>
             <header className="flex items-start justify-between gap-3">
                 <div>
                     <p className="text-xs text-stone-500">Paso {paso + 1} de {pasos.length}</p>
                     <h1 className="text-2xl font-bold text-stone-100">{pj.name.trim() || 'Nuevo aventurero'}</h1>
                 </div>
-                <button type="button" onClick={empiezaDeNuevo} className="text-xs text-stone-500 hover:text-stone-300 mt-1">Empezar de cero</button>
+                <button type="button" onClick={empiezaDeNuevo} className="shrink-0 text-xs text-stone-500 hover:text-stone-300 md:mt-1 max-md:min-h-11 max-md:text-sm">Empezar de cero</button>
             </header>
 
-            <nav aria-label="Pasos" className="flex flex-wrap gap-1.5">
+            <div aria-hidden="true" className="md:hidden flex gap-1 !mt-3">
+                {pasos.map(([id], i) => <span key={id} className={`h-1 flex-1 rounded ${actual === id ? 'bg-amber-500' : i < paso && !falta[id] ? 'bg-emerald-700' : 'bg-stone-800'}`} />)}
+            </div>
+
+            {/* En el móvil la lista se abre desde la barra de abajo */}
+            {verPasos && <button type="button" aria-label="Cerrar la lista de pasos" onClick={() => setVerPasos(false)} className="md:hidden fixed inset-0 z-10 bg-black/60 !m-0" />}
+            <nav id="pasos" aria-label="Pasos" className={`flex flex-wrap gap-1.5 max-md:fixed max-md:inset-x-0 max-md:bottom-[calc(3.75rem+env(safe-area-inset-bottom))] max-md:z-10 max-md:grid max-md:grid-cols-2 max-md:p-4 max-md:bg-stone-950 max-md:border-t max-md:border-stone-800 ${verPasos ? '' : 'max-md:hidden'}`}>
                 {pasos.map(([id, nombre], i) => (
                     <button key={id} type="button" onClick={() => ve(i)} aria-current={actual === id ? 'step' : undefined}
-                        className={`px-2.5 py-1.5 rounded border text-xs transition-colors ${actual === id ? 'border-amber-700 text-amber-500 bg-amber-950/20' : 'border-stone-800 text-stone-400 hover:border-stone-600'}`}>
+                        className={`px-2.5 py-1.5 max-md:min-h-12 max-md:text-left max-md:text-sm rounded border text-xs transition-colors ${actual === id ? 'border-amber-700 text-amber-500 bg-amber-950/20' : 'border-stone-800 text-stone-400 hover:border-stone-600'}`}>
                         {id !== 'resumen' && <span aria-hidden="true" className={falta[id] ? 'text-stone-600' : 'text-emerald-500'}>{falta[id] ? '○ ' : '✓ '}</span>}
                         {nombre}
                     </button>
@@ -278,12 +286,16 @@ export default function CreateCharacter() {
             )}
 
             {error && <Aviso tono="error">{error}</Aviso>}
-            <div className="flex justify-between gap-3">
+            <BarraAcciones>
                 <button type="button" disabled={paso === 0} onClick={() => ve(paso - 1)} className={botonCls}>Anterior</button>
+                <button type="button" aria-expanded={verPasos} aria-controls="pasos" onClick={() => setVerPasos(!verPasos)} className="md:hidden min-h-11 min-w-0 flex-1 text-center leading-tight">
+                    <span className="block text-sm text-stone-200 truncate">{pasos[Math.min(paso, pasos.length - 1)][1]} <span aria-hidden="true" className="text-stone-500">{verPasos ? '▾' : '▴'}</span></span>
+                    <span className="block text-[11px] text-stone-500">Ver los pasos</span>
+                </button>
                 {actual === 'resumen'
-                    ? <button type="button" disabled={Boolean(impide) || guardando || !alDia} onClick={crea} className={botonPrincipalCls}>{guardando ? 'Creando…' : 'Crear personaje'}</button>
+                    ? <button type="button" disabled={Boolean(impide) || guardando || !alDia} onClick={crea} className={botonPrincipalCls}>{guardando ? 'Creando…' : <>Crear<span className="max-md:hidden">&nbsp;personaje</span></>}</button>
                     : <button type="button" onClick={() => ve(paso + 1)} className={botonPrincipalCls}>Siguiente</button>}
-            </div>
+            </BarraAcciones>
         </Pagina>
     );
 }
@@ -329,13 +341,13 @@ function equipoElegido(objetos, clase, trasfondo, { modo, grupos, oro, comprado 
 
 function Resumen({ ficha, alDia }) {
     return (
-        <div className={`grid grid-cols-3 sm:grid-cols-6 gap-1.5 transition-opacity ${alDia ? '' : 'opacity-60'}`} aria-live="polite">
+        <div className={`grid grid-cols-6 gap-1.5 max-md:gap-1 transition-opacity ${alDia ? '' : 'opacity-60'}`} aria-live="polite">
             <Dato nombre="PG" valor={ficha.hp_max} />
             <Dato nombre="CA" valor={ficha.ca.total} />
-            <Dato nombre="Iniciativa" valor={conSigno(ficha.iniciativa)} />
-            <Dato nombre="Velocidad" valor={ficha.velocidad} />
-            <Dato nombre="Percepción" valor={ficha.percepcion_pasiva} />
-            {ficha.conjuros[0] ? <Dato nombre="CD conjuros" valor={ficha.conjuros[0].cd} /> : <Dato nombre="Competencia" valor={conSigno(ficha.competencia)} />}
+            <Dato nombre="Iniciativa" corto="Inic." valor={conSigno(ficha.iniciativa)} />
+            <Dato nombre="Velocidad" corto="Vel." valor={ficha.velocidad} />
+            <Dato nombre="Percepción" corto="Perc." valor={ficha.percepcion_pasiva} />
+            {ficha.conjuros[0] ? <Dato nombre="CD conjuros" corto="CD" valor={ficha.conjuros[0].cd} /> : <Dato nombre="Competencia" corto="Comp." valor={conSigno(ficha.competencia)} />}
         </div>
     );
 }
@@ -345,7 +357,7 @@ function Galeria({ titulo, lista, elegido, detalle, onElige }) {
     return (
         <Seccion titulo={titulo}>
             {lista.length === 0 && <p className="text-sm text-stone-400">Los manuales marcados no traen nada aquí. Puedes marcar otros en el paso Clase.</p>}
-            <div className="grid grid-cols-1 min-[420px]:grid-cols-2 sm:grid-cols-3 gap-1.5">
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
                 {lista.map((o) => (
                     <Opcion key={o.id} tipo="radio" name={titulo} marcada={elegido?.id === o.id} titulo={o.name} detalle={detalle?.(o)} onChange={() => onElige(o.id)} />
                 ))}
@@ -381,7 +393,7 @@ function Conjuros({ magia, cuenta, elegidos, maxPreparados, onAlterna }) {
                         <h3 className="text-sm text-stone-300 pt-2">{nivelDeConjuro(nivel)}</h3>
                         {lista.map((h) => {
                             const marcada = elegidos.includes(h.id);
-                            return <Opcion key={h.id} tipo="checkbox" marcada={marcada} disabled={!marcada && lleno} onChange={() => onAlterna(h.id)} titulo={h.name} detalle={h.school} descripcion={h.description} />;
+                            return <Opcion key={h.id} tipo="checkbox" marcada={marcada} disabled={!marcada && lleno} onChange={() => onAlterna(h.id)} titulo={h.name} detalle={[h.school, resumenDeConjuro(h.datos)].filter(Boolean).join(' · ')} descripcion={h.description} />;
                         })}
                     </div>
                 );
@@ -427,7 +439,7 @@ function Equipo({ objetos, clase, trasfondo, valor, equipo, onCambia }) {
                 <>
                     <div className="flex items-end gap-2">
                         <Campo etiqueta="Dinero inicial (po)">
-                            <input type="number" min={0} value={valor.oro ?? ''} onChange={(e) => onCambia({ oro: e.target.value === '' ? null : Math.max(0, Number(e.target.value)) })} className={inputCls} />
+                            <input type="number" inputMode="numeric" min={0} value={valor.oro ?? ''} onChange={(e) => onCambia({ oro: e.target.value === '' ? null : Math.max(0, Number(e.target.value)) })} className={inputCls} />
                         </Campo>
                         {clase.oro && <button type="button" className={botonCls} onClick={() => onCambia({ oro: tiraFormula(clase.oro).total, comprado: {} })}>Tirar {clase.oro.replace('x', ' × ')}</button>}
                     </div>

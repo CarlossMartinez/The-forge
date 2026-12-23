@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Support\TiradaDeConjuro;
 use Illuminate\Foundation\Http\FormRequest;
 
 class StoreSpellRequest extends FormRequest
@@ -23,6 +24,7 @@ class StoreSpellRequest extends FormRequest
             'range'        => 'required|string',
             'components'   => 'required|string',
             'manual_code'  => 'required|string|exists:manuals,manual_code',
+            ...TiradaDeConjuro::REGLAS,
             // Clases en cuya lista está
             'clases'       => 'sometimes|array|max:50',
             'clases.*'     => ['bail', 'integer', 'distinct', 'exists:clases,id'],

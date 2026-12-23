@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import api from '../api';
 import DetallesForm from '../components/Characters/DetallesForm';
-import { Aviso, Campo, Opcion, Pagina, Seccion } from '../components/ui';
+import { Aviso, BarraAcciones, Campo, Opcion, Pagina, Seccion } from '../components/ui';
 import { botonCls, botonPrincipalCls, inputCls, primerError, selectCls } from '../utiles';
 
 export default function EditCharacter() {
@@ -62,7 +62,7 @@ export default function EditCharacter() {
     }
 
     return (
-        <Pagina ancho="max-w-3xl">
+        <Pagina ancho="max-w-3xl" barra>
             <h1 className="text-2xl font-bold text-stone-100">Editar a {datos.name}</h1>
             <form onSubmit={guarda}>
                 <fieldset disabled={guardando} className="space-y-6">
@@ -93,10 +93,10 @@ export default function EditCharacter() {
                         </div>
                     </Seccion>
                     {error && <Aviso tono="error">{error}</Aviso>}
-                    <div className="flex justify-between gap-3">
+                    <BarraAcciones>
                         <button type="button" onClick={() => navigate(-1)} className={botonCls}>Cancelar</button>
                         <button type="submit" className={botonPrincipalCls}>{guardando ? 'Guardando…' : 'Guardar cambios'}</button>
-                    </div>
+                    </BarraAcciones>
                 </fieldset>
             </form>
         </Pagina>

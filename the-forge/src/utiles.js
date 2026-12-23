@@ -1,10 +1,11 @@
 // Lo que comparten las pantallas del creador, la ficha y la subida de nivel
 
 export const cajaCls = 'bg-stone-900 border border-stone-800 rounded';
-export const inputCls = 'w-full bg-stone-900 border border-stone-700 rounded px-3 py-2 text-sm text-stone-100 outline-none focus:border-amber-600 transition-colors';
+// En el móvil todo lo que se pulsa mide al menos 44px, y los campos llevan letra de 16px para que iOS no amplíe la página
+export const inputCls = 'w-full bg-stone-900 border border-stone-700 rounded px-3 py-2 text-sm max-md:min-h-11 max-md:text-base text-stone-100 outline-none focus:border-amber-600 transition-colors';
 export const selectCls = `${inputCls} cursor-pointer`;
-export const botonCls = 'px-3 py-2 border border-stone-700 rounded text-xs text-stone-200 enabled:hover:border-amber-700 disabled:opacity-40 transition-colors';
-export const botonPrincipalCls = 'px-4 py-2.5 border border-amber-700 text-amber-600 rounded-lg text-sm font-medium enabled:hover:bg-amber-700 enabled:hover:text-black disabled:opacity-40 transition-colors';
+export const botonCls = 'inline-flex items-center justify-center px-3 py-2 max-md:min-h-11 border border-stone-700 rounded text-xs max-md:text-sm text-stone-200 enabled:hover:border-amber-700 disabled:opacity-40 transition-colors';
+export const botonPrincipalCls = 'inline-flex items-center justify-center px-4 py-2.5 max-md:min-h-11 border border-amber-700 text-amber-600 rounded-lg text-sm font-medium enabled:hover:bg-amber-700 enabled:hover:text-black disabled:opacity-40 transition-colors';
 // Un enlace con el aspecto del botón principal (enabled: solo funciona en botones)
 export const enlacePrincipalCls = botonPrincipalCls.replaceAll('enabled:hover:', 'hover:');
 
@@ -31,12 +32,31 @@ export const primerError = (e) =>
 
 export const tiraDado = (caras) => Math.floor(Math.random() * caras) + 1;
 
-// "2d6" => { total, dados: [..] }. Sin dados ("1") devuelve el número
+// "2d6", "10d6+40", "5d4x10" => { total, dados: [..] }. veces multiplica los dados, no lo que se suma (críticos)
 export function tiraFormula(formula, veces = 1) {
-    const partes = /^(\d*)d(\d+)(?:x(\d+))?$/.exec(formula);
-    if (!partes) return { total: Number(formula) || 0, dados: [] };
-    const dados = Array.from({ length: (Number(partes[1]) || 1) * veces }, () => tiraDado(Number(partes[2])));
-    return { total: dados.reduce((a, b) => a + b, 0) * (Number(partes[3]) || 1), dados };
+    const [suma, por = 1] = String(formula).split('x');
+    const dados = [];
+    let total = 0;
+    for (const [, signo, n, caras] of suma.matchAll(/([+-]?)(\d*)(?:d(\d+))?/g)) {
+        if (!n && !caras) continue;
+        const tirados = caras ? Array.from({ length: (Number(n) || 1) * veces }, () => tiraDado(Number(caras))) : [];
+        dados.push(...tirados);
+        total += (signo === '-' ? -1 : 1) * (caras ? tirados.reduce((a, b) => a + b, 0) : Number(n));
+    }
+    return { total: total * Number(por), dados };
+}
+
+const SALVACIONES = { STR: 'Fuerza', DEX: 'Destreza', CON: 'Constitución', INT: 'Inteligencia', WIS: 'Sabiduría', CHA: 'Carisma' };
+
+// Lo que tira un conjuro, en una línea y sin los números del personaje: "ataque a distancia · 1d10 fuego"
+export function resumenDeConjuro(datos) {
+    if (!datos) return '';
+    return [
+        datos.ataque && (datos.ataque === 'cuerpo' ? 'ataque cuerpo a cuerpo' : 'ataque a distancia'),
+        datos.salvacion && `salvación de ${SALVACIONES[datos.salvacion]}`,
+        datos.dano && [datos.dano, datos.tipo_dano].filter(Boolean).join(' '),
+        datos.cura && `cura ${datos.cura}`,
+    ].filter(Boolean).join(' · ');
 }
 
 // Para buscar sin tener en cuenta mayúsculas ni tildes

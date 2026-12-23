@@ -67,6 +67,8 @@ export class ManualEditor {
         ...deOtros,
       ],
       races: manual?.races.map(({ id, name }) => ({ id, name })) ?? [],
+      // Las que pueden dar las razas, las clases...
+      passives: manual?.passives.map(({ id, name }) => ({ id, name })) ?? [],
     };
   });
 

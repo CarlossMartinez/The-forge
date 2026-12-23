@@ -1,0 +1,104 @@
+<div class="space-y-2">
+  @for (m of actual(); track $index; let i = $index) {
+    <div class="space-y-2 rounded-lg border border-stone-800 bg-stone-950/40 p-3">
+      <div class="flex items-center gap-2">
+        <select class="campo-input" [attr.aria-label]="'Efecto ' + (i + 1)" (change)="cambiaTipo(i, $any($event.target).value)">
+          @for (t of tipos(); track t.id) {
+            <option [value]="t.id" [selected]="t.id === m.tipo">{{ t.nombre }}</option>
+          }
+        </select>
+        <button type="button" class="btn-icono shrink-0 text-red-400" [attr.aria-label]="'Quitar el efecto ' + (i + 1)" (click)="quita(i)">Quitar</button>
+      </div>
+
+      @if (m.tipo !== 'elige') {
+        <div class="grid grid-cols-2 gap-2">
+          @if (tipo(m)?.objetivos === 'texto') {
+            <input class="campo-input col-span-2" maxlength="100" aria-label="Cuál" [placeholder]="tipo(m)?.ejemplo ?? ''" [value]="m.objetivo ?? ''" (change)="pon(i, { objetivo: $any($event.target).value.trim() })" />
+          } @else if (objetivos(m).length) {
+            <select class="campo-input" [class.col-span-2]="!tipo(m)?.valor" aria-label="Cuál" (change)="pon(i, { objetivo: $any($event.target).value })">
+              @for (o of objetivos(m); track o[0]) {
+                <option [value]="o[0]" [selected]="o[0] === (m.objetivo ?? '')">{{ o[1] }}</option>
+              }
+            </select>
+          }
+          @if (tipo(m)?.valor) {
+            <input class="campo-input" aria-label="Valor" placeholder="2, o por niveles 1:2, 5:3" [value]="escribe(m.escala ?? m.valor)" (change)="ponValor(i, $any($event.target).value)" />
+          }
+          @if (m.tipo === 'recurso') {
+            <select class="campo-input" aria-label="Cuándo se recupera" (change)="pon(i, { recupera: $any($event.target).value })">
+              <option value="largo" [selected]="m.recupera !== 'corto'">Con un descanso largo</option>
+              <option value="corto" [selected]="m.recupera === 'corto'">Con un descanso corto</option>
+            </select>
+            <select class="campo-input" aria-label="Suma una característica" (change)="pon(i, { caracteristica: $any($event.target).value })">
+              <option value="">Sin característica</option>
+              @for (c of caracteristicas; track c[0]) {
+                <option [value]="c[0]" [selected]="c[0] === m.caracteristica">+ {{ c[1] }}</option>
+              }
+            </select>
+            <label class="flex items-center gap-2 text-xs text-stone-300">
+              <input type="checkbox" class="accent-amber-600" [checked]="!!m.por_nivel" (change)="pon(i, { por_nivel: $any($event.target).checked })" /> Multiplicar por el nivel
+            </label>
+          }
+        </div>
+      } @else {
+        <div class="grid grid-cols-2 gap-2">
+          <input class="campo-input col-span-2" aria-label="Título de la elección" placeholder="Título" [value]="m.titulo ?? ''" (change)="pon(i, { titulo: $any($event.target).value })" />
+          <select class="campo-input" aria-label="Qué se elige" (change)="cambiaQue(i, $any($event.target).value)">
+            @for (e of elegibles; track e[0]) {
+              <option [value]="e[0]" [selected]="e[0] === m.que">{{ e[1] }}</option>
+            }
+          </select>
+          <label class="flex items-center gap-2 text-xs text-stone-300">
+            Cuántas
+            <input type="number" min="1" max="10" class="campo-input" [value]="m.cantidad ?? 1" (change)="pon(i, { cantidad: numero($any($event.target).value) ?? 1 })" />
+          </label>
+          @if (m.que === 'caracteristica') {
+            <label class="flex items-center gap-2 text-xs text-stone-300">
+              Suma
+              <input type="number" class="campo-input" [value]="m.valor ?? 1" (change)="pon(i, { valor: numero($any($event.target).value) })" />
+            </label>
+          }
+        </div>
+        @if (marcables(m).length) {
+          <p class="text-xs text-stone-500">Marca entre cuáles se elige. Sin marcar ninguna, valen todas.</p>
+          <div class="grid grid-cols-2 gap-1 sm:grid-cols-3">
+            @for (o of marcables(m); track o[0]) {
+              <label class="flex items-center gap-2 text-xs text-stone-300">
+                <input type="checkbox" class="accent-amber-600" [checked]="marcada(m, o[0])" (change)="alterna(i, o[0])" /> {{ o[1] }}
+              </label>
+            }
+          </div>
+        } @else if (m.que === 'idioma' || m.que === 'competencia') {
+          <textarea class="campo-input min-h-20" aria-label="Opciones, una por línea" [placeholder]="m.que === 'idioma' ? 'Una por línea. Vacío: cualquier idioma' : 'Una por línea'" [value]="textos(m)" (change)="ponTextos(i, $any($event.target).value)"></textarea>
+        } @else {
+          @for (o of alternativas(m); track $index; let k = $index) {
+            <div class="space-y-2 border-l-2 border-stone-700 pl-3">
+              <div class="flex gap-2">
+                <input class="campo-input" maxlength="100" [attr.aria-label]="'Nombre de la opción ' + (k + 1)" [value]="o.nombre" (change)="ponAlternativa(i, k, { nombre: $any($event.target).value.trim() })" />
+                <button type="button" class="btn-icono shrink-0 text-red-400" (click)="quitaAlternativa(i, k)">Quitar</button>
+              </div>
+              <textarea class="campo-input" rows="2" placeholder="Descripción" [attr.aria-label]="'Descripción de la opción ' + (k + 1)" [value]="o.descripcion ?? ''" (change)="ponAlternativa(i, k, { descripcion: $any($event.target).value })"></textarea>
+              <app-editor-modificadores [lista]="o.modificadores ?? []" [dentroDeOpcion]="true" (cambio)="ponAlternativa(i, k, { modificadores: $event })" />
+            </div>
+          }
+          <button type="button" class="btn-icono" (click)="anadeAlternativa(i)">+ Añadir opción</button>
+        }
+      }
+
+      @if (!dentroDeOpcion()) {
+        <div class="flex flex-wrap items-center gap-4 text-xs text-stone-400">
+          <label class="flex items-center gap-2">
+            Desde el nivel
+            <input type="number" min="1" max="20" class="campo-input !w-20" [value]="m.nivel ?? 1" (change)="pon(i, { nivel: numero($any($event.target).value) })" />
+          </label>
+          @if (deClase()) {
+            <label class="flex items-center gap-2">
+              <input type="checkbox" class="accent-amber-600" [checked]="!!m.primera" (change)="pon(i, { primera: $any($event.target).checked })" /> No se gana en multiclase
+            </label>
+          }
+        </div>
+      }
+    </div>
+  }
+  <button type="button" class="btn-icono" (click)="anade()">+ Añadir efecto</button>
+</div>

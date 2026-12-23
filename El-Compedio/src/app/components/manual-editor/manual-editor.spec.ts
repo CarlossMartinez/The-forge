@@ -80,6 +80,29 @@ describe('ManualEditor: subclases de clases de otros manuales', () => {
     });
   });
 
+  it('manda los efectos y los rasgos solo si se han puesto', () => {
+    pulsar('Pasivas');
+    pulsar('+ Añadir');
+    for (const [id, valor] of [['name', 'Piel dura'], ['description', 'x']]) {
+      const el = fixture.nativeElement.querySelector(`#${id}`);
+      el.value = valor;
+      el.dispatchEvent(new Event('input'));
+    }
+    pulsar('+ Añadir efecto');
+    const cambia = (etiqueta: string, valor: string) => {
+      const el = fixture.nativeElement.querySelector(`[aria-label="${etiqueta}"]`);
+      el.value = valor;
+      el.dispatchEvent(new Event('change'));
+      fixture.detectChanges();
+    };
+    cambia('Efecto 1', 'ca');
+    cambia('Valor', '1:1, 5:2');
+    pulsar('Guardar');
+    expect(crearElemento).toHaveBeenCalledWith('passives', {
+      manual_code: 'MIO', name: 'Piel dura', description: 'x', modificadores: [{ tipo: 'ca', escala: { 1: 1, 5: 2 } }],
+    });
+  });
+
   it('al editar conserva la clase actual aunque su manual se haya desactivado', () => {
     pulsar('Editar', 1);
     const select = fixture.nativeElement.querySelector('#clase_id') as HTMLSelectElement;

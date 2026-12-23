@@ -16,6 +16,8 @@ class StoreBackgroundRequest extends FormRequest
             'description' => 'required|string',
             'manual_code' => 'required|string|exists:manuals,manual_code',
             'modificadores' => ['nullable', 'array', new ModificadoresValidos()],
+            'datos'       => 'nullable|array',
+            'datos.oro'   => 'nullable|integer|min:0|max:100000',
         ];
     }
 }

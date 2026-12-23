@@ -71,6 +71,81 @@
       }
     }
 
+    @if (config().avanzados; as avanzadosConfig) {
+      <details class="rounded-lg border border-stone-800 p-3" [open]="!!elemento()">
+        <summary class="cursor-pointer text-sm font-medium text-stone-200">Efecto en la ficha del personaje</summary>
+        <div class="mt-3 space-y-4">
+          @for (campo of avanzadosConfig; track campo.key) {
+            @if (visibleAvanzado(campo)) {
+              <div>
+                @switch (campo.tipo) {
+                  @case ('modificadores') {
+                    <p class="campo-label">{{ campo.label }}</p>
+                    <app-editor-modificadores [lista]="modificadores(campo.key)" [deClase]="seccion() === 'classes'" (cambio)="ponAvanzado(campo.key, $event)" />
+                  }
+                  @case ('rasgos') {
+                    <p class="campo-label">{{ campo.label }}</p>
+                    @for (p of opcionesRelacion().passives ?? []; track p.id) {
+                      <div class="flex min-h-10 items-center justify-between gap-3 text-sm text-stone-300">
+                        <label class="flex items-center gap-2">
+                          <input type="checkbox" class="accent-amber-600" [checked]="!!rasgo(campo.key, p.id)" (change)="ponRasgo(campo.key, p.id, rasgo(campo.key, p.id) ? null : 1)" />
+                          {{ p.name }}
+                        </label>
+                        @if (seccion() !== 'races' && rasgo(campo.key, p.id); as dado) {
+                          <label class="flex items-center gap-2 text-xs text-stone-400">
+                            nivel
+                            <input type="number" min="1" max="20" class="campo-input !w-20" [value]="dado.nivel" (change)="ponRasgo(campo.key, p.id, +$any($event.target).value || 1)" />
+                          </label>
+                        }
+                      </div>
+                    } @empty {
+                      <p class="text-xs text-stone-500">Este manual aún no tiene pasivas. Créalas en su sección y vuelve aquí.</p>
+                    }
+                  }
+                  @case ('clases') {
+                    <p class="campo-label">{{ campo.label }}</p>
+                    <div class="grid grid-cols-2 gap-1">
+                      @for (c of opcionesRelacion().classes ?? []; track c.id) {
+                        @if (c.usable !== false || tieneClase(campo.key, c.id)) {
+                          <label class="flex items-start gap-2 text-sm text-stone-300">
+                            <input type="checkbox" class="mt-1 accent-amber-600" [checked]="tieneClase(campo.key, c.id)" (change)="alternaClase(campo.key, c.id)" />
+                            <span>{{ c.name }} <span class="block text-xs text-stone-500">{{ c.grupo }}</span></span>
+                          </label>
+                        }
+                      }
+                    </div>
+                  }
+                  @case ('boolean') {
+                    <label class="flex items-center gap-3 text-sm text-stone-300">
+                      <input type="checkbox" class="h-4 w-4 accent-amber-600" [checked]="avanzados()[campo.key]" (change)="ponAvanzado(campo.key, $any($event.target).checked)" />
+                      {{ campo.label }}
+                    </label>
+                  }
+                  @case ('select') {
+                    <label class="campo-label" [for]="campo.key">{{ campo.label }}</label>
+                    <select [id]="campo.key" class="campo-input" (change)="ponAvanzado(campo.key, $any($event.target).value)">
+                      <option value="">Sin indicar</option>
+                      @for (o of campo.opciones; track o) {
+                        <option [value]="o" [selected]="o === avanzados()[campo.key]">{{ campo.etiquetas?.[o] ?? o }}</option>
+                      }
+                    </select>
+                  }
+                  @default {
+                    <label class="campo-label" [for]="campo.key">{{ campo.label }}</label>
+                    <input [id]="campo.key" class="campo-input" [type]="campo.tipo === 'number' ? 'number' : 'text'" [attr.min]="campo.min" [attr.max]="campo.max" [attr.maxlength]="campo.maxLength"
+                      [value]="avanzados()[campo.key]" (input)="ponAvanzado(campo.key, $any($event.target).value)" />
+                  }
+                }
+                @if (campo.ayuda) {
+                  <p class="mt-1 text-xs text-stone-500">{{ campo.ayuda }}</p>
+                }
+              </div>
+            }
+          }
+        </div>
+      </details>
+    }
+
     @if (error()) {
       <p class="rounded-lg border border-red-900 bg-red-950/40 px-4 py-3 text-sm text-red-300">{{ error() }}</p>
     }

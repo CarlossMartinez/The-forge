@@ -16,6 +16,7 @@ class Background extends Model
         'description',
         'manual_code',
         'modificadores',
+        'datos',
     ];
     protected $hidden = ['created_at', 'updated_at'];
 

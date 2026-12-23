@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Support\Dnd5e;
+use App\Rules\EscalaPorNivel;
 use App\Models\Concerns\ConRasgos;
 use Illuminate\Database\Eloquent\Model;
 
@@ -50,6 +51,29 @@ class Clase extends Model
             'equipo'         => [],
             'oro'            => null,
         ], $this->progression ?? []);
+    }
+
+    /**
+     * ? Lo que se puede cambiar desde el editor. El resto de reglas() se conserva como estuviera.
+     */
+    public static function reglasProgresion(): array
+    {
+        return [
+            'progresion'                => 'sometimes|array',
+            'progresion.caster'         => 'nullable|string|in:full,half,third,pact',
+            'progresion.subclass_level' => 'sometimes|integer|min:1|max:20',
+            'progresion.spell_mode'     => 'sometimes|string|in:known,spellbook,prepared',
+            'progresion.cantrips'       => ['nullable', 'array', new EscalaPorNivel()],
+            'progresion.spells'         => ['nullable', 'array', new EscalaPorNivel()],
+            'progresion.oro'            => ['nullable', 'string', 'regex:/^\d{1,2}d\d{1,2}(x\d{1,3})?$/'],
+        ];
+    }
+
+    public function guardaProgresion(?array $progresion): void
+    {
+        if ($progresion !== null) {
+            $this->forceFill(['progression' => array_merge($this->progression ?? [], $progresion)])->save();
+        }
     }
 
     // Una clase que no lanza conjuros puede hacerlo por su subclase

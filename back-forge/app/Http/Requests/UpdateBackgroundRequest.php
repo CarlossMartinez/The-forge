@@ -16,6 +16,8 @@ class UpdateBackgroundRequest extends FormRequest
             'description' => 'sometimes|string',
             'manual_code' => 'sometimes|string|exists:manuals,manual_code',
             'modificadores' => ['nullable', 'array', new ModificadoresValidos()],
+            'datos'       => 'nullable|array',
+            'datos.oro'   => 'nullable|integer|min:0|max:100000',
         ];
     }
 }

@@ -241,3 +241,31 @@ test('un personaje antiguo no suma dos veces los bonos de raza', function () {
     $pj = $this->putJson("/api/characters/$id", ['suma_origen' => true])->assertOk()->json('character');
     expect($pj['ficha']['caracteristicas']['CON']['valor'])->toBe(16)->and($pj['ficha']['hp_max'])->toBe(13);
 });
+
+test('el contenido propio cambia la ficha', function () {
+    $this->postJson('/api/Compedium/manuals', ['manual_code' => 'MIO', 'name' => 'Mío', 'description' => 'x', 'system' => 'DnD 5e', 'manual_type' => 'Hombrew', 'user_id' => $this->yo->id])->assertCreated();
+    $base = ['description' => 'x', 'manual_code' => 'MIO'];
+    $crea = function (string $seccion, array $datos) use ($base) {
+        $this->postJson("/api/Compedium/$seccion", [...$base, ...$datos])->assertCreated();
+
+        return DB::table($seccion)->where(['manual_code' => 'MIO', 'name' => $datos['name']])->value('id');
+    };
+    $crea('passives', ['name' => 'Piel de piedra', 'modificadores' => [['tipo' => 'ca', 'valor' => 1]]]);
+    $rasgo = DB::table('passives')->where('name', 'Piel de piedra')->value('id');
+    $raza = $crea('races', ['name' => 'Golem', 'rasgos' => [['id' => $rasgo]], 'modificadores' => [['tipo' => 'caracteristica', 'objetivo' => 'STR', 'valor' => 3]]]);
+    $clase = $crea('clases', [
+        'name' => 'Runista', 'hit_die' => 8, 'spellcaster' => true, 'spellcasting_ability' => 'INT',
+        'progresion' => ['caster' => 'half', 'spell_mode' => 'known', 'subclass_level' => 1, 'cantrips' => ['1' => 2]],
+        'modificadores' => [['tipo' => 'recurso', 'objetivo' => 'Runas', 'escala' => ['1' => 2, '5' => 3], 'recupera' => 'corto']],
+    ]);
+    $conjuro = $crea('spells', ['name' => 'Runa', 'level' => 0, 'school' => 'Evocación', 'casting_time' => '1 acción', 'duration' => 'x', 'range' => 'x', 'components' => 'V', 'clases' => [$clase]]);
+
+    $this->getJson("/api/creacion/clase?clase_id=$clase")->assertOk()->assertJsonPath('hechizos.trucos', 2)->assertJsonPath('hechizos.opciones.0.id', $conjuro);
+    $f = $this->postJson('/api/creacion/ficha', ['clase_id' => $clase, 'race_id' => $raza, 'stats' => ($this->stats)([])])->assertOk()->json('ficha');
+    expect($f['ca']['total'])->toBe(11)->and($f['caracteristicas']['STR']['valor'])->toBe(13)->and($f['recursos'][0]['total'])->toBe(2);
+
+    // Lo que el editor no manda se conserva, y lo incorrecto se rechaza
+    $this->putJson("/api/Compedium/clases/$clase", ['progresion' => ['subclass_level' => 3]])->assertOk();
+    expect(json_decode(DB::table('clases')->where('id', $clase)->value('progression'), true))->toMatchArray(['caster' => 'half', 'subclass_level' => 3]);
+    $this->putJson("/api/Compedium/races/$raza", ['modificadores' => [['tipo' => 'inventado']]])->assertUnprocessable();
+});

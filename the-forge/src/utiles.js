@@ -15,13 +15,6 @@ export const ALINEAMIENTOS = [
     'Legal Malvado', 'Neutral Malvado', 'Caótico Malvado',
 ];
 
-export const DETALLES = [
-    ['personalidad', 'Rasgos de personalidad'], ['ideales', 'Ideales'], ['vinculos', 'Vínculos'], ['defectos', 'Defectos'],
-    ['apariencia', 'Apariencia'], ['historia', 'Historia'], ['notas', 'Notas'],
-];
-
-export const MONEDAS = [['ppt', 'Platino'], ['po', 'Oro'], ['pe', 'Electro'], ['pp', 'Plata'], ['pc', 'Cobre']];
-
 export const conSigno = (n) => (n >= 0 ? `+${n}` : `${n}`);
 
 // "1d8" y 3 => "1d8+3". Un daño fijo se suma directamente

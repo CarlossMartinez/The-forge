@@ -4,8 +4,9 @@ import { falla } from './reglas/errores.js';
 import { espaciosDe, Ficha } from './reglas/ficha.js';
 import { CLASES, CONJUROS, MANUAL, OBJETOS, rasgosHasta, RAZAS, TRASFONDOS, VERSION_MANUAL } from './reglas/manual.js';
 import { CARACTERISTICAS, HABILIDADES } from './reglas/modificadores.js';
+import { cambiaPoder } from './reglas/poder.js';
 import {
-    anadeConjurosDeSubclase, compruebaPreparados, conservandoPG, fichaDe, limpia, monta, nuevo, paraPantalla, ponConjuro, ponPGIniciales, rasgosQueLeTocan, siglasDeId,
+    actualiza, anadeConjurosDeSubclase, compruebaPreparados, conservandoPG, fichaDe, limpia, monta, nuevo, paraPantalla, ponConjuro, ponPGIniciales, rasgosQueLeTocan, siglasDeId,
 } from './reglas/personaje.js';
 import { SubidaDeNivel } from './reglas/subida.js';
 
@@ -19,13 +20,15 @@ const num = (v) => (v === undefined || v === null || v === '' ? null : Number(v)
 const statsDe = (lista = []) => Object.fromEntries(lista.map((s) => [siglasDeId(s.id), Number(s.value)]));
 
 async function busca(id) {
-    return (await almacen.busca(id)) ?? falla('Este personaje no existe.', 404);
+    const p = await almacen.busca(id);
+    return p ? actualiza(p) : falla('Este personaje no existe.', 404);
 }
 
 // Cambia un personaje, lo deja comprobado y devuelve la ficha entera recalculada
 async function cambia(id, cambio) {
     const { personaje, extra } = await almacen.cambia(id, (p) => {
         if (!p) falla('Este personaje no existe.', 404);
+        Object.assign(p, actualiza(p));
         const devuelve = cambio(p);
         Object.assign(p, limpia(p).personaje, { manual: VERSION_MANUAL });
         return devuelve;
@@ -46,12 +49,12 @@ function creacion() {
         manuales: [MANUAL],
         caracteristicas: Object.entries(CARACTERISTICAS).map(([siglas, nombre], i) => ({ id: i + 1, siglas, nombre })),
         habilidades: Object.entries(HABILIDADES).map(([id, [nombre, caracteristica]]) => ({ id, nombre, caracteristica })),
-        razas: con(RAZAS.values(), (r) => ({ ...rasgos(r), subrazas: con(r.subrazas, rasgos) })),
+        razas: con(RAZAS.values(), (r) => ({ ...rasgos(r), datos: r.datos, subrazas: con(r.subrazas, rasgos) })),
         clases: con(CLASES.values(), (c) => ({
             ...rasgos(c), hit_die: c.hit_die, subclass_level: c.reglas.subclass_level, lanzador: Boolean(c.reglas.caster),
             equipo: c.reglas.equipo, oro: c.reglas.oro, subclases: con(c.subclases, rasgos),
         })),
-        trasfondos: con(TRASFONDOS.values(), (t) => ({ datos: t.datos })),
+        trasfondos: con(TRASFONDOS.values(), (t) => ({ datos: t.datos, ...rasgos(t) })),
         objetos: [...OBJETOS.values()],
     };
     return catalogo;
@@ -137,6 +140,7 @@ function descansa(p, { tipo, dados: usa }) {
         p.espacios_gastados = {};
         p.estados = { ...p.estados, agotamiento: Math.max(0, p.estados.agotamiento - 1) };
         p.hp_temp = 0;
+        p.poder = { ...p.poder, gastados: 0, activas: [], usadas: [] };
     } else {
         for (const [id, cantidad] of Object.entries(usa ?? {})) {
             const dado = dados.find((d) => d.id === Number(id)) ?? falla('Ese dado de golpe no es de una clase del personaje.');
@@ -215,7 +219,7 @@ const RUTAS = [
     ['get', /^\/creacion$/, () => creacion()],
     ['post', /^\/creacion\/ficha$/, (_, d) => ({ ficha: fichaDe(desdeCreador(d)).datos() })],
     ['get', /^\/creacion\/clase$/, (_, d) => ({ hechizos: new SubidaDeNivel(nuevo()).opciones(num(d.clase_id), num(d.subclass_id)).hechizos })],
-    ['get', /^\/characters$/, async () => ({ characters: (await almacen.lista()).map(paraPantalla) })],
+    ['get', /^\/characters$/, async () => ({ characters: (await almacen.lista()).map((p) => paraPantalla(actualiza(p))) })],
     ['post', /^\/characters$/, (_, d) => crea(d)],
     ['get', /^\/characters\/(\d+)$/, async ([id]) => ({ character: paraPantalla(await busca(id)) })],
     ['put', /^\/characters\/(\d+)$/, ([id], d) => cambia(id, (p) => { edita(p, d); })],
@@ -232,6 +236,7 @@ const RUTAS = [
     ['post', /^\/characters\/(\d+)\/conjuros$/, ([id], d) => cambia(id, (p) => { anadeConjuro(p, d); })],
     ['put', /^\/characters\/(\d+)\/conjuros\/(\d+)$/, ([id, conjuro], d) => cambia(id, (p) => { preparaConjuro(p, conjuro, d); })],
     ['delete', /^\/characters\/(\d+)\/conjuros\/(\d+)$/, ([id, conjuro]) => cambia(id, (p) => { p.spells = p.spells.filter((s) => s.id !== conjuro); })],
+    ['put', /^\/characters\/(\d+)\/poder$/, ([id], d) => cambia(id, (p) => cambiaPoder(p, monta(p), d))],
     ['post', /^\/characters\/(\d+)\/duplicar$/, ([id]) => duplica(id)],
 ];
 

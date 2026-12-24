@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '../../api';
 import { useAuth } from '../../context/AuthContext';
+import { T, VARIOS_MANUALES } from '../../terminos';
 import { botonCls, botonPrincipalCls, cajaCls, conSigno, inputCls, primerError, tiraFormula } from '../../utiles';
 import { Aviso, BarraAcciones, Campo, Cupo, Dato, Desplegable, Opcion, Pagina, Seccion } from '../ui';
 import BuscadorObjetos from './BuscadorObjetos';
@@ -11,7 +12,7 @@ import Elecciones from './Elecciones';
 import ListaConjuros from './ListaConjuros';
 
 const PASOS = [
-    ['clase', 'Clase'], ['raza', 'Raza'], ['trasfondo', 'Trasfondo'], ['caracteristicas', 'Características'],
+    ['clase', 'Clase'], ['raza', T.raza], ['trasfondo', 'Trasfondo'], ['caracteristicas', 'Características'],
     ['conjuros', 'Conjuros'], ['equipo', 'Equipo'], ['detalles', 'Detalles'], ['resumen', 'Resumen'],
 ];
 const REGLAS_BASICAS = 'SRD_5E';
@@ -60,6 +61,7 @@ export default function CreateCharacter() {
     const manuales = useMemo(() => {
         if (!datos) return [];
         const todos = datos.manuales.map((m) => m.manual_code);
+        if (!VARIOS_MANUALES) return todos;
         // De entrada, las reglas básicas; quien tenga otros manuales los marca
         return (pj.manuales ?? (todos.includes(REGLAS_BASICAS) ? [REGLAS_BASICAS] : todos)).filter((c) => todos.includes(c));
     }, [datos, pj.manuales]);
@@ -74,7 +76,7 @@ export default function CreateCharacter() {
     const subraza = subrazas.find((s) => s.id === pj.subraza);
     const trasfondo = deManuales(datos?.trasfondos).find((t) => t.id === pj.trasfondo);
 
-    const equipo = clase ? equipoElegido(datos.objetos, clase, trasfondo, pj.equipo) : { lista: [], pendiente: false, oro: 0 };
+    const equipo = clase ? equipoElegido(datos.objetos, clase, raza, trasfondo, pj.equipo, previa.ficha?.competencias) : { lista: [], pendiente: false, oro: 0 };
 
     const cuerpo = clase && {
         clase_id: clase.id, subclass_id: subclase?.id ?? null, race_id: raza?.id ?? null, subrace_id: subraza?.id ?? null,
@@ -143,7 +145,7 @@ export default function CreateCharacter() {
     // Qué falta en cada paso. Solo la clase, el nombre y las características impiden crearlo
     const falta = {
         clase: !clase ? 'Elige una clase.' : subclases.length && !subclase ? 'Elige una subclase.' : sinElegir('clase') ? `Te quedan ${sinElegir('clase')} elecciones.` : '',
-        raza: !raza ? 'Elige una raza.' : subrazas.length && !subraza ? 'Elige una subraza.' : sinElegir('raza') ? `Te quedan ${sinElegir('raza')} elecciones.` : '',
+        raza: !raza ? T.eligeRaza : subrazas.length && !subraza ? T.eligeSubraza : sinElegir('raza') ? `Te quedan ${sinElegir('raza')} elecciones.` : '',
         trasfondo: !trasfondo ? 'Elige un trasfondo.' : sinElegir('trasfondo') ? `Te quedan ${sinElegir('trasfondo')} elecciones.` : '',
         caracteristicas: sinPoner ? `Faltan ${sinPoner} características.` : '',
         conjuros: sobran ? `Quita ${sobran} de nivel 1: solo puedes llevar ${maximos.conjuros}.` : magia && ((maximos.trucos ?? 0) > cuenta.trucos || (maximos.conjuros ?? 0) > cuenta.conjuros) ? 'Puedes elegir más conjuros.' : '',
@@ -235,14 +237,16 @@ export default function CreateCharacter() {
 
             {actual === 'clase' && (
                 <>
-                    <Desplegable titulo="Manuales" detalle={`${manuales.length} de ${datos.manuales.length}`}>
-                        <div className="grid gap-1.5 min-[480px]:grid-cols-2 pt-1">
-                            {datos.manuales.map((m) => (
-                                <Opcion key={m.manual_code} tipo="checkbox" titulo={m.name} marcada={manuales.includes(m.manual_code)}
-                                    onChange={() => cambia({ manuales: manuales.includes(m.manual_code) ? manuales.filter((c) => c !== m.manual_code) : [...manuales, m.manual_code] })} />
-                            ))}
-                        </div>
-                    </Desplegable>
+                    {VARIOS_MANUALES && (
+                        <Desplegable titulo="Manuales" detalle={`${manuales.length} de ${datos.manuales.length}`}>
+                            <div className="grid gap-1.5 min-[480px]:grid-cols-2 pt-1">
+                                {datos.manuales.map((m) => (
+                                    <Opcion key={m.manual_code} tipo="checkbox" titulo={m.name} marcada={manuales.includes(m.manual_code)}
+                                        onChange={() => cambia({ manuales: manuales.includes(m.manual_code) ? manuales.filter((c) => c !== m.manual_code) : [...manuales, m.manual_code] })} />
+                                ))}
+                            </div>
+                        </Desplegable>
+                    )}
                     <Galeria titulo="Clase" lista={deManuales(datos.clases)} elegido={clase} detalle={(c) => `d${c.hit_die}${c.lanzador ? ' · conjuros' : ''}`}
                         onElige={(id) => cambia({ clase: id, subclase: null, conjuros: [], preparados: null, equipo: VACIO.equipo })} />
                     {subclases.length > 0 && <Galeria titulo="Subclase" lista={subclases} elegido={subclase} onElige={(id) => cambia({ subclase: id })} />}
@@ -252,11 +256,11 @@ export default function CreateCharacter() {
 
             {actual === 'raza' && (
                 <>
-                    <Galeria titulo="Raza" lista={deManuales(datos.razas)} elegido={raza} onElige={(id) => {
+                    <Galeria titulo={T.raza} lista={deManuales(datos.razas)} elegido={raza} onElige={(id) => {
                         const nuevas = deManuales(datos.razas.find((r) => r.id === id).subrazas);
                         cambia({ raza: id, subraza: nuevas.length === 1 ? nuevas[0].id : null });
                     }} />
-                    {subrazas.length > 0 && <Galeria titulo="Subraza" lista={subrazas} elegido={subraza} onElige={(id) => cambia({ subraza: id })} />}
+                    {subrazas.length > 0 && <Galeria titulo={T.subraza} lista={subrazas} elegido={subraza} onElige={(id) => cambia({ subraza: id })} />}
                 </>
             )}
 
@@ -276,7 +280,7 @@ export default function CreateCharacter() {
             {actual === 'conjuros' && <Conjuros magia={magia} maximos={maximos} elegidos={pj.conjuros} aprendidos={deNivel1} preparados={preparados} maxPreparados={maxPreparados} onAlterna={alternaConjuro} onPrepara={(lista) => cambia({ preparados: lista })} />}
 
             {actual === 'equipo' && (!clase ? <Aviso>El equipo depende de la clase. Elígela primero.</Aviso>
-                : <Equipo objetos={deManuales(datos.objetos)} clase={clase} trasfondo={trasfondo} valor={pj.equipo} equipo={equipo} onCambia={(campos) => cambia({ equipo: { ...pj.equipo, ...campos } })} />)}
+                : <Equipo objetos={deManuales(datos.objetos)} clase={clase} raza={raza} trasfondo={trasfondo} valor={pj.equipo} equipo={equipo} onCambia={(campos) => cambia({ equipo: { ...pj.equipo, ...campos } })} />)}
 
             {actual === 'detalles' && <DetallesForm datos={pj} onCambia={cambia} />}
 
@@ -284,13 +288,13 @@ export default function CreateCharacter() {
                 <Seccion titulo="Resumen">
                     <div className={`${cajaCls} p-3 text-sm space-y-1`}>
                         <Linea nombre="Clase" valor={[clase?.name, subclase?.name].filter(Boolean).join(', ')} />
-                        <Linea nombre="Raza" valor={[raza?.name, subraza?.name].filter(Boolean).join(', ')} />
+                        <Linea nombre={T.raza} valor={[raza?.name, subraza?.name].filter(Boolean).join(', ')} />
                         <Linea nombre="Trasfondo" valor={trasfondo?.name} />
                         <Linea nombre="Habilidades" valor={ficha && Object.values(ficha.habilidades).filter((h) => h.grado).map((h) => h.nombre).join(', ')} />
                         <Linea nombre="Idiomas" valor={ficha?.idiomas.join(', ')} />
                         {magia && <Linea nombre="Conjuros" valor={[...conjuros, ...magia.siempre].map((h) => h.name).join(', ')} />}
                         <Linea nombre="Equipo" valor={equipo.lista.map((o) => `${o.nombre}${o.cantidad > 1 ? ` ×${o.cantidad}` : ''}`).join(', ')} />
-                        <Linea nombre="Dinero" valor={`${Math.round(equipo.oro * 100) / 100} po`} />
+                        <Linea nombre="Dinero" valor={`${Math.round(equipo.oro * 100) / 100} ${T.moneda}`} />
                     </div>
                     {pasos.some(([id]) => falta[id]) && (
                         <Aviso>
@@ -322,7 +326,7 @@ export default function CreateCharacter() {
 /**
  * Pasa lo elegido a objetos con cantidad y deja puestos la armadura, el escudo y la primera arma.
  */
-function equipoElegido(objetos, clase, trasfondo, { modo, grupos, oro, comprado }) {
+function equipoElegido(objetos, clase, raza, trasfondo, { modo, grupos, oro, comprado }, competencias = []) {
     const cantidades = new Map();
     const suma = (objeto, n) => objeto && cantidades.set(objeto, (cantidades.get(objeto) ?? 0) + n);
     const busca = (nombre, manual) => objetos.find((o) => o.name === nombre && o.manual_code === manual) ?? objetos.find((o) => o.name === nombre);
@@ -335,8 +339,10 @@ function equipoElegido(objetos, clase, trasfondo, { modo, grupos, oro, comprado 
             if (!eleccion) pendiente = true;
             Object.entries(eleccion ?? {}).forEach(([nombre, n]) => suma(busca(nombre, clase.manual_code), n));
         });
-        Object.entries(trasfondo?.datos?.equipo ?? {}).forEach(([nombre, n]) => suma(busca(nombre, trasfondo.manual_code), n));
-        dinero = trasfondo?.datos?.oro ?? 0;
+        for (const o of [raza, trasfondo].filter((e) => e?.datos)) {
+            Object.entries(o.datos.equipo ?? {}).forEach(([nombre, n]) => suma(busca(nombre, o.manual_code), n));
+            dinero += o.datos.oro ?? 0;
+        }
     } else {
         dinero = oro ?? 0;
         pendiente = oro === null;
@@ -348,7 +354,9 @@ function equipoElegido(objetos, clase, trasfondo, { modo, grupos, oro, comprado 
     }
 
     const lista = [...cantidades].map(([o, cantidad]) => ({ id: o.id, nombre: o.name, cantidad, datos: o.datos }));
-    const armadura = lista.find((o) => o.datos?.armadura && o.datos.armadura !== 'escudo');
+    // La que da el origen, solo si sabe llevarla
+    const sabeLlevarla = (o) => !raza?.datos?.equipo?.[o.nombre] || competencias.includes(`Armadura ${o.datos.armadura}`);
+    const armadura = lista.find((o) => o.datos?.armadura && o.datos.armadura !== 'escudo' && sabeLlevarla(o));
     const arma = lista.find((o) => o.datos?.dano);
     const escudo = !arma?.datos.propiedades?.includes('A dos manos') && lista.find((o) => o.datos?.armadura === 'escudo');
 
@@ -417,7 +425,7 @@ function Conjuros({ magia, maximos, elegidos, aprendidos, preparados, maxPrepara
     );
 }
 
-function Equipo({ objetos, clase, trasfondo, valor, equipo, onCambia }) {
+function Equipo({ objetos, clase, raza, trasfondo, valor, equipo, onCambia }) {
     const enTienda = objetos.filter((o) => o.rarity === 'Common' && o.value != null);
     const describe = (alternativa) => Object.entries(alternativa).map(([nombre, n]) => (n > 1 ? `${nombre} ×${n}` : nombre)).join(' + ');
     const pon = (objeto, n) => {
@@ -429,8 +437,8 @@ function Equipo({ objetos, clase, trasfondo, valor, equipo, onCambia }) {
     return (
         <Seccion titulo="Equipo inicial">
             <div className="grid min-[480px]:grid-cols-2 gap-1.5">
-                <Opcion tipo="radio" name="modo" marcada={valor.modo === 'clase'} onChange={() => onCambia({ modo: 'clase' })} titulo="Equipo de la clase y el trasfondo" />
-                <Opcion tipo="radio" name="modo" marcada={valor.modo === 'oro'} onChange={() => onCambia({ modo: 'oro' })} titulo="Dinero para comprar" detalle={clase.oro ? `${clase.oro.replace('x', ' × ')} po` : ''} />
+                <Opcion tipo="radio" name="modo" marcada={valor.modo === 'clase'} onChange={() => onCambia({ modo: 'clase' })} titulo={T.equipoInicial} />
+                <Opcion tipo="radio" name="modo" marcada={valor.modo === 'oro'} onChange={() => onCambia({ modo: 'oro' })} titulo="Dinero para comprar" detalle={clase.oro ? `${clase.oro.replace('x', ' × ')} ${T.moneda}` : ''} />
             </div>
 
             {valor.modo === 'clase' ? (
@@ -448,19 +456,19 @@ function Equipo({ objetos, clase, trasfondo, valor, equipo, onCambia }) {
                                 </div>
                             </fieldset>
                         )))}
-                    {trasfondo?.datos && <p className={`${cajaCls} px-3 py-2 text-sm text-texto`}>Del trasfondo: {describe(trasfondo.datos.equipo ?? {})} y {trasfondo.datos.oro ?? 0} po</p>}
+                    {[[T.raza, raza], ['Trasfondo', trasfondo]].map(([nombre, o]) => o?.datos && <p key={nombre} className={`${cajaCls} px-3 py-2 text-sm text-texto`}>Del {nombre.toLowerCase()}: {[describe(o.datos.equipo ?? {}), `${o.datos.oro ?? 0} ${T.moneda}`].filter(Boolean).join(' y ')}</p>)}
                 </>
             ) : (
                 <>
                     <div className="flex items-end gap-2">
-                        <Campo etiqueta="Dinero inicial (po)">
+                        <Campo etiqueta={`Dinero inicial (${T.moneda})`}>
                             <input type="number" inputMode="numeric" min={0} value={valor.oro ?? ''} onChange={(e) => onCambia({ oro: e.target.value === '' ? null : Math.max(0, Number(e.target.value)) })} className={inputCls} />
                         </Campo>
                         {clase.oro && <button type="button" className={botonCls} onClick={() => onCambia({ oro: tiraFormula(clase.oro).total, comprado: {} })}>Tirar {clase.oro.replace('x', ' × ')}</button>}
                     </div>
                     {valor.oro !== null && (
                         <>
-                            <p className="text-sm text-suave">Te quedan <span className="font-bold text-acento">{equipo.oro} po</span>.</p>
+                            <p className="text-sm text-suave">Te quedan <span className="font-bold text-acento">{equipo.oro} {T.moneda}</span>.</p>
                             {equipo.lista.length > 0 && (
                                 <ul className="flex flex-wrap gap-1.5">
                                     {equipo.lista.map((o) => (

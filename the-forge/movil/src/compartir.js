@@ -49,7 +49,7 @@ export function comparaVersiones(a, b) {
 const CLAVES = {
     name: 'n', description: 'd', level: 'l', experience: 'x', hp_max: 'h', hp_current: 'c', hp_temp: 't', alignment: 'a', image: 'i', race_id: 'r', subrace_id: 's',
     background_id: 'b', suma_origen: 'o', ac_manual: 'A', inspiracion: 'I', elecciones: 'e', detalles: 'D', monedas: 'm', estados: 'E', salvaciones_muerte: 'S',
-    dados_golpe_gastados: 'g', recursos_gastados: 'R', espacios_gastados: 'G', stats: 'C', clases: 'k', items: 'O', spells: 'H', feats: 'f', passives: 'p', manual: 'v',
+    dados_golpe_gastados: 'g', recursos_gastados: 'R', espacios_gastados: 'G', stats: 'C', clases: 'k', items: 'O', spells: 'H', feats: 'f', passives: 'p', poder: 'P', manual: 'v',
 };
 const NOMBRES = Object.fromEntries(Object.entries(CLAVES).map(([nombre, letra]) => [letra, nombre]));
 const FILAS = { clases: ['id', 'level', 'subclass_id'], items: ['id', 'quantity', 'is_equipped', 'is_attuned'], spells: ['id', 'is_prepared'] };

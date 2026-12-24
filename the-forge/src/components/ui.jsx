@@ -50,7 +50,7 @@ export function Opcion({ tipo, name, marcada, disabled, onChange, titulo, detall
                 <input type={tipo} name={name} checked={marcada} disabled={disabled} onChange={onChange} className="accent-acento mt-1 shrink-0 max-md:mt-0.5 max-md:w-5 max-md:h-5" />
                 <span className="min-w-0">
                     <span className="text-texto text-sm font-medium">{titulo}</span>
-                    {detalle && <span className="text-tenue text-xs ml-2">{detalle}</span>}
+                    <wbr />{detalle && <span className="text-tenue text-xs ml-2">{detalle}</span>}
                     {descripcion && <span className="block text-suave text-xs max-md:text-sm mt-0.5 leading-relaxed">{descripcion}</span>}
                 </span>
             </label>

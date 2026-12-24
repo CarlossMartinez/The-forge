@@ -112,7 +112,7 @@ export default function Conjuros({ pj, pide, tira, tiraDados, ocupado }) {
                                         pie={tiradas[s.id] && <TiradaConjuro nombre={s.name} tirada={tiradas[s.id]} tira={tira} tiraDados={tiraDados} />}>
                                         <p className="text-tenue">{s.casting_time} · {s.range} · {s.components} · {s.duration}</p>
                                         <p className="mt-1">{s.description}</p>
-                                        <button type="button" disabled={ocupado} onClick={() => pide('delete', `conjuros/${s.id}`)} className={`${botonCls} mt-2 text-peligro`}>Quitar de la ficha</button>
+                                        {!s.dado && <button type="button" disabled={ocupado} onClick={() => pide('delete', `conjuros/${s.id}`)} className={`${botonCls} mt-2 text-peligro`}>Quitar de la ficha</button>}
                                     </Desplegable>
                                 </div>
                             </div>

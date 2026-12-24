@@ -1,4 +1,5 @@
 import { CARACTERISTICA_MAXIMA, competencia, entre, escalon, espacios, modificador, nivelMaximoDeConjuro, pacto, preparados, siglasDe, suma } from './dnd5e.js';
+import { conjurosDe, IDIOMAS as IDIOMAS_DEL_MANUAL } from './manual.js';
 import { CARACTERISTICAS, HABILIDADES, valorDe } from './modificadores.js';
 import { opcionesDeTirada } from './tirada.js';
 
@@ -7,10 +8,12 @@ import { opcionesDeTirada } from './tirada.js';
  * Es la misma lógica que back-forge/app/Services/FichaCalculada.php: si cambia una, hay que cambiar la otra
  * (movil/tests/servidor.test.js compara las dos con fichas hechas por el servidor).
  * El personaje llega ya montado: ver monta() en personaje.js.
+ * Lo que solo usa el manual de Dragon Ball no está en el servidor: arte, conjuro, dote, recurso_extra, distinta, sube_maximo,
+ * objetivo2, sin_destreza, mitad_de y los golpes sin armas con otra característica.
  */
 
 const PACTO = 'Espacios de pacto';
-const IDIOMAS = [
+const IDIOMAS = IDIOMAS_DEL_MANUAL ?? [
     'Común', 'Enano', 'Élfico', 'Gigante', 'Gnomo', 'Goblin', 'Mediano', 'Orco',
     'Abisal', 'Celestial', 'Dracónico', 'Habla profunda', 'Infernal', 'Infracomún', 'Primordial', 'Silvano',
 ];
@@ -111,6 +114,7 @@ export class Ficha {
         });
         for (const r of pj.passives) grupos.push([`rasgo:${r.id}`, r.name, r.modificadores ?? [], pj.level]);
         for (const d of pj.feats) grupos.push([`dote:${d.id}`, d.name, d.modificadores ?? [], pj.level]);
+        grupos.push(...(pj.de_poder ?? []));
         for (const o of pj.items) {
             if (this.conObjetos && o.is_equipped && (o.is_attuned || !o.datos?.sintonizacion)) {
                 // Un objeto no deja nada por elegir
@@ -137,7 +141,7 @@ export class Ficha {
 
     #resuelveEleccion(clave, origen, m, nivel) {
         const { que } = m;
-        const opciones = this.#opciones(m);
+        const opciones = this.#opciones(m, clave);
         const cantidad = Math.min(m.cantidad ?? 1, opciones.length);
         const elegido = unicos(this.pj.elecciones[clave] ?? []).filter((id) => opciones.some((o) => o.id === id)).slice(0, cantidad);
 
@@ -145,7 +149,7 @@ export class Ficha {
             if (que === 'opcion') {
                 for (const interno of m.opciones.find((o) => o.nombre === id).modificadores ?? []) this.#anade(interno, id, nivel);
             } else {
-                this.#anade({ tipo: que, objetivo: id, valor: m.valor ?? 1 }, origen, nivel);
+                this.#anade({ tipo: que, objetivo: id, valor: m.valor ?? 1, sube_maximo: m.sube_maximo }, origen, nivel);
             }
         }
         this.elecciones.push({
@@ -154,7 +158,7 @@ export class Ficha {
         });
     }
 
-    #opciones({ que, opciones: lista = [] }) {
+    #opciones({ que, opciones: lista = [], distinta, de }, clave) {
         const conNombre = (ids, nombre) => ids.map((id) => ({ id, nombre: nombre(id) }));
         switch (que) {
             case 'opcion':
@@ -166,8 +170,12 @@ export class Ficha {
                 return conNombre(que === 'pericia' ? claves.filter((c) => mias.includes(c)) : claves, (id) => HABILIDADES[id][0]);
             }
             case 'caracteristica':
-            case 'salvacion':
-                return conNombre(lista.length ? lista : Object.keys(CARACTERISTICAS), (id) => CARACTERISTICAS[id]);
+            case 'salvacion': {
+                const ya = distinta ? this.pj.elecciones[clave.replace(/[^:]+$/, distinta)] ?? [] : [];
+                return conNombre((lista.length ? lista : Object.keys(CARACTERISTICAS)).filter((c) => !ya.includes(c)), (id) => CARACTERISTICAS[id]);
+            }
+            case 'conjuro':
+                return conNombre(conjurosDe(de).map((s) => s.name), (id) => id);
             case 'idioma': {
                 // Los que ya da la raza no tiene sentido volver a elegirlos
                 const nativos = [...(this.pj.race?.modificadores ?? []), ...(this.pj.subrace?.modificadores ?? [])]
@@ -195,10 +203,12 @@ export class Ficha {
 
     #calculaCaracteristicas() {
         return Object.fromEntries(this.pj.stats.map(({ id, siglas, value: base }) => {
-            const bonos = suma(this.#de('caracteristica').filter((m) => m.objetivo === siglas).map((m) => m.valor));
+            const suyos = this.#de('caracteristica').filter((m) => m.objetivo === siglas);
+            const bonos = suma(suyos.map((m) => m.valor));
+            const maximo = CARACTERISTICA_MAXIMA + suma(suyos.filter((m) => m.sube_maximo).map((m) => m.valor));
             const minimos = this.#de('caracteristica_minima').filter((m) => m.objetivo === siglas).map((m) => m.valor);
             // Los bonos no pasan de 20, pero no recortan un valor que ya fuera mayor
-            const valor = Math.max(base, Math.min(CARACTERISTICA_MAXIMA, base + bonos), ...minimos);
+            const valor = Math.max(base, Math.min(maximo, base + bonos), ...minimos);
             return [siglas, { id, nombre: CARACTERISTICAS[siglas], base, valor, mod: modificador(valor) }];
         }));
     }
@@ -255,13 +265,13 @@ export class Ficha {
             if (bono) desglose.push(['Mejora mágica', bono]);
         } else {
             const variantes = this.#de('ca_base').filter((m) => !(escudo && m.sin_escudo))
-                .map((m) => [[m.origen, m.valor || 10], ...(m.objetivo ? [[CARACTERISTICAS[m.objetivo], this.mod(m.objetivo)]] : [])]);
-            desglose = [...mejor([[['Sin armadura', 10]], ...variantes], total), ['Destreza', des]];
+                .map((m) => [[m.origen, m.valor || 10], ...[m.objetivo, m.objetivo2].filter(Boolean).map((c) => [CARACTERISTICAS[c], this.mod(c)]), ...(m.sin_destreza ? [] : [['Destreza', des]])]);
+            desglose = [...mejor([[['Sin armadura', 10], ['Destreza', des]], ...variantes], total)];
         }
         if (escudo) desglose.push([escudo.name, escudo.datos.ca + (escudo.datos.bono ?? 0)]);
-        const vale = { con_armadura: Boolean(armadura), sin_armadura: !armadura && !escudo };
+        const vale = { con_armadura: Boolean(armadura), sin_armadura: !armadura && !escudo, con_armadura_pesada: armadura?.datos.armadura === 'pesada', sin_coraza: !armadura };
         for (const m of this.#de('ca')) {
-            if (vale[m.objetivo] ?? true) desglose.push([m.origen, m.valor]);
+            if (vale[m.objetivo] ?? true) desglose.push([m.origen, m.mitad_de ? Math.max(1, entre(this.mod(m.mitad_de), 2)) : m.valor]);
         }
 
         const calculada = total(desglose);
@@ -307,8 +317,9 @@ export class Ficha {
         });
 
         // Con artes marciales el golpe usa un dado y puede ir con Destreza
-        const dado = Math.max(0, ...this.#de('desarmado').map((m) => m.valor));
-        const mod = dado ? Math.max(fuerza, destreza) : fuerza;
+        const golpes = this.#de('desarmado');
+        const dado = Math.max(0, ...golpes.map((m) => m.valor));
+        const mod = Math.max(fuerza, ...golpes.map((m) => (m.caracteristica ? this.mod(m.caracteristica) : destreza)));
         return [...ataques, {
             nombre: 'Golpe sin armas', ataque: mod + this.competencia, dano: dado ? `1d${dado}` : '1', dano_versatil: null, dano_bono: mod,
             tipo: 'contundente', alcance: null, propiedades: [], competente: true, equipada: true,
@@ -350,7 +361,8 @@ export class Ficha {
         // Los que solo pueden ir con una clase se colocan antes; el resto, donde quede sitio
         return this.pj.spells.map((s) => [s, candidatas(s)]).toSorted((a, b) => a[1].length - b[1].length || a[0].id - b[0].id).map(([s, suyas]) => {
             const con = (l, tipo, listo = true) => ({ id: s.id, clase_id: l?.clase_id ?? null, tipo, listo });
-            if (!suyas.length) return con(null, s.level === 0 ? 'truco' : 'aparte');
+            // Los que da un origen, una dote... no gastan sitio de ninguna clase
+            if (s.dado || !suyas.length) return con(null, s.level === 0 ? 'truco' : 'aparte');
             if (s.level === 0) {
                 const l = conSitio(suyas, 'trucos');
                 l.trucos++;
@@ -397,12 +409,17 @@ export class Ficha {
 
     // La clase que lo tiene en su lista; si son varias o ninguna, la de mejor bono
     #lanzadorDe(s, lanzadores) {
+        if (s.dado) return this.#sinClase(s.caracteristica);
         const propios = lanzadores.filter((l) => esDeSuLista(s, l));
         const lanza = mejor(propios.length ? propios : lanzadores, (l) => l.ataque);
         if (lanza) return lanza;
 
-        // Sin clase lanzadora (lo da un rasgo o un objeto): su mejor característica mental
-        const caracteristica = mejor(['INT', 'WIS', 'CHA'], (c) => this.mod(c));
+        return this.#sinClase();
+    }
+
+    // Sin clase lanzadora (lo da un rasgo o un objeto): su mejor característica mental
+    #sinClase(fija) {
+        const caracteristica = fija ?? mejor(['INT', 'WIS', 'CHA'], (c) => this.mod(c));
         const ataque = this.competencia + this.mod(caracteristica) + this.#suma('conjuros');
         return { clase: null, caracteristica, cd: 8 + ataque, ataque };
     }
@@ -418,6 +435,13 @@ export class Ficha {
         for (const m of this.#de('recurso')) {
             const total = Math.max(1, m.valor + (m.caracteristica ? this.mod(m.caracteristica) : 0));
             recursos.set(m.objetivo, { nombre: m.objetivo, total, gastados: gastados(m.objetivo, total), recupera: m.recupera ?? 'largo' });
+        }
+        for (const m of this.#de('recurso_extra')) {
+            const r = recursos.get(m.objetivo);
+            if (r) Object.assign(r, { total: r.total + m.valor, gastados: gastados(m.objetivo, r.total + m.valor) });
+        }
+        for (const s of this.pj.spells) {
+            if (s.recupera) recursos.set(`Gratis: ${s.name}`, { nombre: `Gratis: ${s.name}`, total: 1, gastados: gastados(`Gratis: ${s.name}`, 1), recupera: s.recupera });
         }
         return [...recursos.values()];
     }

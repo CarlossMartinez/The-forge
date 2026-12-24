@@ -21,6 +21,9 @@ export default function Inicio() {
     }, []);
     useEffect(carga, [carga]);
 
+    // Los hechos con el manual 1.x tenían otras razas
+    const sinOrigen = (personajes ?? []).filter((p) => !p.race);
+
     async function guardaCopia() {
         try {
             // Es para uno mismo: con las notas
@@ -56,6 +59,12 @@ export default function Inicio() {
                         <h1 className="text-2xl font-bold text-titulo">Tus personajes</h1>
                         <Link to="/nuevoPersonaje" className={`${enlacePrincipalCls} shrink-0`}>Crear personaje</Link>
                     </div>
+                    {sinOrigen.length > 0 && (
+                        <Aviso>
+                            <p>La aplicación usa ahora el manual de Dragon Ball. Estos personajes conservan su clase, su nivel y sus conjuros, pero hay que elegirles el origen y el trasfondo. Si su subclase no está en el manual, se elige otra al subir de nivel:</p>
+                            <ul className="mt-1 list-disc pl-4">{sinOrigen.map((p) => <li key={p.id}><Link className="underline max-md:inline-block max-md:py-2" to={`/Personaje/${p.id}/editar`}>{p.name}</Link></li>)}</ul>
+                        </Aviso>
+                    )}
                     <CharacterGrid characters={personajes} />
                     <Seccion titulo="Copias">
                         <p className="text-sm text-suave">Tus personajes solo están en este dispositivo. Guarda una copia de vez en cuando: si borras los datos del navegador o cambias de móvil, se recuperan con Importar.</p>

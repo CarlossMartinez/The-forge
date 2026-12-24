@@ -58,7 +58,7 @@ export class SubidaDeNivel {
                 elegir: mejora, maximo: CARACTERISTICA_MAXIMA,
                 // Con los bonos de raza, dotes...: son los valores que cuentan para el máximo
                 caracteristicas: mejora ? this.pj.stats.map((s) => ({ id: s.id, name: s.name, value: this.ficha.valor(s.siglas) })) : [],
-                dotes: mejora ? [...DOTES.values()].filter((d) => !this.personaje.feats.includes(d.id)).map(breve) : [],
+                dotes: mejora ? [...DOTES.values()].filter((d) => !this.pj.feats.some((f) => f.id === d.id) && this.#cumple(d.requisito)).map(breve) : [],
             },
             rasgos: this.#rasgosNuevos(clase, subclase, nivel),
             escalas: Object.entries(reglas.escalas)
@@ -129,6 +129,13 @@ export class SubidaDeNivel {
             // El primer nivel de todos no es multiclase
             ...[...CLASES.values()].filter((c) => !actuales.includes(c)).map((c) => opcion(c, actuales.length ? falta ?? this.#requisitoQueFalta(c) : null)),
         ];
+    }
+
+    // Requisito de una dote: { origen: [uno de estos], [siglas]: mínimo }
+    #cumple(requisito) {
+        const { origen, ...minimos } = requisito ?? {};
+        return (!origen || origen.some((o) => [this.pj.race?.name, this.pj.subrace?.name].includes(o)))
+            && Object.entries(minimos).every(([siglas, minimo]) => this.ficha.valor(siglas) >= minimo);
     }
 
     // Requisitos de multiclase: basta con cumplir uno de los grupos

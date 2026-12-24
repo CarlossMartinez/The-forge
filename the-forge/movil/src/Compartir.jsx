@@ -30,7 +30,7 @@ export default function Compartir({ pj }) {
     }, [pj, conNotas]);
 
     async function envia() {
-        if (!await abreMenu({ title: pj.name, text: `${pj.name}, mi personaje de D&D`, url: copia.enlace })) await copiaEnlace();
+        if (!await abreMenu({ title: pj.name, text: `${pj.name}, mi personaje de Dragon Ball`, url: copia.enlace })) await copiaEnlace();
     }
     async function copiaEnlace() {
         setAviso(await copiaTexto(copia.enlace) ? 'Enlace copiado. Pégalo donde quieras enviarlo.' : 'No se ha podido copiar. Mantén pulsado el enlace de abajo para copiarlo.');

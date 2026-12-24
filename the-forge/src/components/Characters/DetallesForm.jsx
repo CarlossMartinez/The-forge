@@ -1,4 +1,5 @@
-import { ALINEAMIENTOS, DETALLES, inputCls, selectCls } from '../../utiles';
+import { DETALLES } from '../../terminos';
+import { ALINEAMIENTOS, inputCls, selectCls } from '../../utiles';
 import { Campo } from '../ui';
 
 // Nombre, imagen y textos libres. Lo usan el creador y la edición

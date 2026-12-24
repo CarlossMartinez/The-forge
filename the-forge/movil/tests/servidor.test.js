@@ -2,7 +2,9 @@ import 'fake-indexeddb/auto';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import api from '../src/api.js';
+import './reglas-del-servidor.js';
+
+const { default: api } = await import('../src/api.js');
 
 /**
  * La aplicación móvil repite en JavaScript las cuentas del servidor. Aquí se rehacen personajes creados al azar en el

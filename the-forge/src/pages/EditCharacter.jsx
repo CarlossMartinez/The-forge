@@ -3,6 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import api from '../api';
 import DetallesForm from '../components/Characters/DetallesForm';
 import { Aviso, BarraAcciones, Campo, Opcion, Pagina, Seccion } from '../components/ui';
+import { T, VARIOS_MANUALES } from '../terminos';
 import { botonCls, botonPrincipalCls, inputCls, primerError, selectCls } from '../utiles';
 
 export default function EditCharacter() {
@@ -69,11 +70,11 @@ export default function EditCharacter() {
                     <DetallesForm datos={datos} onCambia={cambia} />
                     <Seccion titulo="Origen">
                         <div className="grid min-[480px]:grid-cols-3 gap-3">
-                            <Lista etiqueta="Raza" valor={datos.race_id} lista={razas} onCambia={(v) => cambia({ race_id: id_(v), subrace_id: '' })} />
-                            <Lista etiqueta="Subraza" valor={datos.subrace_id} lista={subrazas} onCambia={(v) => cambia({ subrace_id: id_(v) })} />
+                            <Lista etiqueta={T.raza} valor={datos.race_id} lista={razas} onCambia={(v) => cambia({ race_id: id_(v), subrace_id: '' })} />
+                            <Lista etiqueta={T.subraza} valor={datos.subrace_id} lista={subrazas} onCambia={(v) => cambia({ subrace_id: id_(v) })} />
                             <Lista etiqueta="Trasfondo" valor={datos.background_id} lista={trasfondos} onCambia={(v) => cambia({ background_id: id_(v) })} />
                         </div>
-                        <Opcion tipo="checkbox" marcada={datos.suma_origen} onChange={() => cambia({ suma_origen: !datos.suma_origen })} titulo="Sumar los bonos de la raza y el trasfondo"
+                        <Opcion tipo="checkbox" marcada={datos.suma_origen} onChange={() => cambia({ suma_origen: !datos.suma_origen })} titulo={T.sumaOrigen}
                             descripcion="Déjalo sin marcar si las características de abajo ya los llevan sumados, como en los personajes creados antes." />
                     </Seccion>
                     <Seccion titulo="Características sin bonos">
@@ -107,8 +108,8 @@ function Lista({ etiqueta, valor, lista, onCambia }) {
     return (
         <Campo etiqueta={etiqueta}>
             <select value={valor} onChange={(e) => onCambia(e.target.value)} className={selectCls}>
-                <option value="">Ninguna</option>
-                {lista.map((o) => <option key={o.id} value={o.id}>{o.name} ({o.manual_code})</option>)}
+                <option value="">{T.ninguna}</option>
+                {lista.map((o) => <option key={o.id} value={o.id}>{o.name}{VARIOS_MANUALES && ` (${o.manual_code})`}</option>)}
             </select>
         </Campo>
     );

@@ -1,4 +1,6 @@
-import { conBono, conSigno, DETALLES, grimorioDe, MONEDAS, nivelDeConjuro, nombreClases } from '../../utiles';
+import { DETALLES, MONEDAS } from '../../terminos';
+import { conBono, conSigno, grimorioDe, nivelDeConjuro, nombreClases } from '../../utiles';
+import { ExtraImprimible } from './Extra';
 
 /**
  * La ficha entera en papel: sirve para guardarla en PDF y para enseñarla por enlace. No tiene nada que pulsar.
@@ -55,6 +57,8 @@ export default function FichaImprimible({ pj }) {
                     </Bloque>
                 </div>
             </div>
+
+            <ExtraImprimible pj={pj} />
 
             {pj.spells.length > 0 && (
                 <Bloque titulo="Conjuros">

@@ -8,7 +8,7 @@ import datos from '../manual/manual.json' with { type: 'json' };
 
 const maga = () => nuevo({
     name: 'Ñusta 🧙', level: 3, hp_max: 20, hp_current: 7, clases: [{ id: idDe('clase', 'Mago'), level: 3, subclass_id: null }],
-    race_id: idDe('raza', 'Elfo'), detalles: { historia: 'Larga', notas: 'Secreto' },
+    race_id: idDe('raza', 'Namekiano'), detalles: { historia: 'Larga', notas: 'Secreto' },
     spells: [{ id: idDe('conjuro', 'Flecha ácida'), is_prepared: true }], items: [{ id: idDe('objeto', 'Garrote'), quantity: 2, is_equipped: true, is_attuned: false }],
 });
 const comoCodigo = (corta) => `1.${deflateSync(JSON.stringify(corta)).toString('base64url')}`;
@@ -21,7 +21,7 @@ test('cada cosa del manual tiene su propio número', () => {
     assert.equal(SUBRAZAS.size, datos.razas.flatMap((r) => r.subrazas).length);
     assert.equal(TRASFONDOS.size, datos.trasfondos.length);
     assert.equal(DOTES.size, datos.dotes.length);
-    const rasgos = [...datos.clases.flatMap((c) => [c, ...c.subclases]), ...datos.razas.flatMap((r) => [r, ...r.subrazas])].flatMap((e) => e.rasgos.map((r) => r.at(-2)));
+    const rasgos = [...datos.clases.flatMap((c) => [c, ...c.subclases]), ...datos.razas.flatMap((r) => [r, ...r.subrazas]), ...datos.trasfondos].flatMap((e) => e.rasgos.map((r) => r.at(-2)));
     assert.equal(RASGOS.size, new Set(rasgos).size);
 });
 
@@ -56,7 +56,7 @@ test('rechaza lo que no es un personaje', async () => {
 test('corrige los valores imposibles de una copia hecha a mano', () => {
     const { personaje: p } = limpia({
         ...maga(), name: { a: 1 }, hp_current: 'mucho', hp_max: -4, image: 'javascript:alert(1)', stats: { STR: 999, DEX: null }, estados: 'x', elecciones: { a: 'b' },
-        clases: [{ id: idDe('clase', 'Mago'), level: 50, subclass_id: idDe('subclase', 'Campeón') }, { id: idDe('clase', 'Bardo'), level: 5 }],
+        clases: [{ id: idDe('clase', 'Mago'), level: 50, subclass_id: idDe('subclase', 'Campeón') }, { id: idDe('clase', 'Héroe'), level: 5 }],
         items: [null, 3, { id: idDe('objeto', 'Garrote'), quantity: -1, is_equipped: 'sí' }],
     });
     assert.deepEqual([p.name, p.hp_current, p.hp_max, p.image, p.stats.STR, p.stats.DEX, p.level], ['Sin nombre', 1, 1, null, 30, 10, 20]);

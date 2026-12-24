@@ -55,16 +55,36 @@ export const CLASES = porId(ordenada(datos.clases.map((c) => base('clase', c, {
 }))));
 
 export const RAZAS = porId(ordenada(datos.razas.map((r) => base('raza', r, {
-    rasgos: rasgosDe(r.rasgos),
+    datos: r.datos ?? null, rasgos: rasgosDe(r.rasgos),
     subrazas: ordenada(r.subrazas.map((s) => base('subraza', s, { race_id: idDe('raza', r.name), rasgos: rasgosDe(s.rasgos) }))),
 }))));
 export const SUBRAZAS = porId([...RAZAS.values()].flatMap((r) => r.subrazas));
 
-export const TRASFONDOS = porId(ordenada(datos.trasfondos.map((t) => base('trasfondo', t, { datos: { equipo: t.equipo, oro: t.oro } }))));
-export const DOTES = porId(ordenada(datos.dotes.map((d) => base('dote', d))));
+export const TRASFONDOS = porId(ordenada(datos.trasfondos.map((t) => base('trasfondo', t, { datos: { equipo: t.equipo, oro: t.oro }, rasgos: rasgosDe(t.rasgos ?? []) }))));
+export const DOTES = porId(ordenada(datos.dotes.map((d) => base('dote', d, { requisito: d.requisito ?? null }))));
 export const OBJETOS = porId(ordenada(datos.objetos.map((o) => base('objeto', o, {
     type: o.type, rarity: o.rarity, weight: o.weight, value: o.value, datos: o.datos && Object.keys(o.datos).length ? o.datos : null,
 }))));
+
+// Lo propio de Dragon Ball: Puntos de Batalla, artes y transformaciones
+export const PODER = datos.poder ?? null;
+export const TRANSFORMACIONES = porId((datos.transformaciones ?? []).map((t) => ({ ...t, id: idDe('transformacion', t.name) })));
+export const IDIOMAS = datos.idiomas ?? null;
+
+// Los conjuros y las dotes que da un rasgo se eligen por su nombre
+const porNombre = (mapa) => new Map([...mapa.values()].map((e) => [e.name, e]));
+export const CONJURO_POR_NOMBRE = porNombre(CONJUROS);
+export const DOTE_POR_NOMBRE = porNombre(DOTES);
+
+// de: { clase, escuelas, desde, nivel }. Sin «desde», solo los de ese nivel
+export const conjurosDe = ({ clase, escuelas, nivel, desde = nivel }) => [...CONJUROS.values()]
+    .filter((s) => s.level >= desde && s.level <= nivel && (!clase || s.clases.includes(idDe('clase', clase))) && (!escuelas || escuelas.includes(s.school)))
+    .toSorted((a, b) => a.level - b.level || a.name.localeCompare(b.name, 'es'));
+
+// Lo que ha cambiado de nombre desde una versión anterior: { tipo: Map(número de antes => número de ahora) }
+export const RENOMBRADOS = Object.fromEntries(['clase', 'conjuro', 'rasgo'].map((tipo) => [tipo, new Map(
+    Object.entries(datos.antes?.[tipo] ?? {}).filter(([de, a]) => de !== a).map(([de, a]) => [idDe(tipo, de), idDe(tipo, a)]),
+)]));
 
 // Los rasgos de una clase, raza... que se tienen con ese nivel
 export const rasgosHasta = (origen, nivel) => (origen?.rasgos ?? []).filter((r) => r.nivel <= nivel).map((r) => ({ ...RASGOS.get(r.id), nivel: r.nivel }));

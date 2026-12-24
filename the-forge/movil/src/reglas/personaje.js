@@ -1,8 +1,11 @@
 import { competencia, escalon, nivelMaximoDeConjuro } from './dnd5e.js';
 import { falla } from './errores.js';
 import { espaciosDe, Ficha } from './ficha.js';
-import { CLASES, CODIGO, CONJUROS, daSiemprePreparados, DOTES, MANUAL, OBJETOS, rasgosHasta, RASGOS, RAZAS, SUBRAZAS, TRASFONDOS, VERSION_MANUAL } from './manual.js';
+import {
+    CLASES, CODIGO, CONJURO_POR_NOMBRE, CONJUROS, conjurosDe, daSiemprePreparados, DOTE_POR_NOMBRE, DOTES, MANUAL, OBJETOS, PODER, rasgosHasta, RASGOS, RAZAS, RENOMBRADOS, SUBRAZAS, TRASFONDOS, VERSION_MANUAL,
+} from './manual.js';
 import { CARACTERISTICAS } from './modificadores.js';
+import { gruposDePoder, limpiaPoder, numerosDePoder, poderDe, SIN_PODER } from './poder.js';
 
 /**
  * Lo que se guarda de un personaje: solo lo que no se puede calcular, con números que apuntan al manual.
@@ -14,7 +17,7 @@ export const VACIO = {
     elecciones: {}, detalles: {}, monedas: {}, estados: { lista: [], agotamiento: 0 }, salvaciones_muerte: { exitos: 0, fallos: 0 },
     dados_golpe_gastados: {}, recursos_gastados: {}, espacios_gastados: {},
     stats: { STR: 10, DEX: 10, CON: 10, INT: 10, WIS: 10, CHA: 10 },
-    clases: [], items: [], spells: [], feats: [], passives: [],
+    clases: [], items: [], spells: [], feats: [], passives: [], poder: SIN_PODER,
 };
 
 const SIGLAS = Object.keys(CARACTERISTICAS);
@@ -24,7 +27,7 @@ export const siglasDeId = (id) => SIGLAS[id - 1];
 
 // ---------- Comprobar lo que se guarda ----------
 
-const LARGO_DETALLES = { personalidad: 3000, ideales: 3000, vinculos: 3000, defectos: 3000, apariencia: 3000, historia: 20000, notas: 20000 };
+const LARGO_DETALLES = { almas: 1000, faccion: 1000, personalidad: 3000, ideales: 3000, vinculos: 3000, defectos: 3000, apariencia: 3000, historia: 20000, notas: 20000 };
 const entero = (v, min, max, defecto) => (Number.isFinite(Number(v)) && v !== null && v !== '' ? Math.min(max, Math.max(min, Math.trunc(Number(v)))) : defecto);
 const texto = (v, largo) => (typeof v === 'string' ? v.slice(0, largo) : '');
 const lista = (v, maximo) => (Array.isArray(v) ? v.slice(0, maximo) : []);
@@ -37,7 +40,7 @@ const webSegura = (v) => (/^https:\/\//i.test(v) ? v : null);
  * venir roto o hecho a mala idea. perdidos es cuántas cosas no están en este manual y se han quitado.
  */
 export function limpia(crudo) {
-    const p = objeto(crudo);
+    const p = actualiza(objeto(crudo));
     let perdidos = 0;
     const del = (mapa, id) => {
         if (id === null || id === undefined) return null;
@@ -79,9 +82,27 @@ export function limpia(crudo) {
         clases,
         items: enlaces(p.items, OBJETOS, 400, (o) => ({ quantity: entero(o.quantity, 1, 9999, 1), is_equipped: o.is_equipped === true, is_attuned: o.is_attuned === true })),
         spells: enlaces(p.spells, CONJUROS, 400, (s) => ({ is_prepared: s.is_prepared === true })),
-        feats: ids(p.feats, DOTES, 100), passives: ids(p.passives, RASGOS, 200),
+        feats: ids(p.feats, DOTES, 100), passives: ids(p.passives, RASGOS, 200), poder: limpiaPoder(p.poder),
     };
     return { personaje, perdidos };
+}
+
+/**
+ * Pasa a los nombres de este manual lo que se hizo con uno anterior. Lo que no ha cambiado de nombre se queda igual.
+ */
+export function actualiza(p) {
+    const ahora = (tipo, id) => RENOMBRADOS[tipo].get(Number(id)) ?? id;
+    const filas = (v, tipo) => (Array.isArray(v) ? v.map((e) => (e && typeof e === 'object' ? { ...e, id: ahora(tipo, e.id) } : e)) : v);
+    // Todo el dinero, en la única moneda que hay
+    const monedas = objeto(p.monedas);
+    const zeni = Object.entries({ ppt: 10, po: 1, pe: 0.5, pp: 0.1, pc: 0.01 }).reduce((t, [m, vale]) => t + (Number(monedas[m]) || 0) * vale, 0);
+    const claves = (v, cambia) => Object.fromEntries(Object.entries(objeto(v)).map(([k, e]) => [cambia(k), e]));
+    return {
+        ...p, clases: filas(p.clases, 'clase'), spells: filas(p.spells, 'conjuro'), passives: Array.isArray(p.passives) ? p.passives.map((id) => ahora('rasgo', id)) : p.passives, poder: p.poder ?? SIN_PODER,
+        ...(PODER ? { monedas: { po: Math.round(zeni) } } : {}),
+        dados_golpe_gastados: claves(p.dados_golpe_gastados, (k) => ahora('clase', k)),
+        elecciones: claves(p.elecciones, (k) => k.replace(/^clase:(\d+)/, (_, id) => `clase:${ahora('clase', id)}`)),
+    };
 }
 
 // ---------- Montar el personaje con lo que dice el manual ----------
@@ -90,6 +111,43 @@ const deManual = (mapa, enlaces) => enlaces.filter((e) => mapa.has(e.id)).map((e
 
 // Con todo lo que necesita Ficha. Lo que ya no esté en el manual se salta
 export function monta(p) {
+    const pj = montaBase(p);
+    const elegido = (clave, m, opciones) => [...new Set(p.elecciones[`${clave}:${m.clave}`] ?? [])].filter((n) => opciones.includes(n)).slice(0, m.cantidad);
+    const origenes = [['raza', pj.race], ['subraza', pj.subrace]].filter(([, o]) => o).map(([tipo, o]) => [`${tipo}:${o.id}`, o.modificadores ?? [], p.level]);
+
+    // La dote que da el origen
+    for (const [clave, mods] of origenes) {
+        for (const m of mods.filter((e) => e.que === 'dote')) {
+            for (const dote of elegido(clave, m, m.opciones).map((n) => DOTE_POR_NOMBRE.get(n))) if (!pj.feats.includes(dote)) pj.feats.push(dote);
+        }
+    }
+
+    pj.poder = numerosDePoder(p, origenes.flatMap(([clave, mods]) => mods.flatMap((m) => (m.tipo === 'arte' ? [m.objetivo] : m.que === 'arte' ? elegido(clave, m, m.opciones) : []))));
+    pj.de_poder = gruposDePoder(pj.poder, p.level);
+
+    // Los conjuros que dan el origen, la clase, una dote o el arte de Alma. No se guardan: salen de aquí
+    const grupos = [
+        ...origenes,
+        ...pj.clases.flatMap(({ clase, subclase, level }) => [[`clase:${clase.id}`, clase.modificadores ?? [], level], [`subclase:${subclase?.id}`, subclase?.modificadores ?? [], level]]),
+        ...pj.feats.map((d) => [`dote:${d.id}`, d.modificadores ?? [], p.level]),
+        ...pj.de_poder.map(([clave, , mods]) => [clave, mods, p.level]),
+    ];
+    for (const [clave, mods, nivel] of grupos) {
+        for (const m of mods) {
+            if ((m.nivel ?? 1) > nivel) continue;
+            const nombres = m.tipo === 'conjuro' ? [m.objetivo] : m.que === 'conjuro' ? elegido(clave, m, conjurosDe(m.de).map((s) => s.name)) : [];
+            for (const conjuro of nombres.map((n) => CONJURO_POR_NOMBRE.get(n)).filter(Boolean)) {
+                const ya = pj.spells.find((s) => s.id === conjuro.id);
+                if (ya) ya.recupera ??= m.recupera;
+                else pj.spells.push({ ...conjuro, is_prepared: true, dado: true, recupera: m.recupera, caracteristica: m.caracteristica });
+            }
+        }
+    }
+    pj.spells.sort((a, b) => a.level - b.level || a.name.localeCompare(b.name, 'es'));
+    return pj;
+}
+
+function montaBase(p) {
     return {
         ...p,
         race: RAZAS.get(p.race_id) ?? null, subrace: SUBRAZAS.get(p.subrace_id) ?? null, background: TRASFONDOS.get(p.background_id) ?? null,
@@ -99,7 +157,7 @@ export function monta(p) {
         }),
         stats: SIGLAS.map((siglas, i) => ({ id: i + 1, siglas, name: EN_INGLES[siglas], value: p.stats[siglas] })),
         items: deManual(OBJETOS, p.items),
-        spells: deManual(CONJUROS, p.spells).sort((a, b) => a.level - b.level || a.name.localeCompare(b.name, 'es')),
+        spells: deManual(CONJUROS, p.spells),
         feats: deManual(DOTES, p.feats.map((id) => ({ id }))),
         passives: deManual(RASGOS, p.passives.map((id) => ({ id }))),
     };
@@ -111,9 +169,14 @@ export const fichaDe = (p, opciones) => new Ficha(monta(p), opciones);
 export function paraPantalla(p) {
     const pj = monta(p);
     const { clases, stats, espacios_gastados, ...resto } = pj;
+    delete resto.de_poder;
+    const ficha = new Ficha(pj).datos();
     return {
         ...resto,
-        ficha: new Ficha(pj).datos(),
+        poder: poderDe(pj, ficha),
+        ficha,
+        // Al cambiar de manual se puede perder un rasgo que daba puntos de golpe
+        hp_current: Math.min(pj.hp_current, ficha.hp_max),
         proficiency_bonus: competencia(p.level),
         escalas: Object.assign({}, ...clases.map(({ clase, level }) => Object.fromEntries(
             Object.entries(clase.reglas.escalas).map(([k, tabla]) => [k, escalon(tabla, level, null)]).filter(([, v]) => v),

@@ -16,6 +16,9 @@ const CAMBIOS = {
   [ruta('./src/context/AuthContext.jsx')]: ruta('./movil/src/AuthContext.jsx'),
   [ruta('./src/components/NavBar/Navbar.jsx')]: ruta('./movil/src/Navbar.jsx'),
   [ruta('./src/components/Ficha/Compartir.jsx')]: ruta('./movil/src/Compartir.jsx'),
+  // Y lo propio de su manual
+  [ruta('./src/terminos.js')]: ruta('./movil/src/terminos.js'),
+  [ruta('./src/components/Ficha/Extra.jsx')]: ruta('./movil/src/Poder.jsx'),
 }
 
 const sinServidor = {

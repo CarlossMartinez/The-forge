@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import api from '../../api';
-import { botonCls, inputCls, MONEDAS, primerError } from '../../utiles';
+import { MONEDAS } from '../../terminos';
+import { botonCls, inputCls, primerError } from '../../utiles';
 import BuscadorObjetos from '../Characters/BuscadorObjetos';
 import { Aviso, BotonPunto, Campo, Desplegable, Seccion } from '../ui';
 
@@ -26,7 +27,7 @@ export default function Inventario({ pj, pide, guarda, ocupado }) {
     return (
         <div className="space-y-5">
             <Seccion titulo="Dinero">
-                <div className="grid grid-cols-5 gap-1.5">
+                <div className={MONEDAS.length > 1 ? 'grid grid-cols-5 gap-1.5' : 'max-w-40'}>
                     {MONEDAS.map(([clave, nombre]) => (
                         <Campo key={clave} etiqueta={nombre}>
                             <input key={pj.monedas[clave] ?? 0} type="number" inputMode="numeric" min={0} defaultValue={pj.monedas[clave] ?? 0} onBlur={(e) => guardaMoneda(clave, e.target.value)} className={`${inputCls} !px-1 text-center`} />

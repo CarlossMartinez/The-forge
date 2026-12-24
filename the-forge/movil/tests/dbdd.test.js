@@ -87,6 +87,17 @@ test('Puntos de Batalla: entrenamiento, impulsos y lo que se gana al llegar a ca
     assert.ok((await ver()).ficha.elecciones.some((e) => e.titulo === 'Alma de dragón'));
 });
 
+test('el nivel de poder se puede fijar a mano y volver a calcular', async () => {
+    const { url, ver, poder } = await crea('Saiyan');
+    const calculado = (await ver()).poder.nivel_de_poder;
+    await poder('nivel', { valor: 9001 });
+    await poder('transforma', { id: forma('Gran simio'), nivel: 1 });
+    await api.post(`${url}/descanso`, { tipo: 'largo' });
+    assert.equal((await ver()).poder.nivel_de_poder, 9001);
+    await poder('nivel', { valor: null });
+    assert.equal((await ver()).poder.nivel_de_poder, calculado);
+});
+
 test('Super Saiyan: hay que dominarlo, cuesta lo de cada clase y al acabar hay prueba de estrés', async () => {
     const { url, ver, poder } = await crea('Saiyan');
     const id = forma('Super Saiyan');

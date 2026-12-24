@@ -11,11 +11,12 @@ import { CONJUROS, PODER, TRANSFORMACIONES } from './manual.js';
 /**
  * Lo que se guarda. pb: los de entrenamiento. artes: rangos de más o de menos sobre los del nivel. alma: conjuros del arte
  * de Alma. aprendidas: [{ id, nivel }], hasta qué clase domina. activas: [{ id, nivel, pb }]. usadas: las que no se repiten
- * hasta un descanso largo.
+ * hasta un descanso largo. nivel_manual: nivel de poder puesto a mano, o null si se calcula.
  */
-export const SIN_PODER = { pb: 1, gastados: 0, artes: {}, alma: [], aprendidas: [], activas: [], usadas: [] };
+export const SIN_PODER = { pb: 1, gastados: 0, artes: {}, alma: [], aprendidas: [], activas: [], usadas: [], nivel_manual: null };
 
 const PB_MAXIMO = 999;
+const NIVEL_DE_PODER_MAXIMO = 999_999_999_999;
 const dado = (caras) => Math.floor(Math.random() * caras) + 1;
 const limita = (v, min, max, defecto) => (Number.isFinite(v) ? Math.min(max, Math.max(min, Math.trunc(v))) : defecto);
 const unaDeCada = (filas) => [...new Map(filas.map((f) => [f.id, f])).values()];
@@ -30,7 +31,7 @@ export function limpiaPoder(crudo) {
         alma: ids(p.alma, CONJUROS).filter((id) => CONJUROS.get(id).level > 0).slice(0, 6),
         aprendidas: filas(p.aprendidas).map(({ id, nivel }) => ({ id, nivel })),
         activas: filas(p.activas).map(({ id, nivel, pb }) => ({ id, nivel, pb: limita(pb, 0, 100, 0) })),
-        usadas: ids(p.usadas, TRANSFORMACIONES),
+        usadas: ids(p.usadas, TRANSFORMACIONES), nivel_manual: limita(p.nivel_manual, 0, NIVEL_DE_PODER_MAXIMO, null),
     };
 }
 
@@ -91,7 +92,7 @@ export function poderDe(pj, ficha) {
     }, 1);
     return {
         ...poder, quedan: poder.maximo - poder.gastados, multiplicador,
-        nivel_de_poder: 10 * pj.hp_current * pj.level * poder.maximo * multiplicador,
+        nivel_de_poder: poder.nivel_manual ?? 10 * pj.hp_current * pj.level * poder.maximo * multiplicador,
         vuelo: escalon({ 0: 0, 10: 10, 25: 20, 50: 30 }, poder.maximo),
         detectar: 120 + 10 * caras(poder.artes, 'Foco'),
         // Cuántos conjuros da el arte de Alma y hasta qué nivel, como un lanzador de su nivel
@@ -121,6 +122,10 @@ const ACCIONES = {
     gasta: (p, pj, { puntos }) => gasta(p, pj, puntos),
     entrena(p, pj, { puntos }) {
         p.poder.pb = limita(p.poder.pb + puntos, 1, PB_MAXIMO, 1);
+    },
+    // null: vuelve a calcularse
+    nivel(p, pj, { valor }) {
+        p.poder.nivel_manual = valor === null ? null : limita(valor, 0, NIVEL_DE_PODER_MAXIMO, null);
     },
     arte(p, pj, { arte, cambio }) {
         const a = pj.poder.artes.find((e) => e.name === arte);

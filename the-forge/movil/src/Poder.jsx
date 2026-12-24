@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Aviso, BotonPunto, Cupo, Dato, Desplegable, Opcion, Seccion } from '../../src/components/ui';
+import { Aviso, BotonPunto, Campo, Cupo, Dato, Desplegable, Opcion, Seccion } from '../../src/components/ui';
 import { botonCls, botonPrincipalCls, cajaCls, inputCls, nivelDeConjuro, normaliza, selectCls, tiraDado } from '../../src/utiles';
 import { CARACTERISTICAS } from './reglas/modificadores';
 import { CONJUROS } from './reglas/manual';
@@ -12,6 +12,7 @@ const MAXIMO = 40;
  */
 export default function Poder({ pj, pide, tira, tiraDados, ocupado }) {
     const [resultado, setResultado] = useState(null);
+    const [editaNivel, setEditaNivel] = useState(false);
     const p = pj.poder;
     const cambia = async (accion, datos) => {
         const res = await pide('put', 'poder', { accion, ...datos });
@@ -37,10 +38,13 @@ export default function Poder({ pj, pide, tira, tiraDados, ocupado }) {
                     <BotonPunto etiqueta="Recuperar un Punto de Batalla" disabled={ocupado || p.gastados <= 0} onClick={() => cambia('gasta', { puntos: -1 })}>+</BotonPunto>
                 </div>
                 <div className="grid grid-cols-3 gap-1.5">
-                    <Dato nombre="Nivel de poder" valor={numero(p.nivel_de_poder)} detalle={p.multiplicador > 1 && `×${numero(p.multiplicador)}`} />
+                    <button type="button" aria-label={`Cambiar el nivel de poder, ${numero(p.nivel_de_poder)}`} aria-expanded={editaNivel} onClick={() => setEditaNivel(!editaNivel)} className="min-w-0 break-words hover:opacity-80">
+                        <Dato nombre="Nivel de poder" valor={numero(p.nivel_de_poder)} detalle={p.nivel_manual !== null ? 'puesto a mano' : p.multiplicador > 1 ? `×${numero(p.multiplicador)} · cambiar` : 'cambiar'} />
+                    </button>
                     <Dato nombre="Vuelo" valor={p.vuelo ? `${p.vuelo} pies` : 'No'} detalle={!p.vuelo && 'desde 10 PB'} />
                     <Dato nombre="Detectas" valor={`${p.detectar} pies`} />
                 </div>
+                {editaNivel && <NivelAMano p={p} ocupado={ocupado} onGuarda={async (valor) => { if (await cambia('nivel', { valor })) setEditaNivel(false); }} />}
                 <div className="flex items-center gap-2 text-sm text-suave">
                     <span className="flex-1">De entrenamiento, {p.pb}. Del arte de Energía, {p.extra}.</span>
                     <BotonPunto etiqueta="Quitar un punto de entrenamiento" disabled={ocupado || p.pb <= 1} onClick={() => cambia('entrena', { puntos: -1 })}>-</BotonPunto>
@@ -93,6 +97,23 @@ export default function Poder({ pj, pide, tira, tiraDados, ocupado }) {
                 {p.rasgos.map((r) => <Desplegable key={r.name} titulo={r.name} detalle={r.tiene ? 'lo tienes' : `desde ${r.pb} PB`}>{r.description}</Desplegable>)}
             </Seccion>
         </div>
+    );
+}
+
+// Un valor fijo, que no cambia con los puntos de golpe ni las transformaciones
+function NivelAMano({ p, ocupado, onGuarda }) {
+    const [texto, setTexto] = useState(String(p.nivel_de_poder));
+    return (
+        <form className={`${cajaCls} p-3 space-y-2`} onSubmit={(e) => { e.preventDefault(); onGuarda(Number(texto)); }}>
+            <Campo etiqueta="Nivel de poder a mano">
+                <input type="number" inputMode="numeric" required min={0} max={999999999999} value={texto} onChange={(e) => setTexto(e.target.value)} className={inputCls} />
+            </Campo>
+            <p className="text-xs max-md:text-sm text-suave">Se queda fijo aunque cambien tus puntos de golpe o te transformes, hasta que vuelvas a calcularlo.</p>
+            <div className="flex flex-wrap gap-1.5">
+                <button type="submit" disabled={ocupado} className={botonPrincipalCls}>Guardar</button>
+                {p.nivel_manual !== null && <button type="button" disabled={ocupado} onClick={() => onGuarda(null)} className={botonCls}>Volver a calcularlo</button>}
+            </div>
+        </form>
     );
 }
 

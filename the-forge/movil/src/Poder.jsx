@@ -200,6 +200,7 @@ function Alma({ p, cambia, ocupado }) {
 // Lo mismo para la ficha en papel
 export function ExtraImprimible({ pj }) {
     const p = pj.poder;
+    if (!p) return null;
     const dominadas = p.transformaciones.filter((t) => t.dominada);
     return (
         <section>

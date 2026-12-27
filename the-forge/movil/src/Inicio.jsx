@@ -8,6 +8,8 @@ import { lista } from './almacen';
 import { archivoDe } from './compartir';
 import { entregaArchivo } from './entrega';
 import { esIOS, instala, instalada, useInstalacion } from './instalacion';
+import { APARTADOS } from './apartados';
+import { cambiaMundo, MUNDO, mundoDe, MUNDOS } from './mundo';
 import { MANUAL, VERSION_MANUAL } from './reglas/manual';
 
 const enlaceCls = `${botonCls} hover:border-acento-borde`;
@@ -21,9 +23,6 @@ export default function Inicio() {
     }, []);
     useEffect(carga, [carga]);
 
-    // Los hechos con el manual 1.x tenían otras razas
-    const sinOrigen = (personajes ?? []).filter((p) => !p.race);
-
     async function guardaCopia() {
         try {
             // Es para uno mismo: con las notas
@@ -35,6 +34,7 @@ export default function Inicio() {
 
     return (
         <Pagina ancho="max-w-5xl">
+            <Mundos />
             {error && (
                 <div className="space-y-3">
                     <Aviso tono="error">{error}</Aviso>
@@ -44,7 +44,7 @@ export default function Inicio() {
             {personajes?.length === 0 && (
                 <div className={`${cajaCls} px-4 py-10 text-center space-y-5`}>
                     <div className="space-y-1">
-                        <h1 className="text-xl font-bold text-titulo">Crea tu primer aventurero</h1>
+                        <h1 className="text-xl font-bold text-titulo">{MUNDO === 'dragonball' ? 'Crea tu primer guerrero' : 'Crea tu primer aventurero'}</h1>
                         <p className="text-suave text-sm">Sin cuenta y sin conexión. Se guarda en este dispositivo.</p>
                     </div>
                     <div className="flex flex-col gap-2 max-w-xs mx-auto">
@@ -59,15 +59,9 @@ export default function Inicio() {
                         <h1 className="text-2xl font-bold text-titulo">Tus personajes</h1>
                         <Link to="/nuevoPersonaje" className={`${enlacePrincipalCls} shrink-0`}>Crear personaje</Link>
                     </div>
-                    {sinOrigen.length > 0 && (
-                        <Aviso>
-                            <p>La aplicación usa ahora el manual de Dragon Ball. Estos personajes conservan su clase, su nivel y sus conjuros, pero hay que elegirles el origen y el trasfondo. Si su subclase no está en el manual, se elige otra al subir de nivel:</p>
-                            <ul className="mt-1 list-disc pl-4">{sinOrigen.map((p) => <li key={p.id}><Link className="underline max-md:inline-block max-md:py-2" to={`/Personaje/${p.id}/editar`}>{p.name}</Link></li>)}</ul>
-                        </Aviso>
-                    )}
                     <CharacterGrid characters={personajes} />
                     <Seccion titulo="Copias">
-                        <p className="text-sm text-suave">Tus personajes solo están en este dispositivo. Guarda una copia de vez en cuando: si borras los datos del navegador o cambias de móvil, se recuperan con Importar.</p>
+                        <p className="text-sm text-suave">Tus personajes solo están en este dispositivo. Guarda una copia de vez en cuando, con los de D&D y los de Dragon Ball: si borras los datos del navegador o cambias de móvil, se recuperan con Importar.</p>
                         <div className="grid grid-cols-2 gap-1.5 md:max-w-md">
                             <button type="button" onClick={guardaCopia} className={botonCls}>Guardar copia</button>
                             <Link to="/importar" className={enlaceCls}>Importar</Link>
@@ -75,11 +69,50 @@ export default function Inicio() {
                     </Seccion>
                 </>
             )}
+            {MUNDO === 'dragonball' && <Manual />}
             <Instalar />
             <Desplegable titulo="Sobre la aplicación" detalle={`Manual ${VERSION_MANUAL}`}>
                 <p>{MANUAL.description}</p>
             </Desplegable>
         </Pagina>
+    );
+}
+
+// Los dos apartados de la aplicación, con cuántos personajes hay en cada uno
+function Mundos() {
+    const [cuantos, setCuantos] = useState({});
+    const [error, setError] = useState(false);
+    useEffect(() => {
+        lista().then((todos) => setCuantos(Object.fromEntries(Object.keys(MUNDOS).map((m) => [m, todos.filter((p) => mundoDe(p.manual) === m).length])))).catch(() => {});
+    }, []);
+
+    return (
+        <nav aria-label="Apartados de The Forge">
+            <div className="grid grid-cols-2 gap-1.5 md:max-w-md">
+                {Object.entries(MUNDOS).map(([clave, { nombre }]) => (
+                    <button key={clave} type="button" aria-current={clave === MUNDO ? 'page' : undefined} onClick={() => clave !== MUNDO && setError(!cambiaMundo(clave, '/'))}
+                        className={`min-h-12 px-3 rounded-lg border text-sm font-semibold transition-colors ${clave === MUNDO ? 'border-acento-borde bg-acento-fondo text-acento' : 'border-borde bg-panel text-suave hover:border-acento-borde'}`}>
+                        {nombre}{cuantos[clave] > 0 && <span className="ml-1.5 text-xs font-normal">{cuantos[clave]}</span>}
+                    </button>
+                ))}
+            </div>
+            {error && <p role="alert" className="mt-2 text-sm text-peligro">El navegador no deja guardar datos, así que no se puede cambiar de apartado. Suele pasar en modo privado.</p>}
+        </nav>
+    );
+}
+
+function Manual() {
+    return (
+        <Seccion titulo="El manual">
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
+                {APARTADOS.map((a) => (
+                    <Link key={a.clave} to={`/manual/${a.clave}`} className={`${cajaCls} px-3 py-3 min-h-16 hover:border-acento-borde transition-colors`}>
+                        <span className="block text-sm font-semibold text-titulo">{a.nombre}</span>
+                        <span className="block text-xs text-suave mt-0.5">{a.resumen}</span>
+                    </Link>
+                ))}
+            </div>
+        </Seccion>
     );
 }
 

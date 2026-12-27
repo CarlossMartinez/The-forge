@@ -6,14 +6,15 @@ import EditCharacter from '../../src/pages/EditCharacter';
 import ImprimirFicha from '../../src/pages/ImprimirFicha';
 import LevelUp from '../../src/pages/LevelUp';
 import { botonPrincipalCls } from '../../src/utiles';
+import Apartado from './Apartado';
 import Importar from './Importar';
 import Inicio from './Inicio';
 import { ponVersionNueva, useInstalacion } from './instalacion';
 
 // Al pasar de un personaje a otro (p. ej. al duplicarlo) la pantalla empieza de cero
 function ConClave({ children }) {
-    const { id, codigo } = useParams();
-    return <Fragment key={id ?? codigo}>{children}</Fragment>;
+    const { id, codigo, clave } = useParams();
+    return <Fragment key={id ?? codigo ?? clave}>{children}</Fragment>;
 }
 
 // Con «#» en la dirección basta un alojamiento de archivos, y lo que va detrás no se envía a nadie
@@ -23,6 +24,7 @@ export default function App() {
             <VersionNueva />
             <Routes>
                 <Route path="/" element={<Inicio />} />
+                <Route path="/manual/:clave" element={<ConClave><Apartado /></ConClave>} />
                 <Route path="/importar/:codigo?" element={<ConClave><Importar /></ConClave>} />
                 <Route path="/nuevoPersonaje" element={<CreateCharacter />} />
                 <Route path="/Personaje/:id" element={<ConClave><CharacterSheet /></ConClave>} />

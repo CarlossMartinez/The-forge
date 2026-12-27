@@ -1,4 +1,5 @@
 import { limpia, VACIO } from './reglas/personaje.js';
+import { MUNDO, mundoDe } from './mundo.js';
 import { VERSION_MANUAL } from './reglas/manual.js';
 
 /**
@@ -21,6 +22,8 @@ const igual = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
 // Solo lo que cambia respecto a un personaje vacío. Lo demás se vuelve a poner al leerlo
 function copiaDe(p, { notas = false, textos = true } = {}) {
+    // Los del otro apartado, en una copia de seguridad, van como están: aquí no se conoce su manual
+    if (mundoDe(p.manual) !== MUNDO) return { ...p, id: undefined, detalles: { ...p.detalles, ...(notas ? {} : { notas: undefined }) } };
     const { personaje } = limpia(p);
     const { notas: privadas, ...historia } = personaje.detalles;
     personaje.detalles = { ...(textos ? historia : {}), ...(notas && privadas ? { notas: privadas } : {}) };
@@ -28,12 +31,13 @@ function copiaDe(p, { notas = false, textos = true } = {}) {
     return { ...Object.fromEntries(Object.entries(personaje).filter(([k, v]) => !igual(v, VACIO[k]))), manual: p.manual ?? VERSION_MANUAL };
 }
 
-// => { personaje, manual (la versión con la que se hizo), perdidos }
+// => { personaje, manual (la versión con la que se hizo), perdidos }, o { mundo } si es del otro apartado y hay que leerlo allí
 function lee(copia) {
     if (!copia || typeof copia !== 'object' || !Array.isArray(copia.clases)) throw new CopiaNoValida('Aquí no hay ningún personaje de The Forge.');
+    const manual = typeof copia.manual === 'string' && /^\d{1,4}\.\d{1,4}\.\d{1,4}$/.test(copia.manual) ? copia.manual : null;
+    if (mundoDe(manual) !== MUNDO) return { mundo: mundoDe(manual) };
     const { personaje, perdidos } = limpia({ ...VACIO, ...copia });
     if (!personaje.clases.length) throw new CopiaNoValida('La clase de este personaje no está en tu versión del manual. Actualiza la aplicación y vuelve a abrirlo.');
-    const manual = typeof copia.manual === 'string' && /^\d{1,4}\.\d{1,4}\.\d{1,4}$/.test(copia.manual) ? copia.manual : null;
     return { personaje: { ...personaje, manual: VERSION_MANUAL }, manual, perdidos };
 }
 

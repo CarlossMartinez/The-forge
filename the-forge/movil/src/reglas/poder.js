@@ -77,6 +77,10 @@ function potencia(poder, ficha) {
 
 const clasesHasta = (t, nivel) => t.clases.filter((c) => c.nivel <= nivel);
 const costeDe = (t, nivel, puntos) => suma(clasesHasta(t, nivel).map((c) => (Array.isArray(c.pb) ? puntos : c.pb)));
+// Con su nombre y lo que cuestan: cada una suma lo de las anteriores
+export const clasesDe = (t) => t.clases.map((c) => ({
+    ...c, nombre: ['Class-Up', 'Super Class-Up', 'Ultimate Class-Up'][c.nivel - 1], coste: Array.isArray(c.pb) ? c.pb : costeDe(t, c.nivel),
+}));
 const suyas = (t, pj) => !t.para || t.para.some((o) => [pj.race?.name, pj.subrace?.name].includes(o));
 const dominada = (t, pj) => (t.automatica && pj.level >= t.automatica ? t.clases[0].nivel : 0);
 const nivelDominado = (t, pj) => Math.max(dominada(t, pj), pj.poder.aprendidas.find((a) => a.id === t.id)?.nivel ?? 0);
@@ -101,7 +105,7 @@ export function poderDe(pj, ficha) {
             const nivel = nivelDominado(t, pj);
             return {
                 ...t, dominada: nivel, fija: dominada(t, pj), usada: poder.usadas.includes(t.id), activa: poder.activas.find((a) => a.id === t.id)?.nivel ?? 0,
-                clases: t.clases.map((c) => ({ ...c, nombre: ['Class-Up', 'Super Class-Up', 'Ultimate Class-Up'][c.nivel - 1], coste: Array.isArray(c.pb) ? c.pb : costeDe(t, c.nivel) })),
+                clases: clasesDe(t),
                 cd: 8 + ficha.competencia + caras(poder.artes, t.arte) / 2,
             };
         }),

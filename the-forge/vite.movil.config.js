@@ -27,7 +27,9 @@ const sinServidor = {
   async resolveId(origen, desde, opciones) {
     if (!desde || !origen.startsWith('.')) return null
     const real = await this.resolve(origen, desde, { ...opciones, skipSelf: true })
-    return CAMBIOS[real?.id] ?? null
+    const cambio = CAMBIOS[real?.id]
+    // El que sustituye a otro puede usar el original
+    return cambio && cambio !== normalizePath(desde) ? cambio : null
   },
 }
 

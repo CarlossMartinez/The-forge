@@ -1,10 +1,16 @@
 import 'fake-indexeddb/auto';
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import api from '../src/api.js';
-import datos from '../manual/manual.json' with { type: 'json' };
-import { CONJUROS, idDe, RAZAS, TRANSFORMACIONES } from '../src/reglas/manual.js';
-import { limpia, paraPantalla } from '../src/reglas/personaje.js';
+import datos from '../manual/dragonball.json' with { type: 'json' };
+
+// Como si se hubiera pasado al apartado de Dragon Ball
+globalThis.localStorage = { getItem: () => 'dragonball' };
+const { default: api } = await import('../src/api.js');
+const { CONJUROS, idDe, RAZAS, TRANSFORMACIONES } = await import('../src/reglas/manual.js');
+const { archivoDe, codigoDe, leeArchivo, leeCodigo } = await import('../src/compartir.js');
+const { nuevo } = await import('../src/reglas/personaje.js');
+const { APARTADOS } = await import('../src/apartados.js');
+const almacen = await import('../src/almacen.js');
 
 const { data: creacion } = await api.get('/creacion');
 const stats = (valor) => creacion.caracteristicas.map((c) => ({ id: c.id, value: valor }));
@@ -170,20 +176,37 @@ test('el arte de Alma da conjuros de cualquier clase, uno por descanso largo', a
     assert.ok(pj.ficha.recursos.some((r) => r.nombre === `Gratis: ${name}` && r.recupera === 'largo'));
 });
 
-test('un personaje hecho con el manual anterior conserva su clase, sus conjuros y su dinero', () => {
-    const [monje, armadura] = [idDe('clase', 'Monje'), Object.keys(datos.antes.conjuro)[0]];
-    const { personaje, perdidos } = limpia({
-        name: 'Antiguo', level: 3, hp_max: 20, hp_current: 20, clases: [{ id: monje, level: 3, subclass_id: null }], race_id: idDe('raza', 'Elfo'),
-        spells: [{ id: idDe('conjuro', armadura), is_prepared: true }], passives: [idDe('rasgo', 'Defensa sin armadura (monje)')], elecciones: { [`clase:${monje}:habilidades`]: ['sigilo'] }, monedas: { po: 12, pp: 5, pe: 1 }, stats: {},
+test('un enlace lleva el poder y las monedas quedan en zeni', async () => {
+    const p = nuevo({
+        name: 'Kale', level: 1, hp_max: 9, hp_current: 9, clases: [{ id: idDe('clase', 'Berserker'), level: 1, subclass_id: null }], race_id: idDe('raza', 'Saiyan'),
+        monedas: { po: 12, pp: 5, pe: 1 }, poder: { ...nuevo({}).poder, pb: 20, aprendidas: [{ id: forma('Super Saiyan'), nivel: 1 }] },
     });
-    assert.equal(perdidos, 1);
-    const ahora = idDe('clase', 'Artista marcial');
-    assert.equal(personaje.clases[0].id, ahora);
-    assert.deepEqual(personaje.elecciones[`clase:${ahora}:habilidades`], ['sigilo']);
-    assert.equal(CONJUROS.get(personaje.spells[0].id).name, datos.antes.conjuro[armadura]);
-    assert.deepEqual(personaje.passives, [idDe('rasgo', 'Defensa sin armadura (artista marcial)')]);
+    const { personaje } = await leeCodigo(await codigoDe(p));
+    assert.deepEqual(personaje.poder, p.poder);
     assert.deepEqual(personaje.monedas, { po: 13 });
-    assert.equal(paraPantalla({ ...personaje, id: 1 }).ficha.hp_max > 0, true);
-    assert.deepEqual(limpia(personaje).personaje, personaje);
-    assert.ok(TRANSFORMACIONES.size === datos.transformaciones.length);
+});
+
+test('los personajes de D&D no se mezclan, y la copia de seguridad los lleva intactos', async () => {
+    const deDnd = { ...nuevo({ name: 'Brunilda', level: 1, clases: [{ id: idDe('clase', 'Clérigo'), level: 1, subclass_id: null }], race_id: idDe('raza', 'Enano'), detalles: { notas: 'Secreto' } }), manual: '1.0.0' };
+    const [id] = await almacen.anade([deDnd]);
+    assert.ok((await api.get('/characters')).data.characters.every((c) => c.name !== 'Brunilda'));
+    await rechaza(api.get(`/characters/${id}`), /es de D&D/);
+    await rechaza(api.put(`/characters/${id}`, { inspiracion: true }), /es de D&D/);
+
+    const guardado = await almacen.busca(id);
+    const texto = archivoDe([guardado], { notas: true });
+    assert.deepEqual({ ...JSON.parse(texto).personajes[0], id }, guardado);
+    assert.ok(!archivoDe([guardado]).includes('Secreto'));
+    assert.deepEqual(leeArchivo(texto), [{ mundo: 'dnd' }]);
+});
+
+test('los apartados del manual enseñan todo sin huecos', () => {
+    for (const { clave, entradas, filtra } of APARTADOS) {
+        const lista = entradas();
+        assert.ok(lista.length, clave);
+        assert.equal(new Set(lista.map((e) => e.id)).size, lista.length, clave);
+        if (filtra) assert.ok(lista.some((e) => e.propio) && lista.some((e) => !e.propio), clave);
+        assert.doesNotMatch(JSON.stringify(lista), /undefined|NaN|null|\bpo\b/, clave);
+    }
+    assert.equal(TRANSFORMACIONES.size, datos.transformaciones.length);
 });

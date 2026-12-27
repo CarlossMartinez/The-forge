@@ -1,8 +1,8 @@
-import { competencia, escalon, nivelMaximoDeConjuro } from './dnd5e.js';
+import { competencia, escalon, nivelMaximoDeConjuro, suma } from './dnd5e.js';
 import { falla } from './errores.js';
 import { espaciosDe, Ficha } from './ficha.js';
 import {
-    CLASES, CODIGO, CONJURO_POR_NOMBRE, CONJUROS, conjurosDe, daSiemprePreparados, DOTE_POR_NOMBRE, DOTES, MANUAL, OBJETOS, PODER, rasgosHasta, RASGOS, RAZAS, RENOMBRADOS, SUBRAZAS, TRASFONDOS, VERSION_MANUAL,
+    CLASES, CODIGO, CONJURO_POR_NOMBRE, CONJUROS, conjurosDe, daSiemprePreparados, DOTE_POR_NOMBRE, DOTES, MANUAL, OBJETOS, PODER, rasgosHasta, RASGOS, RAZAS, SUBRAZAS, TRASFONDOS, VERSION_MANUAL,
 } from './manual.js';
 import { CARACTERISTICAS } from './modificadores.js';
 import { gruposDePoder, limpiaPoder, numerosDePoder, poderDe, SIN_PODER } from './poder.js';
@@ -40,7 +40,7 @@ const webSegura = (v) => (/^https:\/\//i.test(v) ? v : null);
  * venir roto o hecho a mala idea. perdidos es cuántas cosas no están en este manual y se han quitado.
  */
 export function limpia(crudo) {
-    const p = actualiza(objeto(crudo));
+    const p = objeto(crudo);
     let perdidos = 0;
     const del = (mapa, id) => {
         if (id === null || id === undefined) return null;
@@ -72,7 +72,7 @@ export function limpia(crudo) {
         suma_origen: p.suma_origen !== false, ac_manual: entero(p.ac_manual, 0, 50, null), inspiracion: p.inspiracion === true,
         elecciones: pares(p.elecciones, 60, ([k, v]) => k.length <= 100 && [k, lista(v, 20).filter((e) => typeof e === 'string' && e.length <= 100)]),
         detalles: Object.fromEntries(Object.entries(LARGO_DETALLES).map(([k, largo]) => [k, texto(objeto(p.detalles)[k], largo)]).filter(([, v]) => v)),
-        monedas: Object.fromEntries(['pc', 'pp', 'pe', 'po', 'ppt'].map((k) => [k, entero(objeto(p.monedas)[k], 0, 9999999, 0)]).filter(([, v]) => v)),
+        monedas: limpiaMonedas(objeto(p.monedas)),
         estados: { lista: [...new Set(lista(objeto(p.estados).lista, 20).filter((e) => typeof e === 'string').map((e) => e.slice(0, 30)))], agotamiento: entero(objeto(p.estados).agotamiento, 0, 6, 0) },
         salvaciones_muerte: { exitos: entero(objeto(p.salvaciones_muerte).exitos, 0, 3, 0), fallos: entero(objeto(p.salvaciones_muerte).fallos, 0, 3, 0) },
         dados_golpe_gastados: pares(p.dados_golpe_gastados, 20, ([k, v]) => CLASES.has(Number(k)) && [k, entero(v, 0, 20, 0)]),
@@ -87,22 +87,14 @@ export function limpia(crudo) {
     return { personaje, perdidos };
 }
 
-/**
- * Pasa a los nombres de este manual lo que se hizo con uno anterior. Lo que no ha cambiado de nombre se queda igual.
- */
-export function actualiza(p) {
-    const ahora = (tipo, id) => RENOMBRADOS[tipo].get(Number(id)) ?? id;
-    const filas = (v, tipo) => (Array.isArray(v) ? v.map((e) => (e && typeof e === 'object' ? { ...e, id: ahora(tipo, e.id) } : e)) : v);
-    // Todo el dinero, en la única moneda que hay
-    const monedas = objeto(p.monedas);
-    const zeni = Object.entries({ ppt: 10, po: 1, pe: 0.5, pp: 0.1, pc: 0.01 }).reduce((t, [m, vale]) => t + (Number(monedas[m]) || 0) * vale, 0);
-    const claves = (v, cambia) => Object.fromEntries(Object.entries(objeto(v)).map(([k, e]) => [cambia(k), e]));
-    return {
-        ...p, clases: filas(p.clases, 'clase'), spells: filas(p.spells, 'conjuro'), passives: Array.isArray(p.passives) ? p.passives.map((id) => ahora('rasgo', id)) : p.passives, poder: p.poder ?? SIN_PODER,
-        ...(PODER ? { monedas: { po: Math.round(zeni) } } : {}),
-        dados_golpe_gastados: claves(p.dados_golpe_gastados, (k) => ahora('clase', k)),
-        elecciones: claves(p.elecciones, (k) => k.replace(/^clase:(\d+)/, (_, id) => `clase:${ahora('clase', id)}`)),
-    };
+function limpiaMonedas(monedas) {
+    const pares = Object.entries({ pc: 0.01, pp: 0.1, pe: 0.5, po: 1, ppt: 10 }).map(([k, vale]) => [k, entero(monedas[k], 0, 9999999, 0), vale]);
+    // Con zeni, todo en la única moneda que hay
+    if (PODER) {
+        const zeni = Math.min(9999999, Math.round(suma(pares.map(([, n, vale]) => n * vale))));
+        return zeni ? { po: zeni } : {};
+    }
+    return Object.fromEntries(pares.filter(([, n]) => n).map(([k, n]) => [k, n]));
 }
 
 // ---------- Montar el personaje con lo que dice el manual ----------

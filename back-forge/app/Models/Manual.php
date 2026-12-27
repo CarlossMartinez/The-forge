@@ -7,12 +7,18 @@ use Illuminate\Database\Eloquent\Model;
 
 class Manual extends Model
 {
+    // manuals.system de lo que es del apartado de Dragon Ball. Lo demás es del de D&D: los dos no se mezclan
+    public const DRAGON_BALL = 'Dragon Ball';
+
     protected $primaryKey = 'manual_code';
     public $incrementing = false; 
     protected $keyType = 'string'; 
 
     protected $fillable = ['manual_code', 'name', 'description', 'system', 'manual_type', 'is_active', 'user_id'];
-    protected $hidden = ['created_at', 'updated_at'];
+    protected $hidden = ['created_at', 'updated_at', 'datos'];
+
+    // ? datos: lo que es del manual entero y no de una tabla (ver App\Support\ManualDragonBall)
+    protected $casts = ['datos' => 'array'];
 
     /**
      * ? Manuales que el usuario puede usar como base: los suyos (aunque estén desactivados)
@@ -25,6 +31,16 @@ class Manual extends Model
         }
 
         $query->where(fn (Builder $q) => $q->where('is_active', true)->orWhere('user_id', $user->id));
+    }
+
+    public function esDragonBall(): bool
+    {
+        return $this->system === self::DRAGON_BALL;
+    }
+
+    public function scopeDelApartado(Builder $query, bool $dragonBall): void
+    {
+        $query->where('system', $dragonBall ? '=' : '!=', self::DRAGON_BALL);
     }
 
     public function classes()

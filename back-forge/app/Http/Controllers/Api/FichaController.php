@@ -78,6 +78,7 @@ class FichaController extends Controller
                     'agotamiento' => max(0, ($pj->estados['agotamiento'] ?? 0) - 1),
                 ];
                 $pj->hp_temp = 0;
+                $ficha->poder?->descansa();
             } else {
                 foreach ($datos['dados'] ?? [] as $clase => $cantidad) {
                     $dado = $dados[$clase] ?? $this->falla('dados', 'Ese dado de golpe no es de una clase del personaje.');
@@ -126,7 +127,7 @@ class FichaController extends Controller
     public function anadeObjeto(Request $request, $id)
     {
         $datos = $request->validate([
-            'item_id'  => ['bail', 'required', 'integer', 'exists:items,id', new ElementoUsable($request->user(), Item::class)],
+            'item_id'  => ['bail', 'required', 'integer', 'exists:items,id', $this->usable($request, $id, Item::class)],
             'cantidad' => 'sometimes|integer|min:1|max:9999',
         ]);
 
@@ -183,7 +184,7 @@ class FichaController extends Controller
     public function anadeConjuro(Request $request, $id)
     {
         $datos = $request->validate([
-            'spell_id' => ['bail', 'required', 'integer', 'exists:spells,id', new ElementoUsable($request->user(), Spell::class)],
+            'spell_id' => ['bail', 'required', 'integer', 'exists:spells,id', $this->usable($request, $id, Spell::class)],
         ]);
 
         return $this->cambia($request, $id, function (Character $pj) use ($datos) {
@@ -211,6 +212,35 @@ class FichaController extends Controller
     public function quitaConjuro(Request $request, $id, $conjuro)
     {
         return $this->cambia($request, $id, fn (Character $pj) => $pj->spells()->detach($conjuro));
+    }
+
+    /**
+     * ? Puntos de Batalla, artes y transformaciones. Al acabar una transformación devuelve también la prueba de estrés.
+     */
+    public function poder(Request $request, $id)
+    {
+        $datos = $request->validate([
+            'accion'  => 'required|in:gasta,entrena,nivel,arte,alma,aprende,transforma,termina',
+            'puntos'  => 'required_if:accion,gasta,entrena|integer|min:-1000|max:1000',
+            'valor'   => 'nullable|integer|min:0|max:999999999999',
+            'arte'    => 'required_if:accion,arte|string|max:50',
+            'cambio'  => 'required_if:accion,arte|integer|in:1,-1',
+            'conjuro' => 'required_if:accion,alma|integer',
+            'quita'   => 'sometimes|boolean',
+            'id'      => 'required_if:accion,aprende,transforma,termina|integer',
+            'nivel'   => 'required_if:accion,aprende,transforma|integer|min:0|max:3',
+        ]);
+
+        $extra = [];
+        $respuesta = $this->cambia($request, $id, function (Character $pj) use ($datos, &$extra) {
+            $poder = (new FichaCalculada($pj))->poder ?? $this->falla('poder', 'Este personaje no es de Dragon Ball.');
+            $pj->conservandoPG(function () use ($pj, $poder, $datos, &$extra) {
+                $extra = $poder->cambia($datos['accion'], $datos);
+                $pj->save();
+            });
+        });
+
+        return $respuesta->setData([...$respuesta->getData(true), ...$extra]);
     }
 
     public function duplica(Request $request, $id)
@@ -274,6 +304,12 @@ class FichaController extends Controller
         abort_unless($pj->esDe($request->user()), 403, 'Este personaje no es tuyo');
 
         return $pj;
+    }
+
+    // Solo de su apartado: lo de Dragon Ball no se mezcla con lo de D&D
+    private function usable(Request $request, $id, string $modelo): ElementoUsable
+    {
+        return new ElementoUsable($request->user(), $modelo, dragonBall: (bool) Character::find($id)?->esDragonBall());
     }
 
     private function cambia(Request $request, $id, callable $cambio)

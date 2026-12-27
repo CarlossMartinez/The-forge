@@ -11,6 +11,8 @@ namespace App\Support;
  * ? por_nivel multiplica el valor por el nivel.
  * ? En las clases, "primera" es solo si es la primera clase del personaje y "multiclase" solo si no lo es.
  * ? "elige" deja que decida el jugador: cantidad, que (el tipo que se aplica) y opciones.
+ * ? Los que solo entiende el apartado de Dragon Ball están en App\Services\PoderDeBatalla: arte, conjuro, y elegir una dote,
+ * ? un arte o un conjuro ("de" dice entre cuáles).
  */
 class Modificadores
 {
@@ -53,11 +55,15 @@ class Modificadores
         'sentido'               => 'texto',
         'resistencia'           => 'texto',
         'recurso'               => 'texto',
+        // Sube el total de un recurso que ya se tiene
+        'recurso_extra'         => 'texto',
+        'arte'                  => 'texto',
+        'conjuro'               => 'texto',
         'velocidad_base'        => null,
         'velocidad'             => ['sin_armadura', 'sin_armadura_pesada'],
         'iniciativa'            => null,
-        'ca'                    => ['con_armadura', 'sin_armadura'],
-        'ca_base'               => ['CON', 'WIS'],
+        'ca'                    => ['con_armadura', 'sin_armadura', 'con_armadura_pesada', 'sin_coraza'],
+        'ca_base'               => ['CON', 'WIS', 'CHA'],
         'pg_nivel'              => null,
         'ataque'                => ['cuerpo', 'distancia'],
         'dano'                  => ['cuerpo', 'distancia', 'una_mano'],
@@ -70,7 +76,7 @@ class Modificadores
     ];
 
     // Lo que se puede dejar elegir. "opcion" son alternativas con nombre, cada una con sus modificadores
-    public const ELEGIBLES = ['caracteristica', 'habilidad', 'pericia', 'salvacion', 'competencia', 'idioma', 'opcion'];
+    public const ELEGIBLES = ['caracteristica', 'habilidad', 'pericia', 'salvacion', 'competencia', 'idioma', 'opcion', 'conjuro', 'dote', 'arte'];
 
     // Competencias del manual de ejemplo en inglés
     private const COMPETENCIAS = [
@@ -142,7 +148,8 @@ class Modificadores
 
     private static function errorObjetivo(string $tipo, mixed $objetivo): ?string
     {
-        $espera = self::TIPOS[$tipo];
+        // Una dote solo se puede elegir, no es un tipo
+        $espera = self::TIPOS[$tipo] ?? ($tipo === 'dote' ? 'texto' : null);
         $correcto = match (true) {
             $espera === 'caracteristica' => is_string($objetivo) && isset(self::CARACTERISTICAS[$objetivo]),
             $espera === 'habilidad'      => is_string($objetivo) && isset(self::HABILIDADES[$objetivo]),
@@ -182,6 +189,9 @@ class Modificadores
         if (!in_array($que, self::ELEGIBLES, true)) {
             return 'no dice qué se elige';
         }
+        if ($que === 'conjuro' && !is_int($m['de']['nivel'] ?? null)) {
+            return 'no dice entre qué conjuros se elige';
+        }
         if (!is_int($m['cantidad'] ?? 1) || ($m['cantidad'] ?? 1) < 1 || ($m['cantidad'] ?? 1) > 10) {
             return 'tiene una cantidad incorrecta';
         }
@@ -189,7 +199,7 @@ class Modificadores
             return 'tiene unas opciones incorrectas';
         }
         // Sin opciones se elige entre todas; con texto libre o alternativas hay que decir cuáles
-        if (!$opciones && in_array($que, ['opcion', 'competencia'], true)) {
+        if (!$opciones && in_array($que, ['opcion', 'competencia', 'dote', 'arte'], true)) {
             return 'necesita opciones';
         }
         foreach ($opciones as $opcion) {

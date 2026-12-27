@@ -38,6 +38,9 @@ class CharacterResource extends JsonResource
             }
         }
 
+        $ficha = new FichaCalculada($this->resource);
+        $calculo = $ficha->datos();
+
         return [
             'id'           => $this->id,
             'name'         => $this->name,
@@ -58,7 +61,9 @@ class CharacterResource extends JsonResource
             'estados'      => ['lista' => $this->estados['lista'] ?? [], 'agotamiento' => $this->estados['agotamiento'] ?? 0],
             'salvaciones_muerte' => ['exitos' => $this->salvaciones_muerte['exitos'] ?? 0, 'fallos' => $this->salvaciones_muerte['fallos'] ?? 0],
             'compartido'   => $this->when($this->esDe($request->user()), $this->token_compartir),
-            'ficha'        => (new FichaCalculada($this->resource))->datos(),
+            'ficha'        => $calculo,
+            'apartado'     => $this->esDragonBall() ? 'dragonball' : 'dnd',
+            'poder'        => $ficha->poder?->datos(),
             'proficiency_bonus' => Dnd5e::competencia($this->level),
             'escalas'      => $this->whenLoaded('clases', fn () => (object) $this->clases
                 ->flatMap(fn ($clase) => $clase->escalasEnNivel((int) $clase->pivot->level))->all()),
@@ -74,9 +79,13 @@ class CharacterResource extends JsonResource
             'clases'       => ClaseResource::collection($this->whenLoaded('clases')),
             'subclass'     => new SubclassResource($this->whenLoaded('subclass')),
             'stats'        => CharacterStatResource::collection($this->stats),
-            'spells'       => SpellResource::collection($this->whenLoaded('spells')),
+            'spells'       => $this->whenLoaded('spells', fn () => $ficha->spells->map(fn ($s) => [
+                ...(new SpellResource($s))->resolve($request),
+                // Lo da un origen, una dote... y no se puede quitar
+                'dado' => (bool) $ficha->poder?->loDan($s),
+            ])->all()),
             'items'        => ItemResource::collection($this->whenLoaded('items')),
-            'feats'        => FeatResource::collection($this->whenLoaded('feats')),
+            'feats'        => FeatResource::collection($ficha->feats),
             'passives'     => PassiveResource::collection($this->whenLoaded('passives')),
             'proeficiencies' => ProeficiencyResource::collection($this->whenLoaded('proeficiencies')),
         ];

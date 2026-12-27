@@ -8,8 +8,6 @@ import { opcionesDeTirada } from './tirada.js';
  * Es la misma lógica que back-forge/app/Services/FichaCalculada.php: si cambia una, hay que cambiar la otra
  * (movil/tests/servidor.test.js compara las dos con fichas hechas por el servidor).
  * El personaje llega ya montado: ver monta() en personaje.js.
- * Lo que solo usa el manual de Dragon Ball no está en el servidor: arte, conjuro, dote, recurso_extra, distinta, sube_maximo,
- * objetivo2, sin_destreza, mitad_de y los golpes sin armas con otra característica.
  */
 
 const PACTO = 'Espacios de pacto';

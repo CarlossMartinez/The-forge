@@ -1,11 +1,10 @@
 import { useMemo, useState } from 'react';
-import { T } from '../../terminos';
 import { cajaCls, inputCls, normaliza, selectCls } from '../../utiles';
 
 const MAXIMO = 40;
 
-// Lista de objetos con filtro. accion es el texto del botón; dinero, lo que queda por gastar (null si no se paga)
-export default function BuscadorObjetos({ objetos, accion, dinero = null, onElige }) {
+// Lista de objetos con filtro. accion es el texto del botón; moneda, la de su apartado; dinero, lo que queda por gastar (null si no se paga)
+export default function BuscadorObjetos({ objetos, accion, moneda, dinero = null, onElige }) {
     const [texto, setTexto] = useState('');
     const [tipo, setTipo] = useState('');
     const tipos = useMemo(() => [...new Set(objetos.map((o) => o.type))].sort(), [objetos]);
@@ -29,7 +28,7 @@ export default function BuscadorObjetos({ objetos, accion, dinero = null, onElig
                         <span className="min-w-0 text-sm text-texto">
                             {o.name}
                             <span className="block text-xs text-tenue">
-                                {[o.type, o.datos?.dano && `${o.datos.dano} ${o.datos.tipo_dano ?? ''}`, o.datos?.armadura && `CA ${o.datos.armadura === 'escudo' ? '+' : ''}${o.datos.ca}`, o.value != null && `${o.value} ${T.moneda}`].filter(Boolean).join(' · ')}
+                                {[o.type, o.datos?.dano && `${o.datos.dano} ${o.datos.tipo_dano ?? ''}`, o.datos?.armadura && `CA ${o.datos.armadura === 'escudo' ? '+' : ''}${o.datos.ca}`, o.value != null && `${o.value} ${moneda}`].filter(Boolean).join(' · ')}
                             </span>
                         </span>
                         <button type="button" aria-label={`${accion} ${o.name}`} disabled={dinero !== null && (o.value ?? 0) > dinero} onClick={() => onElige(o)}

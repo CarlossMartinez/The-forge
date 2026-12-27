@@ -4,6 +4,7 @@ import { espaciosDe, Ficha } from './ficha.js';
 import {
     CLASES, CODIGO, CONJURO_POR_NOMBRE, CONJUROS, conjurosDe, daSiemprePreparados, DOTE_POR_NOMBRE, DOTES, MANUAL, OBJETOS, PODER, rasgosHasta, RASGOS, RAZAS, SUBRAZAS, TRASFONDOS, VERSION_MANUAL,
 } from './manual.js';
+import { MUNDO } from '../mundo.js';
 import { CARACTERISTICAS } from './modificadores.js';
 import { gruposDePoder, limpiaPoder, numerosDePoder, poderDe, SIN_PODER } from './poder.js';
 
@@ -165,6 +166,7 @@ export function paraPantalla(p) {
     const ficha = new Ficha(pj).datos();
     return {
         ...resto,
+        apartado: MUNDO,
         poder: poderDe(pj, ficha),
         ficha,
         // Al cambiar de manual se puede perder un rasgo que daba puntos de golpe

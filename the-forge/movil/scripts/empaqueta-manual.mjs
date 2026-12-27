@@ -14,6 +14,8 @@ import { DOTES, ORIGENES, TRASFONDOS } from '../manual/dbdd/origenes.mjs';
 import { PODER, TRANSFORMACIONES } from '../manual/dbdd/poder.mjs';
 
 const ORIGEN = new URL('../../../back-forge/public/Data/srd/srd_5e.json', import.meta.url);
+// La web con base de datos lleva el mismo (DbddSeeder)
+const EN_EL_SERVIDOR = { dragonball: new URL('../../../back-forge/public/Data/dbdd/dbdd.json', import.meta.url) };
 const IDIOMAS = ['Común', 'Demoníaco', 'Tsundorano', 'Namekiano', 'Sadalano', 'Divino', 'Kai', 'Saiba', 'Tsufruiano', 'Yardrat'];
 
 const SRD = JSON.parse(readFileSync(ORIGEN, 'utf8'));
@@ -41,7 +43,7 @@ if (!nombre) {
     // Una línea por elemento: así se ve en Git qué ha cambiado
     const lineas = Object.entries({ version, huella, ...contenido })
         .map(([k, v]) => `${JSON.stringify(k)}: ${Array.isArray(v) ? `[\n${v.map((e) => JSON.stringify(e)).join(',\n')}\n]` : JSON.stringify(v)}`);
-    writeFileSync(destino, `{\n${lineas.join(',\n')}\n}\n`);
+    for (const d of [destino, EN_EL_SERVIDOR[nombre]].filter(Boolean)) writeFileSync(d, `{\n${lineas.join(',\n')}\n}\n`);
     console.log(`Manual ${version} de ${nombre} creado.`);
 }
 

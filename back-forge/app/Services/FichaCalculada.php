@@ -7,6 +7,7 @@ use App\Models\Clase;
 use App\Models\Item;
 use App\Models\Spell;
 use App\Support\Dnd5e;
+use App\Support\ManualDragonBall;
 use App\Support\Modificadores;
 use App\Support\TiradaDeConjuro;
 use Illuminate\Support\Collection;
@@ -33,11 +34,22 @@ class FichaCalculada
 
     private int $competencia;
 
+    // Lo propio de los personajes de Dragon Ball. En los demás es null y nada de esto cuenta
+    public readonly ?PoderDeBatalla $poder;
+
+    // Los suyos y, en Dragon Ball, los que le dan el origen, una dote o un arte
+    public readonly Collection $spells;
+
+    public readonly Collection $feats;
+
     // Al subir de nivel no cuentan los objetos: un cinturón de fuerza no sube los máximos ni los PG
     public function __construct(private Character $pj, private bool $conObjetos = true)
     {
         $pj->loadMissing(Character::FICHA);
         $this->competencia = Dnd5e::competencia($pj->level);
+        $this->poder = $pj->esDragonBall() && app(ManualDragonBall::class)->datos('poder') ? new PoderDeBatalla($pj) : null;
+        $this->spells = $this->poder?->conjuros ?? $pj->spells;
+        $this->feats = $this->poder?->dotes ?? $pj->feats;
         $this->reune();
         $this->caracteristicas = $this->calculaCaracteristicas();
     }
@@ -49,7 +61,7 @@ class FichaCalculada
         $conjuros = $this->conjuros();
         $grimorio = $this->grimorio($conjuros);
 
-        return [
+        $datos = [
             'competencia'     => $this->competencia,
             'caracteristicas' => $this->caracteristicas,
             'salvaciones'     => $this->salvaciones(),
@@ -76,6 +88,8 @@ class FichaCalculada
             ],
             'elecciones'      => $this->elecciones,
         ];
+
+        return $this->poder?->potencia($datos) ?? $datos;
     }
 
     public function mod(string $siglas): int
@@ -161,9 +175,10 @@ class FichaCalculada
         foreach ($pj->passives as $rasgo) {
             $grupos[] = ["rasgo:{$rasgo->id}", $rasgo->name, $rasgo->modificadores ?? [], $nivel];
         }
-        foreach ($pj->feats as $dote) {
+        foreach ($this->feats as $dote) {
             $grupos[] = ["dote:{$dote->id}", $dote->name, $dote->modificadores ?? [], $nivel];
         }
+        $grupos = [...$grupos, ...($this->poder?->grupos() ?? [])];
         foreach ($pj->items as $objeto) {
             if ($this->conObjetos && $objeto->pivot->is_equipped && ($objeto->pivot->is_attuned || empty($objeto->datos['sintonizacion']))) {
                 // Un objeto no deja nada por elegir
@@ -209,7 +224,7 @@ class FichaCalculada
     private function resuelveEleccion(string $clave, string $origen, array $m, int $nivel): void
     {
         $que = $m['que'];
-        $opciones = $this->opciones($m);
+        $opciones = $this->opciones($m, $clave);
         $cantidad = min($m['cantidad'] ?? 1, count($opciones));
         $elegido = array_values(array_intersect(
             array_unique($this->pj->elecciones[$clave] ?? []),
@@ -224,7 +239,7 @@ class FichaCalculada
                     $this->anade($interno, $id, $nivel);
                 }
             } else {
-                $this->anade(['tipo' => $que, 'objetivo' => $id, 'valor' => $m['valor'] ?? 1], $origen, $nivel);
+                $this->anade(['tipo' => $que, 'objetivo' => $id, 'valor' => $m['valor'] ?? 1, 'sube_maximo' => $m['sube_maximo'] ?? false], $origen, $nivel);
             }
         }
 
@@ -241,7 +256,7 @@ class FichaCalculada
         ];
     }
 
-    private function opciones(array $m): array
+    private function opciones(array $m, string $clave): array
     {
         $lista = $m['opciones'] ?? [];
         $que = $m['que'];
@@ -257,13 +272,20 @@ class FichaCalculada
             return array_map(fn ($id) => ['id' => $id, 'nombre' => Modificadores::HABILIDADES[$id][0]], $claves);
         }
         if ($que === 'caracteristica' || $que === 'salvacion') {
+            // distinta: la clave de otra elección del mismo origen que no se puede repetir
+            $ya = isset($m['distinta']) ? $this->pj->elecciones[preg_replace('/[^:]+$/', $m['distinta'], $clave)] ?? [] : [];
+
             return array_map(
                 fn ($id) => ['id' => $id, 'nombre' => Modificadores::CARACTERISTICAS[$id]],
-                $lista ?: array_keys(Modificadores::CARACTERISTICAS)
+                array_values(array_diff($lista ?: array_keys(Modificadores::CARACTERISTICAS), $ya))
             );
         }
+        if ($que === 'conjuro') {
+            $lista = app(ManualDragonBall::class)->conjurosDe($m['de'])->pluck('name')->all();
+        }
         if ($que === 'idioma') {
-            $lista = $lista ?: array_values(array_diff(self::IDIOMAS, $this->nativos()));
+            $todos = $this->poder ? app(ManualDragonBall::class)->datos('idiomas') : self::IDIOMAS;
+            $lista = $lista ?: array_values(array_diff($todos, $this->nativos()));
         }
 
         return array_map(fn ($texto) => ['id' => $texto, 'nombre' => $texto], $lista);
@@ -303,8 +325,9 @@ class FichaCalculada
             $stat = $guardadas[$siglas] ?? null;
             $base = (int) ($stat?->pivot->value ?? 10);
             $propios = array_filter($this->de('caracteristica'), fn ($m) => $m['objetivo'] === $siglas);
+            $maximo = Dnd5e::CARACTERISTICA_MAXIMA + array_sum(array_column(array_filter($propios, fn ($m) => !empty($m['sube_maximo'])), 'valor'));
             // Los bonos no pasan de 20, pero no recortan un valor que ya fuera mayor
-            $valor = max($base, min(Dnd5e::CARACTERISTICA_MAXIMA, $base + array_sum(array_column($propios, 'valor'))));
+            $valor = max($base, min($maximo, $base + array_sum(array_column($propios, 'valor'))));
             foreach ($this->de('caracteristica_minima') as $m) {
                 if ($m['objetivo'] === $siglas) {
                     $valor = max($valor, $m['valor']);
@@ -401,20 +424,23 @@ class FichaCalculada
                 $desglose[] = ['Mejora mágica', (int) $armadura->datos['bono']];
             }
         } else {
-            $mejor = [['Sin armadura', 10]];
+            $mejor = [['Sin armadura', 10], ['Destreza', $des]];
             foreach ($this->de('ca_base') as $m) {
                 if ($escudo && !empty($m['sin_escudo'])) {
                     continue;
                 }
                 $variante = [[$m['origen'], $m['valor'] ?: 10]];
-                if (!empty($m['objetivo'])) {
-                    $variante[] = [Modificadores::CARACTERISTICAS[$m['objetivo']], $this->mod($m['objetivo'])];
+                foreach (array_filter([$m['objetivo'] ?? null, $m['objetivo2'] ?? null]) as $siglas) {
+                    $variante[] = [Modificadores::CARACTERISTICAS[$siglas], $this->mod($siglas)];
+                }
+                if (empty($m['sin_destreza'])) {
+                    $variante[] = ['Destreza', $des];
                 }
                 if (array_sum(array_column($variante, 1)) > array_sum(array_column($mejor, 1))) {
                     $mejor = $variante;
                 }
             }
-            $desglose = [...$mejor, ['Destreza', $des]];
+            $desglose = $mejor;
         }
 
         if ($escudo) {
@@ -424,10 +450,12 @@ class FichaCalculada
             $vale = match ($m['objetivo'] ?? null) {
                 'con_armadura' => (bool) $armadura,
                 'sin_armadura' => !$armadura && !$escudo,
+                'con_armadura_pesada' => $armadura?->datos['armadura'] === 'pesada',
+                'sin_coraza'   => !$armadura,
                 default        => true,
             };
             if ($vale) {
-                $desglose[] = [$m['origen'], $m['valor']];
+                $desglose[] = [$m['origen'], empty($m['mitad_de']) ? $m['valor'] : max(1, intdiv($this->mod($m['mitad_de']), 2))];
             }
         }
 
@@ -495,9 +523,10 @@ class FichaCalculada
             ];
         })->all();
 
-        // Con artes marciales el golpe usa un dado y puede ir con Destreza
-        $dado = max([0, ...array_column($this->de('desarmado'), 'valor')]);
-        $mod = $dado ? max($this->mod('STR'), $this->mod('DEX')) : $this->mod('STR');
+        // Con artes marciales el golpe usa un dado y puede ir con Destreza, o con la característica que diga el rasgo
+        $golpes = $this->de('desarmado');
+        $dado = max([0, ...array_column($golpes, 'valor')]);
+        $mod = max([$this->mod('STR'), ...array_map(fn ($m) => $this->mod($m['caracteristica'] ?? 'DEX'), $golpes)]);
         $ataques[] = [
             'nombre' => 'Golpe sin armas', 'ataque' => $mod + $this->competencia,
             'dano' => $dado ? "1d$dado" : '1', 'dano_versatil' => null, 'dano_bono' => $mod,
@@ -566,7 +595,7 @@ class FichaCalculada
             return array_keys(array_filter($suyas, fn ($l) => (int) $s->level <= $l['nivel_maximo']) ?: $suyas);
         };
         // Los que solo pueden ir con una clase se colocan antes; el resto, donde quede sitio
-        $conjuros = $this->pj->spells->map(fn (Spell $s) => [$s, $candidatas($s)])
+        $conjuros = $this->spells->toBase()->map(fn (Spell $s) => [$s, $candidatas($s)])
             ->sortBy(fn ($par) => [count($par[1]), $par[0]->id])->values();
 
         $resultado = [];
@@ -579,7 +608,8 @@ class FichaCalculada
             $conSitio = fn (array $entre, string $que) => collect($entre)
                 ->sortByDesc(fn ($i) => ($lanzadores[$i]["max_$que"] ?? PHP_INT_MAX) - $lanzadores[$i][$que])->first();
 
-            if (!$claves) {
+            // Los que da un origen, una dote... no gastan sitio de ninguna clase
+            if (!$claves || $this->poder?->loDan($s)) {
                 $resultado[] = $con(null, (int) $s->level === 0 ? 'truco' : 'aparte');
                 continue;
             }
@@ -638,7 +668,7 @@ class FichaCalculada
         $espacios = array_values(array_unique($espacios));
         sort($espacios);
 
-        return $this->pj->spells->filter(fn (Spell $s) => array_filter($s->datos ?? []))->map(function (Spell $s) use ($lanzadores, $espacios) {
+        return $this->spells->toBase()->filter(fn (Spell $s) => array_filter($s->datos ?? []))->map(function (Spell $s) use ($lanzadores, $espacios) {
             $datos = $s->datos;
             $nivel = (int) $s->level;
             $lanza = $this->lanzadorDe($s, $lanzadores);
@@ -666,12 +696,12 @@ class FichaCalculada
     {
         $propios = array_filter($lanzadores, fn ($l) => $this->esDeSuLista($s, $l));
         $mejor = collect($propios ?: $lanzadores)->sortByDesc('ataque')->first();
-        if ($mejor) {
+        if ($mejor && !$this->poder?->loDan($s)) {
             return $mejor;
         }
 
-        // Sin clase lanzadora (lo da un rasgo o un objeto): su mejor característica mental
-        $siglas = collect(['INT', 'WIS', 'CHA'])->sortByDesc(fn ($c) => $this->mod($c))->first();
+        // Sin clase lanzadora (lo da un rasgo o un objeto): la que diga ese rasgo o su mejor característica mental
+        $siglas = $this->poder?->caracteristicaDe($s) ?? collect(['INT', 'WIS', 'CHA'])->sortByDesc(fn ($c) => $this->mod($c))->first();
         $bono = $this->competencia + $this->mod($siglas) + $this->suma('conjuros');
 
         return ['clase' => null, 'caracteristica' => $siglas, 'cd' => 8 + $bono, 'ataque' => $bono];
@@ -701,6 +731,16 @@ class FichaCalculada
                 'gastados' => min((int) ($gastados[$m['objetivo']] ?? 0), max(1, $total)),
                 'recupera' => $m['recupera'] ?? 'largo',
             ];
+        }
+
+        foreach ($this->de('recurso_extra') as $m) {
+            if ($r = $recursos[$m['objetivo']] ?? null) {
+                $recursos[$m['objetivo']]['total'] = $r['total'] + $m['valor'];
+                $recursos[$m['objetivo']]['gastados'] = min((int) ($gastados[$m['objetivo']] ?? 0), $r['total'] + $m['valor']);
+            }
+        }
+        foreach ($this->poder?->gratis() ?? [] as $r) {
+            $recursos[$r['nombre']] = [...$r, 'total' => 1, 'gastados' => min((int) ($gastados[$r['nombre']] ?? 0), 1)];
         }
 
         return array_values($recursos);

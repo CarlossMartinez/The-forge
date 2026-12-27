@@ -1,13 +1,14 @@
-import { DETALLES, MONEDAS } from '../../terminos';
+import { PoderImprimible } from '../../dragonball/Poder';
+import { terminosDe } from '../../terminos';
 import { conBono, conSigno, grimorioDe, nivelDeConjuro, nombreClases } from '../../utiles';
-import { ExtraImprimible } from './Extra';
 
 /**
  * La ficha entera en papel: sirve para guardarla en PDF y para enseñarla por enlace. No tiene nada que pulsar.
  */
 export default function FichaImprimible({ pj }) {
     const f = pj.ficha;
-    const dinero = MONEDAS.filter(([c]) => pj.monedas[c]).map(([c, nombre]) => `${pj.monedas[c]} ${nombre.toLowerCase()}`).join(', ');
+    const { monedas, detalles } = terminosDe(pj.apartado);
+    const dinero = monedas.filter(([c]) => pj.monedas[c]).map(([c, nombre]) => `${pj.monedas[c]} ${nombre.toLowerCase()}`).join(', ');
     const elegidas = f.elecciones.filter((e) => e.que === 'opcion' && e.elegido.length);
     const niveles = [...new Set(pj.spells.map((s) => s.level))].sort((a, b) => a - b);
     const hechizos = f.hechizos.map((h) => ({ ...h, nombre: pj.spells.find((s) => s.id === h.id)?.name })).filter((h) => h.ataque || h.opciones[0].dano);
@@ -58,7 +59,7 @@ export default function FichaImprimible({ pj }) {
                 </div>
             </div>
 
-            <ExtraImprimible pj={pj} />
+            <PoderImprimible pj={pj} />
 
             {pj.spells.length > 0 && (
                 <Bloque titulo="Conjuros">
@@ -76,7 +77,7 @@ export default function FichaImprimible({ pj }) {
                     {[...pj.passives, ...pj.feats].map((r) => <p key={`${r.id}-${r.name}`} className="break-inside-avoid"><b>{r.name}.</b> {r.description}</p>)}
                 </div>
             </Bloque>
-            {DETALLES.map(([clave, nombre]) => <Texto key={clave} titulo={nombre} valor={pj.detalles[clave]} />)}
+            {detalles.map(([clave, nombre]) => <Texto key={clave} titulo={nombre} valor={pj.detalles[clave]} />)}
         </article>
     );
 }

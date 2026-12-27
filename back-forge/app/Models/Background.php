@@ -22,6 +22,12 @@ class Background extends Model
 
     protected $casts = ['modificadores' => 'array', 'datos' => 'array'];
 
+    // Ideas para interpretarlo: [[nombre, descripción], ...] en datos.rasgos. No se guardan en el personaje
+    public function rasgos(): array
+    {
+        return array_map(fn ($r) => ['name' => $r[0], 'description' => $r[1], 'nivel' => 1], $this->datos['rasgos'] ?? []);
+    }
+
     public function manual()
     {
         return $this->belongsTo(Manual::class);

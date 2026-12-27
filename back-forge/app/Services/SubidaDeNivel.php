@@ -113,7 +113,8 @@ class SubidaDeNivel
                     'id' => $s->id, 'name' => $s->name, 'value' => $this->valor($s),
                 ])->values() : [],
                 'dotes' => $mejora ? $this->usables(Feat::query())
-                    ->whereNotIn('id', $this->personaje->feats->modelKeys())->orderBy('name')->get()
+                    ->whereNotIn('id', $this->ficha->feats->pluck('id'))->orderBy('name')->get()
+                    ->filter(fn (Feat $d) => $this->cumple($d->requisito ?? []))
                     ->map->only('id', 'name', 'description', 'manual_code')->values() : [],
             ],
             'rasgos'   => $this->rasgosNuevos($clase, $subclase, $nivelClase),
@@ -255,6 +256,16 @@ class SubidaDeNivel
             'disponible'  => $motivo === null,
             'motivo'      => $motivo,
         ];
+    }
+
+    // Requisito de una dote: {"origen": [uno de estos], siglas: mínimo}
+    private function cumple(array $requisito): bool
+    {
+        $origenes = $requisito['origen'] ?? [];
+        unset($requisito['origen']);
+
+        return (!$origenes || array_intersect($origenes, [$this->personaje->race?->name, $this->personaje->subrace?->name]))
+            && collect($requisito)->every(fn (int $minimo, string $siglas) => $this->ficha->valor($siglas) >= $minimo);
     }
 
     // Requisitos de multiclase: basta con cumplir uno de los grupos
@@ -494,7 +505,9 @@ class SubidaDeNivel
 
     private function usables(Builder $consulta): Builder
     {
-        return $consulta->whereIn('manual_code', Manual::usablesPor($this->user)->select('manual_code'));
+        $manuales = Manual::usablesPor($this->user)->delApartado($this->personaje->esDragonBall());
+
+        return $consulta->whereIn('manual_code', $manuales->select('manual_code'));
     }
 
     private function falla(string $campo, string $mensaje): never

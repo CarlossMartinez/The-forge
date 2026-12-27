@@ -6,6 +6,8 @@
  *
  * Hay que volver a lanzarlo si cambian las reglas del servidor. Desde la carpeta the-forge, con back-forge ya instalado:
  *   php movil/scripts/fichas-del-servidor.php > movil/tests/servidor.json
+ *   php movil/scripts/fichas-del-servidor.php 24 1 DBDD > movil/tests/servidor-dbdd.json
+ * Los números son cuántos personajes y la semilla.
  */
 
 use App\Models\User;
@@ -28,8 +30,10 @@ require "$raiz/vendor/autoload.php";
 $app = require "$raiz/bootstrap/app.php";
 $app->make(Consola::class)->bootstrap();
 $app->make(Consola::class)->call('migrate', ['--seed' => true, '--force' => true]);
+$manual = $argv[3] ?? 'SRD_5E';
+$apartado = $manual === 'DBDD' ? 'dragonball' : 'dnd';
 // Solo el manual que lleva la aplicación
-DB::table('manuals')->where('manual_code', '!=', 'SRD_5E')->update(['is_active' => false]);
+DB::table('manuals')->where('manual_code', '!=', $manual)->update(['is_active' => false]);
 Sanctum::actingAs(User::create(['username' => 'yo', 'email' => 'yo@example.com', 'role_id' => 2]));
 
 // Los mismos números que en la aplicación, que salen del nombre: ver idDe() en reglas/manual.js
@@ -44,7 +48,7 @@ foreach ([
     'clases' => ['clase', 'clase_id'], 'subclasses' => ['subclase', 'subclass_id'], 'races' => ['raza', 'race_id'], 'subraces' => ['subraza', 'subrace_id'],
     'backgrounds' => ['trasfondo', 'background_id'], 'feats' => ['dote', 'feat_id'], 'items' => ['objeto', 'item_id'], 'spells' => ['conjuro', 'spell_id'], 'passives' => ['rasgo', 'passive_id'],
 ] as $tabla => [$tipo, $columna]) {
-    foreach (DB::table($tabla)->where('manual_code', 'SRD_5E')->pluck('name', 'id') as $id => $nombre) {
+    foreach (DB::table($tabla)->where('manual_code', $manual)->pluck('name', 'id') as $id => $nombre) {
         $nuevo = hexdec(hash('fnv1a32', "$tipo:$nombre"));
         DB::table($tabla)->where('id', $id)->update(['id' => $nuevo]);
         foreach ($columnas[$columna] ?? [] as $otra) {
@@ -87,10 +91,11 @@ $resumen = function (array $pj) {
         'items'    => array_map(fn ($o) => [$o['id'], $o['quantity'], $o['is_equipped'], $o['is_attuned']], $pj['items']),
         'feats'    => array_column($pj['feats'], 'id'),
         'passives' => array_column($pj['passives'], 'id'),
+        ...($pj['poder'] ? ['poder' => $pj['poder']] : []),
     ];
 };
 
-$creacion = $pide('GET', '/creacion');
+$creacion = $pide('GET', '/creacion', ['apartado' => $apartado]);
 $clases = $creacion['clases'];
 $casos = [];
 
@@ -196,7 +201,7 @@ for ($n = 0; $n < (int) ($argv[1] ?? 24); $n++) {
             }
         }
         if (!mt_rand(0, 2)) {
-            $s = $alguno($pide('GET', '/Compedium/spells/manual/SRD_5E')['spells'] ?? $h['opciones'] ?? [])['id'] ?? null;
+            $s = $alguno($pide('GET', "/Compedium/spells/manual/$manual")['spells'] ?? $h['opciones'] ?? [])['id'] ?? null;
             if ($s) {
                 $paso('POST', '/conjuros', ['spell_id' => $s]);
             }
@@ -215,6 +220,21 @@ for ($n = 0; $n < (int) ($argv[1] ?? 24); $n++) {
                 'race_id' => $r['id'], 'subrace_id' => $alguno($r['subrazas'])['id'] ?? null,
                 'hp_current' => mt_rand(0, $pj['ficha']['hp_max']), 'suma_origen' => (bool) mt_rand(0, 3),
             ]);
+        }
+        if ($pj['poder']) {
+            $p = $pj['poder'];
+            $paso('PUT', '/poder', ['accion' => 'entrena', 'puntos' => mt_rand(1, 12)]);
+            $paso('PUT', '/poder', ['accion' => 'gasta', 'puntos' => mt_rand(-2, 4)]);
+            $paso('PUT', '/poder', ['accion' => 'arte', 'arte' => $alguno($p['artes'])['name'], 'cambio' => $alguno([1, -1])]);
+            $paso('PUT', '/poder', ['accion' => 'alma', 'conjuro' => $alguno($h['opciones'] ?? $pj['spells'])['id']]);
+            $t = $alguno($p['transformaciones']);
+            $paso('PUT', '/poder', ['accion' => 'aprende', 'id' => $t['id'], 'nivel' => $alguno($t['clases'])['nivel']]);
+            $t = $alguno($pj['poder']['transformaciones']);
+            // Las que dan puntos de golpe temporales tiran un dado: aquí no se podrían comparar
+            if ($t['temporales'] ?? null) {
+                continue;
+            }
+            $paso('PUT', '/poder', ['accion' => 'transforma', 'id' => $t['id'], 'nivel' => $alguno($t['clases'])['nivel'], 'puntos' => mt_rand(1, 6)]);
         }
         if (!mt_rand(0, 5)) {
             $paso('POST', '/descanso', ['tipo' => 'largo']);

@@ -1,5 +1,6 @@
 import 'fake-indexeddb/auto';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import datos from '../manual/dragonball.json' with { type: 'json' };
 
@@ -9,7 +10,7 @@ const { default: api } = await import('../src/api.js');
 const { CONJUROS, idDe, RAZAS, TRANSFORMACIONES } = await import('../src/reglas/manual.js');
 const { archivoDe, codigoDe, leeArchivo, leeCodigo } = await import('../src/compartir.js');
 const { nuevo } = await import('../src/reglas/personaje.js');
-const { APARTADOS } = await import('../src/apartados.js');
+const { SECCIONES } = await import('../../src/dragonball/apartados.js');
 const almacen = await import('../src/almacen.js');
 
 const { data: creacion } = await api.get('/creacion');
@@ -29,6 +30,11 @@ async function crea(nombreRaza, { subraza, nombreClase = 'Guerrero', nivel = 1, 
     return { url, ver, poder: async (accion, campos) => (await api.put(`${url}/poder`, { accion, ...campos })).data };
 }
 const rechaza = (promesa, texto) => assert.rejects(promesa, (e) => texto.test(e.response?.data?.message ?? e.message));
+
+test('la web con base de datos lleva el mismo manual', () => {
+    const deLaWeb = JSON.parse(readFileSync(new URL('../../../back-forge/public/Data/dbdd/dbdd.json', import.meta.url), 'utf8'));
+    assert.deepEqual(deLaWeb, datos);
+});
 
 test('todo lo que nombra el manual existe', () => {
     const objetos = new Set(datos.objetos.map((o) => o.name));
@@ -200,9 +206,10 @@ test('los personajes de D&D no se mezclan, y la copia de seguridad los lleva int
     assert.deepEqual(leeArchivo(texto), [{ mundo: 'dnd' }]);
 });
 
-test('los apartados del manual enseñan todo sin huecos', () => {
-    for (const { clave, entradas, filtra } of APARTADOS) {
-        const lista = entradas();
+test('los apartados del manual enseñan todo sin huecos', async () => {
+    const { data: manual } = await api.get('/dragon-ball');
+    for (const { clave, entradas, filtra } of SECCIONES) {
+        const lista = entradas(manual);
         assert.ok(lista.length, clave);
         assert.equal(new Set(lista.map((e) => e.id)).size, lista.length, clave);
         if (filtra) assert.ok(lista.some((e) => e.propio) && lista.some((e) => !e.propio), clave);

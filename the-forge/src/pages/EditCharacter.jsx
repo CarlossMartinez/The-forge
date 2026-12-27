@@ -3,7 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import api from '../api';
 import DetallesForm from '../components/Characters/DetallesForm';
 import { Aviso, BarraAcciones, Campo, Opcion, Pagina, Seccion } from '../components/ui';
-import { T, VARIOS_MANUALES } from '../terminos';
+import { terminosDe } from '../terminos';
 import { botonCls, botonPrincipalCls, inputCls, primerError, selectCls } from '../utiles';
 
 export default function EditCharacter() {
@@ -15,12 +15,12 @@ export default function EditCharacter() {
     const [guardando, setGuardando] = useState(false);
 
     useEffect(() => {
-        Promise.all([api.get(`/characters/${id}`), api.get('/creacion')])
-            .then(([personaje, creacion]) => {
-                const pj = personaje.data.character;
+        api.get(`/characters/${id}`)
+            .then((r) => Promise.all([r.data.character, api.get('/creacion', { params: { apartado: r.data.character.apartado } })]))
+            .then(([pj, creacion]) => {
                 setOpciones(creacion.data);
                 setDatos({
-                    name: pj.name, alignment: pj.alignment, image: pj.image ?? '', description: pj.description ?? '', detalles: pj.detalles,
+                    apartado: pj.apartado, name: pj.name, alignment: pj.alignment, image: pj.image ?? '', description: pj.description ?? '', detalles: pj.detalles,
                     race_id: pj.race?.id ?? '', subrace_id: pj.subrace?.id ?? '', background_id: pj.background?.id ?? '',
                     actuales: { raza: pj.race, subraza: pj.subrace, trasfondo: pj.background },
                     experience: pj.experience ?? 0, ac_manual: pj.ac_manual ?? '', hp_max: pj.hp_max, suma_origen: pj.suma_origen,
@@ -33,12 +33,14 @@ export default function EditCharacter() {
 
     if (!datos) return <Pagina ancho="max-w-3xl">{error ? <Aviso tono="error">{error}</Aviso> : <p className="text-tenue text-sm text-center py-24">Cargando…</p>}</Pagina>;
 
+    const T = terminosDe(datos.apartado);
     const cambia = (campos) => setDatos((d) => ({ ...d, ...campos }));
     // Lo que ya tenía se conserva en la lista aunque su manual ya no esté activo
     const con = (lista, actual) => (actual && !lista.some((o) => o.id === actual.id) ? [actual, ...lista] : lista);
     const razas = con(opciones.razas, datos.actuales.raza);
     const subrazas = con(razas.find((r) => r.id === datos.race_id)?.subrazas ?? [], datos.race_id === datos.actuales.raza?.id ? datos.actuales.subraza : null);
     const trasfondos = con(opciones.trasfondos, datos.actuales.trasfondo);
+    const comun = { ninguna: T.ninguna, conManual: opciones.manuales.length > 1 };
     const id_ = (valor) => (valor === '' ? '' : Number(valor));
 
     async function guarda(e) {
@@ -67,12 +69,12 @@ export default function EditCharacter() {
             <h1 className="text-2xl font-bold text-titulo">Editar a {datos.name}</h1>
             <form onSubmit={guarda}>
                 <fieldset disabled={guardando} className="space-y-6">
-                    <DetallesForm datos={datos} onCambia={cambia} />
+                    <DetallesForm datos={datos} apartado={datos.apartado} onCambia={cambia} />
                     <Seccion titulo="Origen">
                         <div className="grid min-[480px]:grid-cols-3 gap-3">
-                            <Lista etiqueta={T.raza} valor={datos.race_id} lista={razas} onCambia={(v) => cambia({ race_id: id_(v), subrace_id: '' })} />
-                            <Lista etiqueta={T.subraza} valor={datos.subrace_id} lista={subrazas} onCambia={(v) => cambia({ subrace_id: id_(v) })} />
-                            <Lista etiqueta="Trasfondo" valor={datos.background_id} lista={trasfondos} onCambia={(v) => cambia({ background_id: id_(v) })} />
+                            <Lista {...comun} etiqueta={T.raza} valor={datos.race_id} lista={razas} onCambia={(v) => cambia({ race_id: id_(v), subrace_id: '' })} />
+                            <Lista {...comun} etiqueta={T.subraza} valor={datos.subrace_id} lista={subrazas} onCambia={(v) => cambia({ subrace_id: id_(v) })} />
+                            <Lista {...comun} etiqueta="Trasfondo" valor={datos.background_id} lista={trasfondos} onCambia={(v) => cambia({ background_id: id_(v) })} />
                         </div>
                         <Opcion tipo="checkbox" marcada={datos.suma_origen} onChange={() => cambia({ suma_origen: !datos.suma_origen })} titulo={T.sumaOrigen}
                             descripcion="Déjalo sin marcar si las características de abajo ya los llevan sumados, como en los personajes creados antes." />
@@ -104,12 +106,12 @@ export default function EditCharacter() {
     );
 }
 
-function Lista({ etiqueta, valor, lista, onCambia }) {
+function Lista({ etiqueta, ninguna, conManual, valor, lista, onCambia }) {
     return (
         <Campo etiqueta={etiqueta}>
             <select value={valor} onChange={(e) => onCambia(e.target.value)} className={selectCls}>
-                <option value="">{T.ninguna}</option>
-                {lista.map((o) => <option key={o.id} value={o.id}>{o.name}{VARIOS_MANUALES && ` (${o.manual_code})`}</option>)}
+                <option value="">{ninguna}</option>
+                {lista.map((o) => <option key={o.id} value={o.id}>{o.name}{conManual && ` (${o.manual_code})`}</option>)}
             </select>
         </Campo>
     );

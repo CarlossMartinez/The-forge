@@ -2,13 +2,13 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../../src/api';
 import CharacterGrid from '../../src/components/Characters/CharacterGrid';
+import SeccionesDelManual from '../../src/dragonball/SeccionesDelManual';
 import { Aviso, Desplegable, Pagina, Seccion } from '../../src/components/ui';
 import { botonCls, cajaCls, enlacePrincipalCls, primerError } from '../../src/utiles';
 import { lista } from './almacen';
 import { archivoDe } from './compartir';
 import { entregaArchivo } from './entrega';
 import { esIOS, instala, instalada, useInstalacion } from './instalacion';
-import { APARTADOS } from './apartados';
 import { cambiaMundo, MUNDO, mundoDe, MUNDOS } from './mundo';
 import { MANUAL, VERSION_MANUAL } from './reglas/manual';
 
@@ -69,7 +69,7 @@ export default function Inicio() {
                     </Seccion>
                 </>
             )}
-            {MUNDO === 'dragonball' && <Manual />}
+            {MUNDO === 'dragonball' && <SeccionesDelManual />}
             <Instalar />
             <Desplegable titulo="Sobre la aplicación" detalle={`Manual ${VERSION_MANUAL}`}>
                 <p>{MANUAL.description}</p>
@@ -98,21 +98,6 @@ function Mundos() {
             </div>
             {error && <p role="alert" className="mt-2 text-sm text-peligro">El navegador no deja guardar datos, así que no se puede cambiar de apartado. Suele pasar en modo privado.</p>}
         </nav>
-    );
-}
-
-function Manual() {
-    return (
-        <Seccion titulo="El manual">
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
-                {APARTADOS.map((a) => (
-                    <Link key={a.clave} to={`/manual/${a.clave}`} className={`${cajaCls} px-3 py-3 min-h-16 hover:border-acento-borde transition-colors`}>
-                        <span className="block text-sm font-semibold text-titulo">{a.nombre}</span>
-                        <span className="block text-xs text-suave mt-0.5">{a.resumen}</span>
-                    </Link>
-                ))}
-            </div>
-        </Seccion>
     );
 }
 

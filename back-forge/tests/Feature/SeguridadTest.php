@@ -56,6 +56,14 @@ it('el login con GitHub vuelve a la web desde la que se entró', function (strin
     expect(User::sole()->role_id)->toBe(3);
 })->with(['/auth/github/callback', '/api/auth/github/callback'])->with(['forge', 'compedio']);
 
+it('entrar con Google crea la cuenta y vuelve a la web desde la que se entró', function (string $app) {
+    entraCon(['id' => '99', 'email' => 'yo@example.com', 'email_verified' => true]);
+
+    $this->get("/api/auth/google/callback?state=$app")->assertRedirectContains(config("services.fronts.$app") . '/auth/callback?token=');
+
+    expect(User::sole()->role_id)->toBe(3)->and(User::sole()->google_id)->toBe('99');
+})->with(['forge', 'compedio']);
+
 it('limita los intentos de login', function () {
     foreach (range(1, 30) as $_) {
         $this->getJson('/api/auth/github');

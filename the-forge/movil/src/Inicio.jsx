@@ -6,10 +6,12 @@ import SeccionesDelManual from '../../src/dragonball/SeccionesDelManual';
 import { Aviso, Desplegable, Pagina, Seccion } from '../../src/components/ui';
 import { botonCls, cajaCls, enlacePrincipalCls, primerError } from '../../src/utiles';
 import { lista } from './almacen';
+import { EstadoDeCuenta } from './Cuenta';
 import { archivoDe } from './compartir';
 import { entregaArchivo } from './entrega';
 import { esIOS, instala, instalada, useInstalacion } from './instalacion';
 import { cambiaMundo, MUNDO, mundoDe, MUNDOS } from './mundo';
+import { HAY_CUENTAS, useNube } from './nube';
 import { MANUAL, VERSION_MANUAL } from './reglas/manual';
 
 const enlaceCls = `${botonCls} hover:border-acento-borde`;
@@ -17,11 +19,12 @@ const enlaceCls = `${botonCls} hover:border-acento-borde`;
 export default function Inicio() {
     const [personajes, setPersonajes] = useState(null);
     const [error, setError] = useState('');
+    const { usuario, cambios } = useNube();
 
     const carga = useCallback(() => {
         api.get('/characters').then((r) => { setPersonajes(r.data.characters); setError(''); }).catch((e) => setError(primerError(e)));
     }, []);
-    useEffect(carga, [carga]);
+    useEffect(carga, [carga, cambios]);
 
     async function guardaCopia() {
         try {
@@ -34,7 +37,7 @@ export default function Inicio() {
 
     return (
         <Pagina ancho="max-w-5xl">
-            <Mundos />
+            <Mundos cambios={cambios} />
             {error && (
                 <div className="space-y-3">
                     <Aviso tono="error">{error}</Aviso>
@@ -45,11 +48,12 @@ export default function Inicio() {
                 <div className={`${cajaCls} px-4 py-10 text-center space-y-5`}>
                     <div className="space-y-1">
                         <h1 className="text-xl font-bold text-titulo">{MUNDO === 'dragonball' ? 'Crea tu primer guerrero' : 'Crea tu primer aventurero'}</h1>
-                        <p className="text-suave text-sm">Sin cuenta y sin conexión. Se guarda en este dispositivo.</p>
+                        <p className="text-suave text-sm">{usuario ? 'Se guarda en este dispositivo y en tu cuenta.' : 'Sin cuenta y sin conexión. Se guarda en este dispositivo.'}</p>
                     </div>
                     <div className="flex flex-col gap-2 max-w-xs mx-auto">
                         <Link to="/nuevoPersonaje" className={enlacePrincipalCls}>Crear personaje</Link>
                         <Link to="/importar" className={enlaceCls}>Importar uno que ya existe</Link>
+                        {HAY_CUENTAS && !usuario && <Link to="/cuenta" className={enlaceCls}>Recuperar los de mi cuenta</Link>}
                     </div>
                 </div>
             )}
@@ -60,8 +64,18 @@ export default function Inicio() {
                         <Link to="/nuevoPersonaje" className={`${enlacePrincipalCls} shrink-0`}>Crear personaje</Link>
                     </div>
                     <CharacterGrid characters={personajes} />
+                    {HAY_CUENTAS && (
+                        <Seccion titulo="Tu cuenta">
+                            {usuario ? <EstadoDeCuenta /> : (
+                                <>
+                                    <p className="text-sm text-suave">Entra para guardar tus personajes también en la nube y tenerlos en todos tus dispositivos.</p>
+                                    <Link to="/cuenta" className={`${enlaceCls} max-md:w-full`}>Entrar con Google</Link>
+                                </>
+                            )}
+                        </Seccion>
+                    )}
                     <Seccion titulo="Copias">
-                        <p className="text-sm text-suave">Tus personajes solo están en este dispositivo. Guarda una copia de vez en cuando, con los de D&D y los de Dragon Ball: si borras los datos del navegador o cambias de móvil, se recuperan con Importar.</p>
+                        <p className="text-sm text-suave">{!usuario && 'Tus personajes solo están en este dispositivo. '}Guarda una copia de vez en cuando, con los de D&D y los de Dragon Ball: si borras los datos del navegador o cambias de móvil, se recuperan con Importar.</p>
                         <div className="grid grid-cols-2 gap-1.5 md:max-w-md">
                             <button type="button" onClick={guardaCopia} className={botonCls}>Guardar copia</button>
                             <Link to="/importar" className={enlaceCls}>Importar</Link>
@@ -79,12 +93,12 @@ export default function Inicio() {
 }
 
 // Los dos apartados de la aplicación, con cuántos personajes hay en cada uno
-function Mundos() {
+function Mundos({ cambios }) {
     const [cuantos, setCuantos] = useState({});
     const [error, setError] = useState(false);
     useEffect(() => {
         lista().then((todos) => setCuantos(Object.fromEntries(Object.keys(MUNDOS).map((m) => [m, todos.filter((p) => mundoDe(p.manual) === m).length])))).catch(() => {});
-    }, []);
+    }, [cambios]);
 
     return (
         <nav aria-label="Apartados de The Forge">

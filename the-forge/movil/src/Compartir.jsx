@@ -5,6 +5,7 @@ import { botonCls, botonPrincipalCls, cajaCls, inputCls } from '../../src/utiles
 import { busca } from './almacen';
 import { archivoDe, codigoDe, enlaceDe, MAXIMO_QR } from './compartir';
 import { MUNDO, MUNDOS } from './mundo';
+import { useNube } from './nube';
 import { abreMenu, copiaTexto, entregaArchivo } from './entrega';
 
 /**
@@ -94,5 +95,6 @@ function QR({ texto, nombre }) {
 }
 
 export function AvisoEliminar({ nombre }) {
-    return <p>{nombre} se borra de este dispositivo y no se puede recuperar. Si quieres conservarlo, guárdalo antes en un archivo desde Compartir.</p>;
+    const { usuario } = useNube();
+    return <p>{nombre} se borra de este dispositivo{usuario && ', de tu cuenta y de tus otros dispositivos,'} y no se puede recuperar. Si quieres conservarlo, guárdalo antes en un archivo desde Compartir.</p>;
 }

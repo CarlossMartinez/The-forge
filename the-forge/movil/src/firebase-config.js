@@ -1,14 +1,12 @@
 /**
- * El proyecto de Firebase donde se guardan las cuentas. Con null, la aplicación funciona sin cuentas, como siempre.
- * Los pasos para crearlo y lo que hay que pegar aquí están en movil/firebase/README.md. Queda así:
- *
- * export default {
- *     apiKey: 'AIza…',
- *     authDomain: 'el-proyecto.firebaseapp.com',
- *     projectId: 'el-proyecto',
- *     appId: '1:123…',
- * };
+ * El proyecto de Firebase donde se guardan las cuentas. Con null, la aplicación funciona sin cuentas.
+ * Los pasos para crear otro están en movil/firebase/README.md.
  *
  * No son contraseñas: van dentro de cualquier web que use Firebase. Lo que protege los datos son las reglas (firestore.rules).
  */
-export default null;
+export default {
+    apiKey: 'AIzaSyAC1YtpPU7xT7R0XlMjhiTfwSxc-vXclD8',
+    authDomain: 'oauth-the-forge.firebaseapp.com',
+    projectId: 'oauth-the-forge',
+    appId: '1:610897219891:web:2f0049ecd0719603daae46',
+};

@@ -6,17 +6,17 @@ import BarraVida from '../components/Ficha/BarraVida';
 import Combate from '../components/Ficha/Combate';
 import Compartir, { AvisoEliminar } from '../components/Ficha/Compartir';
 import Conjuros from '../components/Ficha/Conjuros';
-import Extra from '../components/Ficha/Extra';
 import Habilidades from '../components/Ficha/Habilidades';
 import Inventario from '../components/Ficha/Inventario';
 import { Aviso, Desplegable, Pagina, Seccion } from '../components/ui';
-import { DETALLES, PESTANAS_DEL_MANUAL } from '../terminos';
+import Poder from '../dragonball/Poder';
+import { terminosDe } from '../terminos';
 import { botonCls, cajaCls, conSigno, enlacePrincipalCls, inputCls, nombreClases, primerError, selectCls, tiraDado, tiraFormula } from '../utiles';
 
 // [clave, nombre, nombre en la barra del móvil, icono]
 const PESTANAS = [
     ['combate', 'Combate', 'Combate', 'M14.5 17.5 3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2M9.5 14.5 6 18M5 14l4 4M4 20l2-2M14.5 6.5 18 3h3v3l-3.5 3.5'],
-    ...PESTANAS_DEL_MANUAL,
+    ['poder', 'Poder', 'Poder', 'M13 2 4 14h7l-1 8 9-12h-7z'],
     ['habilidades', 'Habilidades', 'Pruebas', 'M12 2 21 7v10l-9 5-9-5V7zM12 7l5 8H7zM12 2v5M21 7l-4 8M3 7l4 8M12 22l-5-7M12 22l5-7'],
     ['conjuros', 'Conjuros', 'Conjuros', 'M12 3l1.9 5.6a2 2 0 0 0 1.3 1.3L21 12l-5.8 2.1a2 2 0 0 0-1.3 1.3L12 21l-1.9-5.6a2 2 0 0 0-1.3-1.3L3 12l5.8-2.1a2 2 0 0 0 1.3-1.3zM19 3v4M17 5h4'],
     ['inventario', 'Inventario', 'Equipo', 'M5 10a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v10a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1zM9 6V4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M8 21v-5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v5M9 10h6'],
@@ -110,7 +110,7 @@ export default function CharacterSheet() {
     const pendientes = f.elecciones.filter((e) => e.pendientes > 0);
     // En el móvil, estos bloques solo salen en su pestaña
     const enMovil = (clave) => (pestana === clave ? '' : 'max-md:hidden');
-    const visibles = PESTANAS.filter(([clave]) => clave !== 'conjuros' || f.conjuros.length || pj.spells.length);
+    const visibles = PESTANAS.filter(([clave]) => ({ conjuros: f.conjuros.length + pj.spells.length > 0, poder: Boolean(pj.poder) }[clave] ?? true));
 
     return (
         <Pagina ancho="max-w-3xl">
@@ -179,7 +179,7 @@ export default function CharacterSheet() {
 
             <div role="tabpanel" className="pb-20 max-md:pb-[calc(6.5rem+env(safe-area-inset-bottom))]">
                 {pestana === 'combate' && <Combate pj={pj} tira={tira} tiraDados={tiraDados} guarda={guarda} ocupado={ocupado} />}
-                {PESTANAS_DEL_MANUAL.some(([clave]) => clave === pestana) && <Extra pj={pj} pide={pide} tira={tira} tiraDados={tiraDados} ocupado={ocupado} />}
+                {pestana === 'poder' && <Poder pj={pj} pide={pide} tira={tira} tiraDados={tiraDados} ocupado={ocupado} />}
                 {pestana === 'habilidades' && <Habilidades ficha={f} tira={tira} />}
                 {pestana === 'conjuros' && <Conjuros pj={pj} pide={pide} tira={tira} tiraDados={tiraDados} ocupado={ocupado} />}
                 {pestana === 'inventario' && <Inventario pj={pj} pide={pide} guarda={guarda} ocupado={ocupado} />}
@@ -262,7 +262,7 @@ function Acciones({ abiertas, pj, pide, envia, ocupado, onCompartido, onIr }) {
         if (res) onIr(`/Personaje/${res.character.id}`);
     }
     async function borra() {
-        if (await envia('delete', '')) onIr('/dashboard');
+        if (await envia('delete', '')) onIr(terminosDe(pj.apartado).inicio);
     }
 
     return (
@@ -290,7 +290,7 @@ function Acciones({ abiertas, pj, pide, envia, ocupado, onCompartido, onIr }) {
 }
 
 function Historia({ pj, guarda }) {
-    const textos = DETALLES.filter(([clave]) => clave !== 'notas' && pj.detalles[clave]);
+    const textos = terminosDe(pj.apartado).detalles.filter(([clave]) => clave !== 'notas' && pj.detalles[clave]);
 
     return (
         <div className="space-y-5">

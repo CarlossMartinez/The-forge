@@ -23,6 +23,7 @@ use App\Http\Controllers\Api\featController;
 use App\Http\Controllers\Api\LevelUpController;
 use App\Http\Controllers\Api\CreacionController;
 use App\Http\Controllers\Api\FichaController;
+use App\Http\Controllers\Api\DragonBallController;
 
 
 // ruta de test para la api
@@ -221,6 +222,9 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/creacion/ficha', [CreacionController::class, 'ficha']);
     Route::get('/creacion/clase', [CreacionController::class, 'clase']);
 
+    // El manual de Dragon Ball, para consultarlo
+    Route::get('/dragon-ball', [DragonBallController::class, 'index']);
+
     // Lo que se hace con la ficha durante la partida. Solo el dueño o un admin (ver FichaController)
     Route::controller(FichaController::class)->prefix('/characters/{id}')->whereNumber('id')->group(function () {
         Route::put('/elecciones', 'elecciones');
@@ -233,6 +237,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/conjuros', 'anadeConjuro');
         Route::put('/conjuros/{conjuro}', 'preparaConjuro');
         Route::delete('/conjuros/{conjuro}', 'quitaConjuro');
+        Route::put('/poder', 'poder');
         Route::post('/duplicar', 'duplica');
         Route::post('/compartir', 'comparte');
         Route::delete('/compartir', 'dejaDeCompartir');

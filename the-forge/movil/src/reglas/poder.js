@@ -4,7 +4,8 @@ import { Ficha } from './ficha.js';
 import { CONJUROS, PODER, TRANSFORMACIONES } from './manual.js';
 
 /**
- * Puntos de Batalla (PB), artes y transformaciones del manual de Dragon Ball. No existen en el servidor.
+ * Puntos de Batalla (PB), artes y transformaciones del manual de Dragon Ball. Es la misma lógica que
+ * back-forge/app/Services/PoderDeBatalla.php: si cambia una, hay que cambiar la otra.
  * Con otro manual, PODER es null y nada de esto cuenta.
  */
 
@@ -50,7 +51,7 @@ export function numerosDePoder(p, deOrigen) {
     return {
         ...poder, extra, maximo, gastados: Math.min(poder.gastados, maximo), artes,
         rasgos: PODER.umbrales.map((u) => ({ ...u, tiene: maximo >= u.pb })),
-        activas: poder.activas.map(({ id, nivel, pb }) => ({ ...TRANSFORMACIONES.get(id), nivel, pb })),
+        activas: poder.activas.map(({ id, nivel, pb }) => ({ ...TRANSFORMACIONES.get(id), clases: clasesDe(TRANSFORMACIONES.get(id)), nivel, pb })),
     };
 }
 
@@ -77,6 +78,10 @@ function potencia(poder, ficha) {
 
 const clasesHasta = (t, nivel) => t.clases.filter((c) => c.nivel <= nivel);
 const costeDe = (t, nivel, puntos) => suma(clasesHasta(t, nivel).map((c) => (Array.isArray(c.pb) ? puntos : c.pb)));
+// Con su nombre y lo que cuestan: cada una suma lo de las anteriores
+export const clasesDe = (t) => t.clases.map((c) => ({
+    ...c, nombre: ['Class-Up', 'Super Class-Up', 'Ultimate Class-Up'][c.nivel - 1], coste: Array.isArray(c.pb) ? c.pb : costeDe(t, c.nivel),
+}));
 const suyas = (t, pj) => !t.para || t.para.some((o) => [pj.race?.name, pj.subrace?.name].includes(o));
 const dominada = (t, pj) => (t.automatica && pj.level >= t.automatica ? t.clases[0].nivel : 0);
 const nivelDominado = (t, pj) => Math.max(dominada(t, pj), pj.poder.aprendidas.find((a) => a.id === t.id)?.nivel ?? 0);
@@ -91,7 +96,7 @@ export function poderDe(pj, ficha) {
         return total * (Array.isArray(c.pb) ? c.multiplicador * t.pb : c.multiplicador);
     }, 1);
     return {
-        ...poder, quedan: poder.maximo - poder.gastados, multiplicador,
+        ...poder, alma: poder.alma.map((id) => CONJUROS.get(id)).map(({ id, name, level }) => ({ id, name, level })), quedan: poder.maximo - poder.gastados, multiplicador,
         nivel_de_poder: poder.nivel_manual ?? 10 * pj.hp_current * pj.level * poder.maximo * multiplicador,
         vuelo: escalon({ 0: 0, 10: 10, 25: 20, 50: 30 }, poder.maximo),
         detectar: 120 + 10 * caras(poder.artes, 'Foco'),
@@ -101,7 +106,7 @@ export function poderDe(pj, ficha) {
             const nivel = nivelDominado(t, pj);
             return {
                 ...t, dominada: nivel, fija: dominada(t, pj), usada: poder.usadas.includes(t.id), activa: poder.activas.find((a) => a.id === t.id)?.nivel ?? 0,
-                clases: t.clases.map((c) => ({ ...c, nombre: ['Class-Up', 'Super Class-Up', 'Ultimate Class-Up'][c.nivel - 1], coste: Array.isArray(c.pb) ? c.pb : costeDe(t, c.nivel) })),
+                clases: clasesDe(t),
                 cd: 8 + ficha.competencia + caras(poder.artes, t.arte) / 2,
             };
         }),
@@ -135,6 +140,7 @@ const ACCIONES = {
         const s = CONJUROS.get(conjuro);
         if (quita) p.poder.alma = p.poder.alma.filter((id) => id !== conjuro);
         else if (!s?.level) falla('Con el arte de Alma se aprenden conjuros de nivel 1 o más.');
+        else if (p.poder.alma.includes(conjuro)) falla('Ya conoces ese conjuro.');
         else if (p.poder.alma.length >= caras(pj.poder.artes, 'Alma') / 2) falla('Ya conoces todos los conjuros que da tu arte de Alma.');
         else if (s.level > entre(pj.level + 1, 2)) falla('Ese conjuro es de un nivel demasiado alto para ti.');
         else p.poder.alma = [...p.poder.alma, conjuro];

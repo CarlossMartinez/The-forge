@@ -1,14 +1,13 @@
 import { useState } from 'react';
-import { Aviso, BotonPunto, Campo, Cupo, Dato, Desplegable, Opcion, Seccion } from '../../src/components/ui';
-import { botonCls, botonPrincipalCls, cajaCls, inputCls, nivelDeConjuro, normaliza, selectCls, tiraDado } from '../../src/utiles';
-import { CARACTERISTICAS } from './reglas/modificadores';
-import { CONJUROS } from './reglas/manual';
+import { Aviso, BotonPunto, Campo, Cupo, Dato, Desplegable, Opcion, Seccion } from '../components/ui';
+import { botonCls, botonPrincipalCls, cajaCls, inputCls, nivelDeConjuro, nombreDeCaracteristica, normaliza, primerError, selectCls, tiraDado } from '../utiles';
+import { cargaManual } from './manual';
 
 const numero = (n) => n.toLocaleString('es-ES');
 const MAXIMO = 40;
 
 /**
- * Sustituye a src/components/Ficha/Extra.jsx: Puntos de Batalla (PB), artes y transformaciones.
+ * La pestaña que solo tienen los personajes de Dragon Ball: Puntos de Batalla (PB), artes y transformaciones.
  */
 export default function Poder({ pj, pide, tira, tiraDados, ocupado }) {
     const [resultado, setResultado] = useState(null);
@@ -143,7 +142,7 @@ function Transformacion({ t, p, cambia, ocupado }) {
                 </div>
             )}>
             <p>{t.description}</p>
-            <p className="mt-1">Arte de {t.arte} · {t.duracion} · potencia {t.potencia.map((c) => CARACTERISTICAS[c]).join(', ')} · CD {t.cd}{t.acumulable && ' · se puede usar con otra a la vez'}</p>
+            <p className="mt-1">Arte de {t.arte} · {t.duracion} · potencia {t.potencia.map(nombreDeCaracteristica).join(', ')} · CD {t.cd}{t.acumulable && ' · se puede usar con otra a la vez'}</p>
             {t.clases.map((c) => (
                 <div key={c.nivel} className="mt-3 space-y-1">
                     <p className="font-semibold text-texto">{c.nombre}: {Array.isArray(c.coste) ? `de ${c.coste[0]} a ${c.coste[1]}` : c.coste} PB, estrés CD {c.cd}, poder ×{numero(c.multiplicador)}{Array.isArray(c.coste) && ' por punto'}</p>
@@ -163,21 +162,29 @@ function Transformacion({ t, p, cambia, ocupado }) {
 // Los conjuros que se aprenden con el arte de Alma. Se lanzan desde la pestaña Conjuros
 function Alma({ p, cambia, ocupado }) {
     const [texto, setTexto] = useState(null);
-    const encontrados = texto === null ? [] : [...CONJUROS.values()]
-        .filter((s) => s.level > 0 && s.level <= p.nivel_alma && !p.alma.includes(s.id) && normaliza(s.name).includes(normaliza(texto)))
+    const [conjuros, setConjuros] = useState(null);
+    const [error, setError] = useState('');
+    const encontrados = texto === null || !conjuros ? [] : conjuros
+        .filter((s) => s.level > 0 && s.level <= p.nivel_alma && !p.alma.some((a) => a.id === s.id) && normaliza(s.name).includes(normaliza(texto)))
         .sort((a, b) => a.level - b.level || a.name.localeCompare(b.name, 'es'));
     const lleno = p.alma.length >= p.max_alma;
+
+    function abre() {
+        setTexto('');
+        setError('');
+        cargaManual().then((m) => setConjuros(m.conjuros)).catch((e) => setError(primerError(e)));
+    }
 
     return (
         <Seccion titulo="Conjuros del arte de Alma" extra={texto !== null && <button type="button" onClick={() => setTexto(null)} className="text-xs max-md:text-sm max-md:min-h-11 max-md:px-2 text-suave">Cerrar</button>}>
             <Cupo nombre="Aprendidos con un maestro" lleva={p.alma.length} maximo={p.max_alma} />
-            {p.alma.map((id) => (
+            {p.alma.map(({ id, name, level }) => (
                 <div key={id} className="flex items-center gap-2 text-sm text-texto">
-                    <span className="flex-1">{CONJUROS.get(id).name} <span className="text-xs text-tenue">{nivelDeConjuro(CONJUROS.get(id).level)}</span></span>
-                    <button type="button" disabled={ocupado} aria-label={`Olvidar ${CONJUROS.get(id).name}`} onClick={() => cambia('alma', { conjuro: id, quita: true })} className={botonCls}>Olvidar</button>
+                    <span className="flex-1">{name} <span className="text-xs text-tenue">{nivelDeConjuro(level)}</span></span>
+                    <button type="button" disabled={ocupado} aria-label={`Olvidar ${name}`} onClick={() => cambia('alma', { conjuro: id, quita: true })} className={botonCls}>Olvidar</button>
                 </div>
             ))}
-            {texto === null && !lleno && <button type="button" onClick={() => setTexto('')} className={botonCls}>Aprender un conjuro</button>}
+            {texto === null && !lleno && <button type="button" onClick={abre} className={botonCls}>Aprender un conjuro</button>}
             {texto !== null && !lleno && (
                 <>
                     <input type="search" aria-label="Buscar un conjuro para tu alma" placeholder={`De cualquier clase, hasta nivel ${p.nivel_alma}`} value={texto} onChange={(e) => setTexto(e.target.value)} className={inputCls} />
@@ -188,7 +195,7 @@ function Alma({ p, cambia, ocupado }) {
                                 <button type="button" disabled={ocupado} aria-label={`Aprender ${s.name}`} onClick={() => cambia('alma', { conjuro: s.id })} className={botonCls}>Aprender</button>
                             </li>
                         ))}
-                        {encontrados.length === 0 && <li className="px-3 py-2 text-xs text-tenue">Ningún conjuro coincide.</li>}
+                        {encontrados.length === 0 && <li className="px-3 py-2 text-xs text-tenue">{error || (conjuros ? 'Ningún conjuro coincide.' : 'Cargando los conjuros…')}</li>}
                         {encontrados.length > MAXIMO && <li className="px-3 py-2 text-xs text-tenue">Hay {encontrados.length - MAXIMO} más. Escribe parte del nombre para encontrarlos.</li>}
                     </ul>
                 </>
@@ -198,8 +205,9 @@ function Alma({ p, cambia, ocupado }) {
 }
 
 // Lo mismo para la ficha en papel
-export function ExtraImprimible({ pj }) {
+export function PoderImprimible({ pj }) {
     const p = pj.poder;
+    if (!p) return null;
     const dominadas = p.transformaciones.filter((t) => t.dominada);
     return (
         <section>

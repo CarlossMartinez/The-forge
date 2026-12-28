@@ -16,9 +16,6 @@ const CAMBIOS = {
   [ruta('./src/context/AuthContext.jsx')]: ruta('./movil/src/AuthContext.jsx'),
   [ruta('./src/components/NavBar/Navbar.jsx')]: ruta('./movil/src/Navbar.jsx'),
   [ruta('./src/components/Ficha/Compartir.jsx')]: ruta('./movil/src/Compartir.jsx'),
-  // Y lo propio de su manual
-  [ruta('./src/terminos.js')]: ruta('./movil/src/terminos.js'),
-  [ruta('./src/components/Ficha/Extra.jsx')]: ruta('./movil/src/Poder.jsx'),
 }
 
 const sinServidor = {
@@ -27,7 +24,9 @@ const sinServidor = {
   async resolveId(origen, desde, opciones) {
     if (!desde || !origen.startsWith('.')) return null
     const real = await this.resolve(origen, desde, { ...opciones, skipSelf: true })
-    return CAMBIOS[real?.id] ?? null
+    const cambio = CAMBIOS[real?.id]
+    // El que sustituye a otro puede usar el original
+    return cambio && cambio !== normalizePath(desde) ? cambio : null
   },
 }
 

@@ -10,10 +10,12 @@ import CharacterSheet from './pages/CharacterSheet'
 import LevelUp from './pages/LevelUp';
 import EditCharacter from './pages/EditCharacter';
 import ImprimirFicha from './pages/ImprimirFicha';
+import Apartado from './dragonball/Apartado';
 
-// Al pasar de un personaje a otro (p. ej. al duplicarlo) la ficha empieza de cero
+// Al pasar de un personaje a otro (p. ej. al duplicarlo) la pantalla empieza de cero
 function ConClave({ children }) {
-    return <Fragment key={useParams().id}>{children}</Fragment>;
+    const { id, clave } = useParams();
+    return <Fragment key={id ?? clave}>{children}</Fragment>;
 }
 
 export default function App() {
@@ -32,7 +34,10 @@ export default function App() {
                     {/* Rutas protegidas */}
                     <Route element={<ProtectedRoute />}>
                         <Route path="/dashboard" element={<Dashboard />} />
-                        <Route path="/nuevoPersonaje" element={<CreateCharacter />}></Route>
+                        <Route path="/nuevoPersonaje" element={<CreateCharacter key="dnd" />}></Route>
+                        <Route path="/dragon-ball" element={<Dashboard apartado="dragonball" />} />
+                        <Route path="/dragon-ball/nuevo" element={<CreateCharacter key="dragonball" apartado="dragonball" />} />
+                        <Route path="/dragon-ball/manual/:clave" element={<ConClave><Apartado /></ConClave>} />
                         <Route path="/Personaje/:id" element={<ConClave><CharacterSheet /></ConClave>}></Route>
                         <Route path="/Personaje/:id/subir-nivel" element={<LevelUp />} />
                         <Route path="/Personaje/:id/editar" element={<EditCharacter />} />

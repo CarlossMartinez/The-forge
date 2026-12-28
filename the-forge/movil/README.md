@@ -1,6 +1,6 @@
 # The Forge en el móvil
 
-El creador de personajes y la ficha de *Dragon Ball D&D Sourcebook: Remaster*, sin servidor ni cuentas. Se instala desde el navegador, funciona sin conexión y guarda los personajes en el propio móvil.
+El creador de personajes y la ficha, sin servidor ni cuentas. Tiene dos apartados con sus propios personajes: **D&D**, con las reglas básicas, y **Dragon Ball**, con *Dragon Ball D&D Sourcebook: Remaster*, que además se puede consultar. Se instala desde el navegador, funciona sin conexión y guarda los personajes en el propio móvil.
 
 ## Publicarla gratis
 
@@ -32,11 +32,13 @@ Desde la carpeta `the-forge`:
 | `npm run dev:movil` | La abre para desarrollar (sin modo sin conexión) |
 | `npm run build:movil` y `npm run preview:movil` | La compila y la enseña como quedará publicada |
 | `npm test` | Comprueba las reglas y las copias |
-| `npm run manual` | Dice qué versión del manual lleva y si las reglas han cambiado |
-| `npm run manual -- 2.1.0` | Crea la versión 2.1.0 del manual con las reglas actuales |
+| `npm run manual` | Dice qué versiones de los manuales lleva y si las reglas han cambiado |
+| `npm run manual -- dnd 1.1.0` | Crea la versión 1.1.0 del manual de D&D con las reglas actuales del servidor |
+| `npm run manual -- dragonball 2.1.0` | Lo mismo con el de Dragon Ball |
 
-- Las pantallas son las de `the-forge/src`. `vite.movil.config.js` cambia solo los archivos que hablan con el servidor y los que dependen del manual (`terminos.js` y `Ficha/Extra.jsx`) por los de `movil/src`.
-- `movil/src/reglas` repite en JavaScript las cuentas de `back-forge` (`FichaCalculada`, `SubidaDeNivel`, `Dnd5e` y `TiradaDeConjuro`). **Si cambias una regla en el servidor, cámbiala también ahí** y vuelve a crear los personajes con los que se comparan: `php movil/scripts/fichas-del-servidor.php 12 5 > movil/tests/servidor.json`.
-- El manual es `movil/manual/manual.json`. Está cerrado: no cambia hasta que creas otra versión. `movil/scripts/empaqueta-manual.mjs` lo hace con lo que dice el manual de Dragon Ball (`movil/manual/dbdd`) y, para lo que él deja a las reglas básicas, con las del servidor.
-- Cada cosa se reconoce por su nombre: si renombras algo, los personajes que ya lo tenían lo pierden, salvo que lo pongas en `antes` (al final de `empaqueta-manual.mjs`).
-- Los Puntos de Batalla, las artes y las transformaciones solo existen aquí: `movil/src/reglas/poder.js` y `movil/src/Poder.jsx`.
+- Las pantallas son las de `the-forge/src`. `vite.movil.config.js` cambia solo los archivos que hablan con el servidor por los de `movil/src`.
+- `movil/src/reglas` repite en JavaScript las cuentas de `back-forge` (`FichaCalculada`, `SubidaDeNivel`, `Dnd5e`, `TiradaDeConjuro` y `PoderDeBatalla`). **Si cambias una regla en el servidor, cámbiala también ahí** y vuelve a crear los personajes con los que se comparan: `php movil/scripts/fichas-del-servidor.php 12 5 > movil/tests/servidor.json` y `php movil/scripts/fichas-del-servidor.php 8 4 DBDD > movil/tests/servidor-dbdd.json`.
+- Los manuales son `movil/manual/dnd.json` y `movil/manual/dragonball.json`. Están cerrados: no cambian hasta que creas otra versión. El de Dragon Ball sale de `movil/manual/dbdd` y, para lo que él deja a las reglas básicas, de las del servidor. Al crear otra versión se copia también en `back-forge/public/Data/dbdd/dbdd.json`, que es de donde lo carga la web con base de datos.
+- Los manuales de D&D son los 1.x y los de Dragon Ball, los 2.x: por la versión con la que se hizo se sabe de qué apartado es un personaje (`movil/src/mundo.js`). El apartado se elige al arrancar.
+- Cada cosa se reconoce por su nombre: si renombras algo, los personajes que ya lo tenían lo pierden.
+- Los Puntos de Batalla, las artes y las transformaciones solo existen en Dragon Ball: `movil/src/reglas/poder.js` y `src/dragonball/Poder.jsx`, que comparten la web y la aplicación.

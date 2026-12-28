@@ -15,6 +15,9 @@ class UpdateCharacterRequest extends FormRequest
     // Lo que se edita desde la ficha, sin reglas propias
     public const DETALLES = [
         'detalles'       => 'nullable|array',
+        // Estos dos, solo en Dragon Ball
+        'detalles.almas'        => 'nullable|string|max:1000',
+        'detalles.faccion'      => 'nullable|string|max:1000',
         'detalles.personalidad' => 'nullable|string|max:3000',
         'detalles.ideales'      => 'nullable|string|max:3000',
         'detalles.vinculos'     => 'nullable|string|max:3000',
@@ -58,6 +61,7 @@ class UpdateCharacterRequest extends FormRequest
         // Lo que el personaje ya tenía se puede conservar aunque su manual se haya desactivado
         $personaje = $this->personaje();
         $manuales = $personaje->manuals->modelKeys();
+        $usable = fn (string $modelo, array $actuales) => new ElementoUsable($this->user(), $modelo, $actuales, $personaje->esDragonBall());
 
         return [
             'name'          => 'sometimes|string|max:50',
@@ -70,12 +74,12 @@ class UpdateCharacterRequest extends FormRequest
             'alignment'     => 'sometimes|string|max:20',
             'image'         => 'nullable|string|max:255',
             'enabled'       => 'sometimes|boolean',
-            'race_id'       => ['bail', 'nullable', 'integer', 'exists:races,id', new ElementoUsable($this->user(), Race::class, [$personaje->race_id])],
-            'subrace_id'    => ['bail', 'nullable', 'integer', 'exists:subraces,id', new ElementoUsable($this->user(), Subrace::class, [$personaje->subrace_id])],
-            'background_id' => ['bail', 'nullable', 'integer', 'exists:backgrounds,id', new ElementoUsable($this->user(), Background::class, [$personaje->background_id])],
-            'manual_code'   => ['bail', 'sometimes', 'string', 'exists:manuals,manual_code', new ElementoUsable($this->user(), Manual::class, $manuales)],
+            'race_id'       => ['bail', 'nullable', 'integer', 'exists:races,id', $usable(Race::class, [$personaje->race_id])],
+            'subrace_id'    => ['bail', 'nullable', 'integer', 'exists:subraces,id', $usable(Subrace::class, [$personaje->subrace_id])],
+            'background_id' => ['bail', 'nullable', 'integer', 'exists:backgrounds,id', $usable(Background::class, [$personaje->background_id])],
+            'manual_code'   => ['bail', 'sometimes', 'string', 'exists:manuals,manual_code', $usable(Manual::class, $manuales)],
             'manual_codes'   => 'sometimes|array',
-            'manual_codes.*' => ['bail', 'string', 'distinct', 'exists:manuals,manual_code', new ElementoUsable($this->user(), Manual::class, $manuales)],
+            'manual_codes.*' => ['bail', 'string', 'distinct', 'exists:manuals,manual_code', $usable(Manual::class, $manuales)],
             'suma_origen'   => 'sometimes|boolean',
             'stats'         => 'sometimes|array',
             'stats.*.id'    => 'required_with:stats|integer|distinct|exists:stats,id',

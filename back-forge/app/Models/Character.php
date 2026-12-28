@@ -40,7 +40,7 @@ class Character extends Model
         'image', 'enabled', 'user_id', 'race_id', 'subrace_id',
         'background_id', 'clase_id', 'subclass_id', 'manual_code',
         'suma_origen', 'ac_manual', 'inspiracion', 'elecciones', 'detalles', 'monedas', 'estados',
-        'salvaciones_muerte', 'dados_golpe_gastados', 'recursos_gastados',
+        'salvaciones_muerte', 'dados_golpe_gastados', 'recursos_gastados', 'poder',
     ];
 
     protected $hidden = ['created_at', 'updated_at', 'token_compartir'];
@@ -53,7 +53,15 @@ class Character extends Model
         'suma_origen' => 'boolean', 'inspiracion' => 'boolean', 'enabled' => 'boolean',
         'elecciones' => 'array', 'detalles' => 'array', 'monedas' => 'array', 'estados' => 'array',
         'salvaciones_muerte' => 'array', 'dados_golpe_gastados' => 'array', 'recursos_gastados' => 'array',
+        // Solo en Dragon Ball: ver App\Services\PoderDeBatalla
+        'poder' => 'array',
     ];
+
+    // Lo decide su manual principal. Un personaje de un apartado no usa nada del otro
+    public function esDragonBall(): bool
+    {
+        return (bool) $this->manual?->esDragonBall();
+    }
 
     /**
      * ? Hace un cambio que puede mover la Constitución y ajusta los PG de todos los niveles.

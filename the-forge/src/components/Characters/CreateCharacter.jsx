@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '../../api';
 import { useAuth } from '../../context/AuthContext';
-import { T, VARIOS_MANUALES } from '../../terminos';
+import { terminosDe } from '../../terminos';
 import { botonCls, botonPrincipalCls, cajaCls, conSigno, inputCls, primerError, tiraFormula } from '../../utiles';
 import { Aviso, BarraAcciones, Campo, Cupo, Dato, Desplegable, Opcion, Pagina, Seccion } from '../ui';
 import BuscadorObjetos from './BuscadorObjetos';
@@ -11,7 +11,7 @@ import DetallesForm from './DetallesForm';
 import Elecciones from './Elecciones';
 import ListaConjuros from './ListaConjuros';
 
-const PASOS = [
+const pasosDe = (T) => [
     ['clase', 'Clase'], ['raza', T.raza], ['trasfondo', 'Trasfondo'], ['caracteristicas', 'Características'],
     ['conjuros', 'Conjuros'], ['equipo', 'Equipo'], ['detalles', 'Detalles'], ['resumen', 'Resumen'],
 ];
@@ -33,10 +33,11 @@ function leeBorrador(clave) {
     }
 }
 
-export default function CreateCharacter() {
+export default function CreateCharacter({ apartado = 'dnd' }) {
+    const T = terminosDe(apartado);
     const { user } = useAuth();
     const navigate = useNavigate();
-    const claveBorrador = `borrador-personaje-${user.id}`;
+    const claveBorrador = `borrador-personaje-${user.id}${apartado === 'dnd' ? '' : `-${apartado}`}`;
     const [pj, setPj] = useState(() => leeBorrador(claveBorrador));
     const [paso, setPaso] = useState(0);
     const [datos, setDatos] = useState(null);
@@ -51,8 +52,8 @@ export default function CreateCharacter() {
     const cambia = (campos) => setPj((antes) => ({ ...antes, ...campos }));
 
     useEffect(() => {
-        api.get('/creacion').then((r) => setDatos(r.data)).catch((e) => setError(primerError(e)));
-    }, []);
+        api.get('/creacion', { params: { apartado } }).then((r) => setDatos(r.data)).catch((e) => setError(primerError(e)));
+    }, [apartado]);
 
     useEffect(() => {
         if (!terminado.current) localStorage.setItem(claveBorrador, JSON.stringify(pj));
@@ -61,7 +62,7 @@ export default function CreateCharacter() {
     const manuales = useMemo(() => {
         if (!datos) return [];
         const todos = datos.manuales.map((m) => m.manual_code);
-        if (!VARIOS_MANUALES) return todos;
+        if (todos.length === 1) return todos;
         // De entrada, las reglas básicas; quien tenga otros manuales los marca
         return (pj.manuales ?? (todos.includes(REGLAS_BASICAS) ? [REGLAS_BASICAS] : todos)).filter((c) => todos.includes(c));
     }, [datos, pj.manuales]);
@@ -153,7 +154,7 @@ export default function CreateCharacter() {
         detalles: pj.name.trim() ? '' : 'Ponle un nombre.',
     };
     const impide = (!clase && falta.clase) || falta.caracteristicas || falta.detalles || (sobran > 0 && falta.conjuros);
-    const pasos = PASOS.filter(([id]) => id !== 'conjuros' || magia);
+    const pasos = pasosDe(T).filter(([id]) => id !== 'conjuros' || magia);
     const actual = pasos[Math.min(paso, pasos.length - 1)][0];
 
     function ve(n) {
@@ -202,7 +203,7 @@ export default function CreateCharacter() {
             <header className="flex items-start justify-between gap-3">
                 <div>
                     <p className="text-xs text-tenue">Paso {paso + 1} de {pasos.length}</p>
-                    <h1 className="text-2xl font-bold text-titulo">{pj.name.trim() || 'Nuevo aventurero'}</h1>
+                    <h1 className="text-2xl font-bold text-titulo">{pj.name.trim() || T.nuevo}</h1>
                 </div>
                 <button type="button" aria-expanded={confirmaVaciar} onClick={() => setConfirmaVaciar(!confirmaVaciar)} className="shrink-0 text-xs text-tenue hover:text-texto md:mt-1 max-md:min-h-11 max-md:text-sm">Empezar de cero</button>
             </header>
@@ -237,7 +238,7 @@ export default function CreateCharacter() {
 
             {actual === 'clase' && (
                 <>
-                    {VARIOS_MANUALES && (
+                    {datos.manuales.length > 1 && (
                         <Desplegable titulo="Manuales" detalle={`${manuales.length} de ${datos.manuales.length}`}>
                             <div className="grid gap-1.5 min-[480px]:grid-cols-2 pt-1">
                                 {datos.manuales.map((m) => (
@@ -280,9 +281,9 @@ export default function CreateCharacter() {
             {actual === 'conjuros' && <Conjuros magia={magia} maximos={maximos} elegidos={pj.conjuros} aprendidos={deNivel1} preparados={preparados} maxPreparados={maxPreparados} onAlterna={alternaConjuro} onPrepara={(lista) => cambia({ preparados: lista })} />}
 
             {actual === 'equipo' && (!clase ? <Aviso>El equipo depende de la clase. Elígela primero.</Aviso>
-                : <Equipo objetos={deManuales(datos.objetos)} clase={clase} raza={raza} trasfondo={trasfondo} valor={pj.equipo} equipo={equipo} onCambia={(campos) => cambia({ equipo: { ...pj.equipo, ...campos } })} />)}
+                : <Equipo T={T} objetos={deManuales(datos.objetos)} clase={clase} raza={raza} trasfondo={trasfondo} valor={pj.equipo} equipo={equipo} onCambia={(campos) => cambia({ equipo: { ...pj.equipo, ...campos } })} />)}
 
-            {actual === 'detalles' && <DetallesForm datos={pj} onCambia={cambia} />}
+            {actual === 'detalles' && <DetallesForm datos={pj} apartado={apartado} onCambia={cambia} />}
 
             {actual === 'resumen' && (
                 <Seccion titulo="Resumen">
@@ -425,7 +426,7 @@ function Conjuros({ magia, maximos, elegidos, aprendidos, preparados, maxPrepara
     );
 }
 
-function Equipo({ objetos, clase, raza, trasfondo, valor, equipo, onCambia }) {
+function Equipo({ T, objetos, clase, raza, trasfondo, valor, equipo, onCambia }) {
     const enTienda = objetos.filter((o) => o.rarity === 'Common' && o.value != null);
     const describe = (alternativa) => Object.entries(alternativa).map(([nombre, n]) => (n > 1 ? `${nombre} ×${n}` : nombre)).join(' + ');
     const pon = (objeto, n) => {
@@ -476,7 +477,7 @@ function Equipo({ objetos, clase, raza, trasfondo, valor, equipo, onCambia }) {
                                     ))}
                                 </ul>
                             )}
-                            <BuscadorObjetos objetos={enTienda} accion="Comprar" dinero={equipo.oro} onElige={(o) => pon(o, 1)} />
+                            <BuscadorObjetos objetos={enTienda} accion="Comprar" moneda={T.moneda} dinero={equipo.oro} onElige={(o) => pon(o, 1)} />
                         </>
                     )}
                 </>

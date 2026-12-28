@@ -13,14 +13,20 @@ use Illuminate\Support\Facades\File;
  */
 class SrdSeeder extends Seeder
 {
+    protected string $archivo = 'Data/srd/srd_5e.json';
+
+    protected string $sistema = 'DnD 5e';
+
+    protected string $tipo = 'Oficial';
+
     private string $manual;
 
     public function run(): void
     {
-        $datos = json_decode(File::get(public_path('Data/srd/srd_5e.json')), true, flags: JSON_THROW_ON_ERROR);
+        $datos = json_decode(File::get(public_path($this->archivo)), true, flags: JSON_THROW_ON_ERROR);
         $duenio = DB::table('users')->where('role_id', 1)->min('id') ?? DB::table('users')->min('id');
         if (!$duenio) {
-            $this->command?->warn('No hay usuarios: las reglas básicas necesitan un dueño para su manual.');
+            $this->command?->warn('No hay usuarios: el manual necesita un dueño.');
 
             return;
         }
@@ -29,7 +35,8 @@ class SrdSeeder extends Seeder
             $this->manual = $datos['manual']['manual_code'];
             $this->guarda('manuals', ['manual_code' => $this->manual], [
                 'name' => $datos['manual']['name'], 'description' => $datos['manual']['description'],
-                'system' => 'DnD 5e', 'manual_type' => 'Oficial', 'user_id' => $duenio,
+                'system' => $this->sistema, 'manual_type' => $this->tipo, 'user_id' => $duenio,
+                'datos' => $this->datosDelManual($datos),
             ]);
 
             $clases = [];
@@ -44,7 +51,7 @@ class SrdSeeder extends Seeder
             $conjuros = [];
             foreach ($datos['conjuros'] as $conjuro) {
                 $id = $conjuros[$conjuro['name']] = $this->contenido('spells', $conjuro, [
-                    ...array_diff_key($conjuro, ['clases' => 0]),
+                    ...array_diff_key($conjuro, ['clases' => 0, 'propio' => 0]),
                     'datos' => isset($conjuro['datos']) ? json_encode($conjuro['datos']) : null,
                 ]);
                 $this->enlaza('clase_spell', array_map(fn ($c) => ['clase_id' => $clases[$c], 'spell_id' => $id], $conjuro['clases']));
@@ -59,7 +66,7 @@ class SrdSeeder extends Seeder
             }
 
             foreach ($datos['razas'] as $raza) {
-                $id = $this->contenido('races', $raza);
+                $id = $this->contenido('races', $raza, ['datos' => isset($raza['datos']) ? json_encode($raza['datos']) : null]);
                 $this->rasgos('race', $id, $raza['rasgos']);
                 foreach ($raza['subrazas'] as $subraza) {
                     $this->rasgos('subrace', $this->contenido('subraces', $subraza, ['race_id' => $id]), $subraza['rasgos']);
@@ -67,10 +74,10 @@ class SrdSeeder extends Seeder
             }
 
             foreach ($datos['trasfondos'] as $t) {
-                $this->contenido('backgrounds', $t, ['datos' => json_encode(['equipo' => $t['equipo'], 'oro' => $t['oro']])]);
+                $this->contenido('backgrounds', $t, ['datos' => json_encode(array_intersect_key($t, ['equipo' => 0, 'oro' => 0, 'rasgos' => 0]))]);
             }
             foreach ($datos['dotes'] as $dote) {
-                $this->contenido('feats', $dote);
+                $this->contenido('feats', $dote, ['requisito' => isset($dote['requisito']) ? json_encode($dote['requisito']) : null]);
             }
             foreach ($datos['objetos'] as $o) {
                 $this->contenido('items', $o, [
@@ -83,12 +90,28 @@ class SrdSeeder extends Seeder
         });
     }
 
+    /**
+     * ? Lo que no es de ninguna tabla. propios son los conjuros y objetos que no vienen de las reglas básicas.
+     */
+    private function datosDelManual(array $datos): ?string
+    {
+        if (!isset($datos['poder'])) {
+            return null;
+        }
+        $propios = fn (string $grupo) => collect($datos[$grupo])->where('propio', true)->pluck('name');
+
+        return json_encode([
+            ...array_intersect_key($datos, array_flip(['version', 'idiomas', 'poder', 'transformaciones', 'facciones'])),
+            'propios' => ['conjuros' => $propios('conjuros'), 'objetos' => $propios('objetos')],
+        ]);
+    }
+
     // El manual de ejemplo en inglés trae los nombres, pero no lo que cada raza o clase cambia en la ficha
     private function completaManualDeEjemplo(array $datos): void
     {
         $porNombre = collect([...$datos['razas'], ...collect($datos['razas'])->pluck('subrazas')->flatten(1), ...$datos['clases']])->keyBy('name');
         foreach (['races' => 'razas', 'subraces' => 'razas', 'clases' => 'clases'] as $tabla => $grupo) {
-            foreach ($datos['equivalencias'][$grupo] as $ingles => $nombre) {
+            foreach ($datos['equivalencias'][$grupo] ?? [] as $ingles => $nombre) {
                 DB::table($tabla)->where(['manual_code' => 'PHB_5E', 'name' => $ingles])->whereNull('modificadores')
                     ->update(['modificadores' => json_encode($porNombre[$nombre]['modificadores'])]);
             }

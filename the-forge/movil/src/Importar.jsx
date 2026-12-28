@@ -6,6 +6,7 @@ import { anade, lista, protege } from './almacen';
 import { codigoEn, comparaVersiones, CopiaNoValida, leeArchivo, leeCodigo, MAXIMO_ARCHIVO } from './compartir';
 import { copiaTexto } from './entrega';
 import { esIOS, instalada } from './instalacion';
+import { cambiaMundo, dejaPorLeer, MUNDO, MUNDOS, recogePorLeer } from './mundo';
 import { VERSION_MANUAL } from './reglas/manual';
 import { paraPantalla } from './reglas/personaje';
 
@@ -16,6 +17,8 @@ export default function Importar() {
     const { codigo } = useParams();
     const navigate = useNavigate();
     const [copias, setCopias] = useState(null);
+    // Los del archivo que son del otro apartado: { texto, cuantos, mundo }
+    const [otros, setOtros] = useState(null);
     const [mios, setMios] = useState([]);
     const [error, setError] = useState('');
     const [texto, setTexto] = useState('');
@@ -25,10 +28,44 @@ export default function Importar() {
         let vigente = true;
         lista().then((todos) => { if (vigente) setMios(todos.map((p) => p.name)); }).catch(() => {});
         if (codigo) {
-            leeCodigo(codigo).then((copia) => { if (vigente) setCopias([copia]); }).catch((e) => { if (vigente) setError(motivo(e)); });
+            leeCodigo(codigo).then((copia) => {
+                if (!vigente) return;
+                if (!copia.mundo) setCopias([copia]);
+                else if (!cambiaMundo(copia.mundo, `/importar/${codigo}`)) setError(`Este personaje es de ${MUNDOS[copia.mundo].nombre}. Pasa a ese apartado y abre otra vez el enlace.`);
+            }).catch((e) => { if (vigente) setError(motivo(e)); });
         }
         return () => { vigente = false; };
     }, [codigo]);
+
+    // Lo que quedaba por leer de un archivo al venir del otro apartado
+    useEffect(() => {
+        const pendiente = codigo ? null : recogePorLeer();
+        if (pendiente) abreTexto(pendiente, true);
+        // eslint-disable-next-line react-hooks/exhaustive-deps -- se recoge una sola vez, al entrar
+    }, [codigo]);
+
+    // seguido: ya se ha guardado lo del otro apartado y solo falta lo de este
+    function abreTexto(contenido, seguido) {
+        try {
+            const leidas = leeArchivo(contenido);
+            const deAqui = leidas.filter((c) => !c.mundo);
+            const deOtro = leidas.filter((c) => c.mundo);
+            if (!deAqui.length) {
+                pasaAlOtro(contenido, deOtro[0].mundo);
+                return;
+            }
+            setCopias(deAqui);
+            setOtros(deOtro.length && !seguido ? { contenido, cuantos: deOtro.length, mundo: deOtro[0].mundo } : null);
+        } catch (e) {
+            setError(motivo(e));
+        }
+    }
+
+    function pasaAlOtro(contenido, mundo) {
+        if (dejaPorLeer(contenido) && cambiaMundo(mundo, '/importar')) return true;
+        setError(`Este archivo tiene personajes de ${MUNDOS[mundo].nombre}. Pasa a ese apartado y ábrelo allí.`);
+        return false;
+    }
 
     function abreEnlace(e) {
         e.preventDefault();
@@ -44,7 +81,7 @@ export default function Importar() {
         setError('');
         try {
             if (archivo.size > MAXIMO_ARCHIVO) throw new CopiaNoValida('Este archivo es demasiado grande.');
-            setCopias(leeArchivo(await archivo.text()));
+            abreTexto(await archivo.text());
         } catch (err) {
             setError(motivo(err));
         }
@@ -56,6 +93,7 @@ export default function Importar() {
         try {
             const ids = await anade(copias.map((c) => c.personaje));
             protege();
+            if (otros && pasaAlOtro(otros.contenido, otros.mundo)) return;
             navigate(ids.length === 1 ? `/Personaje/${ids[0]}` : '/', { replace: true });
         } catch {
             setError('No se ha podido guardar en este dispositivo. Comprueba que queda espacio.');
@@ -68,6 +106,7 @@ export default function Importar() {
             <Pagina barra>
                 <h1 className="text-2xl font-bold text-titulo">{copias.length === 1 ? 'Te han enviado un personaje' : `${copias.length} personajes en el archivo`}</h1>
                 {codigo && esIOS() && !instalada() && <EnIPhone />}
+                {otros && <Aviso>Aquí ves los de {MUNDOS[MUNDO].nombre}. El archivo lleva además {otros.cuantos} de {MUNDOS[otros.mundo].nombre}: al guardar estos, podrás guardar los otros.</Aviso>}
                 <AvisosDeVersion copias={copias} />
                 {copias.map((c, i) => <Copia key={i} personaje={c.personaje} repetido={mios.includes(c.personaje.name)} sola={copias.length === 1} />)}
                 <p className="text-sm text-suave">Se {copias.length === 1 ? 'guarda como un personaje nuevo' : 'guardan como personajes nuevos'} en este dispositivo. No cambia ninguno de los que ya tienes.</p>

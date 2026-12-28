@@ -1,12 +1,15 @@
 import * as almacen from './almacen.js';
+import { cambiaMundo, MUNDO, mundoDe, MUNDOS } from './mundo.js';
 import { entre, suma } from './reglas/dnd5e.js';
 import { falla } from './reglas/errores.js';
 import { espaciosDe, Ficha } from './reglas/ficha.js';
-import { CLASES, CONJUROS, MANUAL, OBJETOS, rasgosHasta, RAZAS, TRASFONDOS, VERSION_MANUAL } from './reglas/manual.js';
-import { CARACTERISTICAS, HABILIDADES } from './reglas/modificadores.js';
-import { cambiaPoder } from './reglas/poder.js';
 import {
-    actualiza, anadeConjurosDeSubclase, compruebaPreparados, conservandoPG, fichaDe, limpia, monta, nuevo, paraPantalla, ponConjuro, ponPGIniciales, rasgosQueLeTocan, siglasDeId,
+    CLASES, CONJUROS, conjurosDe, DOTES, FACCIONES, IDIOMAS, MANUAL, OBJETOS, PODER, rasgosHasta, RAZAS, TRANSFORMACIONES, TRASFONDOS, VERSION_MANUAL,
+} from './reglas/manual.js';
+import { CARACTERISTICAS, HABILIDADES } from './reglas/modificadores.js';
+import { cambiaPoder, clasesDe } from './reglas/poder.js';
+import {
+    anadeConjurosDeSubclase, compruebaPreparados, conservandoPG, fichaDe, limpia, monta, nuevo, paraPantalla, ponConjuro, ponPGIniciales, rasgosQueLeTocan, siglasDeId,
 } from './reglas/personaje.js';
 import { SubidaDeNivel } from './reglas/subida.js';
 
@@ -21,14 +24,19 @@ const statsDe = (lista = []) => Object.fromEntries(lista.map((s) => [siglasDeId(
 
 async function busca(id) {
     const p = await almacen.busca(id);
-    return p ? actualiza(p) : falla('Este personaje no existe.', 404);
+    if (!p) falla('Este personaje no existe.', 404);
+    const mundo = mundoDe(p.manual);
+    if (mundo === MUNDO) return p;
+    // Se está cargando de nuevo en su apartado: esta pantalla ya no tiene que pintar nada
+    if (cambiaMundo(mundo)) return new Promise(() => {});
+    return falla(`Este personaje es de ${MUNDOS[mundo].nombre}. Ábrelo desde ese apartado.`);
 }
 
 // Cambia un personaje, lo deja comprobado y devuelve la ficha entera recalculada
 async function cambia(id, cambio) {
     const { personaje, extra } = await almacen.cambia(id, (p) => {
         if (!p) falla('Este personaje no existe.', 404);
-        Object.assign(p, actualiza(p));
+        if (mundoDe(p.manual) !== MUNDO) falla(`Este personaje es de ${MUNDOS[mundoDe(p.manual)].nombre}. Ábrelo desde ese apartado.`);
         const devuelve = cambio(p);
         Object.assign(p, limpia(p).personaje, { manual: VERSION_MANUAL });
         return devuelve;
@@ -58,6 +66,20 @@ function creacion() {
         objetos: [...OBJETOS.values()],
     };
     return catalogo;
+}
+
+// El manual de Dragon Ball, para consultarlo
+function manualEntero() {
+    const con = (lista, extra = () => ({})) => [...lista].map((e) => ({ id: e.id, name: e.name, description: e.description, ...extra(e) }));
+    const rasgos = (e) => ({ rasgos: rasgosHasta(e, 20) });
+    return {
+        razas: con(RAZAS.values(), (r) => ({ ...rasgos(r), datos: r.datos, subrazas: con(r.subrazas, rasgos) })),
+        clases: con(CLASES.values(), (c) => ({ ...rasgos(c), hit_die: c.hit_die, subclases: con(c.subclases, rasgos) })),
+        trasfondos: con(TRASFONDOS.values(), (t) => ({ ...rasgos(t), datos: t.datos })), dotes: con(DOTES.values()),
+        conjuros: conjurosDe({ desde: 0, nivel: 9 }).map((s) => ({ ...s, clases: s.clases.map((id) => CLASES.get(id).name) })),
+        objetos: [...OBJETOS.values()], transformaciones: [...TRANSFORMACIONES.values()].map((t) => ({ ...t, clases: clasesDe(t) })),
+        poder: PODER, facciones: FACCIONES, idiomas: IDIOMAS,
+    };
 }
 
 // Lo que manda el creador, como se guarda. Aún puede faltarle casi todo
@@ -219,7 +241,8 @@ const RUTAS = [
     ['get', /^\/creacion$/, () => creacion()],
     ['post', /^\/creacion\/ficha$/, (_, d) => ({ ficha: fichaDe(desdeCreador(d)).datos() })],
     ['get', /^\/creacion\/clase$/, (_, d) => ({ hechizos: new SubidaDeNivel(nuevo()).opciones(num(d.clase_id), num(d.subclass_id)).hechizos })],
-    ['get', /^\/characters$/, async () => ({ characters: (await almacen.lista()).map((p) => paraPantalla(actualiza(p))) })],
+    ['get', /^\/dragon-ball$/, () => manualEntero()],
+    ['get', /^\/characters$/, async () => ({ characters: (await almacen.lista()).filter((p) => mundoDe(p.manual) === MUNDO).map(paraPantalla) })],
     ['post', /^\/characters$/, (_, d) => crea(d)],
     ['get', /^\/characters\/(\d+)$/, async ([id]) => ({ character: paraPantalla(await busca(id)) })],
     ['put', /^\/characters\/(\d+)$/, ([id], d) => cambia(id, (p) => { edita(p, d); })],

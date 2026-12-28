@@ -88,6 +88,8 @@ class DatabaseSeeder extends Seeder
             Character_ManualSeeder::class,
 
             SrdSeeder::class,
+
+            DbddSeeder::class,
         ]);
     }
 }

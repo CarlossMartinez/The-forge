@@ -1,9 +1,12 @@
-import datos from '../../manual/manual.json' with { type: 'json' };
+import dnd from '../../manual/dnd.json' with { type: 'json' };
+import dragonball from '../../manual/dragonball.json' with { type: 'json' };
+import { MUNDO } from '../mundo.js';
 
 /**
- * El manual cerrado que lleva dentro la aplicación. Se genera con «npm run manual» a partir de las reglas básicas
- * del servidor y no cambia hasta que se vuelve a generar con otro número de versión.
+ * Los manuales cerrados que lleva dentro la aplicación, uno por apartado. Se generan con «npm run manual» y no cambian hasta
+ * que se vuelven a generar con otro número de versión. Todo lo demás usa solo el del apartado en el que se está.
  */
+const datos = { dnd, dragonball }[MUNDO];
 export const VERSION_MANUAL = datos.version;
 export const CODIGO = datos.manual.manual_code;
 export const MANUAL = { manual_code: CODIGO, name: datos.manual.name, description: datos.manual.description };
@@ -26,7 +29,7 @@ const reglasDe = (clase) => ({
 const porId = (lista) => new Map(lista.map((e) => [e.id, e]));
 const ordenada = (lista) => lista.toSorted((a, b) => a.name.localeCompare(b.name, 'es'));
 const base = (tipo, e, extra = {}) => ({
-    id: idDe(tipo, e.name), name: e.name, description: e.description, manual_code: CODIGO, modificadores: e.modificadores ?? null, ...extra,
+    id: idDe(tipo, e.name), name: e.name, description: e.description, manual_code: CODIGO, modificadores: e.modificadores ?? null, ...(e.propio ? { propio: true } : {}), ...extra,
 });
 
 // Un rasgo con el mismo nombre en dos clases es el mismo, como en el servidor
@@ -70,6 +73,7 @@ export const OBJETOS = porId(ordenada(datos.objetos.map((o) => base('objeto', o,
 export const PODER = datos.poder ?? null;
 export const TRANSFORMACIONES = porId((datos.transformaciones ?? []).map((t) => ({ ...t, id: idDe('transformacion', t.name) })));
 export const IDIOMAS = datos.idiomas ?? null;
+export const FACCIONES = datos.facciones ?? [];
 
 // Los conjuros y las dotes que da un rasgo se eligen por su nombre
 const porNombre = (mapa) => new Map([...mapa.values()].map((e) => [e.name, e]));
@@ -80,11 +84,6 @@ export const DOTE_POR_NOMBRE = porNombre(DOTES);
 export const conjurosDe = ({ clase, escuelas, nivel, desde = nivel }) => [...CONJUROS.values()]
     .filter((s) => s.level >= desde && s.level <= nivel && (!clase || s.clases.includes(idDe('clase', clase))) && (!escuelas || escuelas.includes(s.school)))
     .toSorted((a, b) => a.level - b.level || a.name.localeCompare(b.name, 'es'));
-
-// Lo que ha cambiado de nombre desde una versión anterior: { tipo: Map(número de antes => número de ahora) }
-export const RENOMBRADOS = Object.fromEntries(['clase', 'conjuro', 'rasgo'].map((tipo) => [tipo, new Map(
-    Object.entries(datos.antes?.[tipo] ?? {}).filter(([de, a]) => de !== a).map(([de, a]) => [idDe(tipo, de), idDe(tipo, a)]),
-)]));
 
 // Los rasgos de una clase, raza... que se tienen con ese nivel
 export const rasgosHasta = (origen, nivel) => (origen?.rasgos ?? []).filter((r) => r.nivel <= nivel).map((r) => ({ ...RASGOS.get(r.id), nivel: r.nivel }));

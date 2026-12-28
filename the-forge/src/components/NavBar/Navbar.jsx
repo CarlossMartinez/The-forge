@@ -4,7 +4,8 @@ import { useAuth } from "../../context/AuthContext";
 import SelectorTema from "../SelectorTema";
 
 const links = [
-    { to: "/dashboard",       label: "Inicio" },
+    { to: "/dashboard",       label: "D&D" },
+    { to: "/dragon-ball",     label: "Dragon Ball" },
     { to: "/nuevoPersonaje",  label: "Nuevo aventurero" },
 ];
 

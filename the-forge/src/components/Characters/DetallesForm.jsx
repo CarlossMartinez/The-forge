@@ -1,9 +1,9 @@
-import { DETALLES } from '../../terminos';
+import { terminosDe } from '../../terminos';
 import { ALINEAMIENTOS, inputCls, selectCls } from '../../utiles';
 import { Campo } from '../ui';
 
 // Nombre, imagen y textos libres. Lo usan el creador y la edición
-export default function DetallesForm({ datos, onCambia }) {
+export default function DetallesForm({ datos, apartado, onCambia }) {
     const detalle = (clave, valor) => onCambia({ detalles: { ...datos.detalles, [clave]: valor } });
 
     return (
@@ -26,7 +26,7 @@ export default function DetallesForm({ datos, onCambia }) {
                 <textarea rows={2} maxLength={1000} value={datos.description} onChange={(e) => onCambia({ description: e.target.value })} className={inputCls} />
             </Campo>
             <div className="grid grid-cols-1 min-[480px]:grid-cols-2 gap-3">
-                {DETALLES.map(([clave, nombre]) => (
+                {terminosDe(apartado).detalles.map(([clave, nombre]) => (
                     <div key={clave} className={['historia', 'notas'].includes(clave) ? 'min-[480px]:col-span-2' : ''}>
                         <Campo etiqueta={clave === 'notas' ? 'Notas (no se ven al compartir)' : nombre}>
                             <textarea rows={clave === 'historia' ? 5 : 2} value={datos.detalles[clave] ?? ''} onChange={(e) => detalle(clave, e.target.value)} className={inputCls} />

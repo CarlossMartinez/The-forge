@@ -80,7 +80,7 @@ class characterController extends Controller
             }
 
             if ($conjuros) {
-                $nuevo = new SubidaDeNivel(new Character(['level' => 1]), $request->user());
+                $nuevo = new SubidaDeNivel(new Character(['level' => 1, 'manual_code' => $character->manual_code]), $request->user());
                 $aprendidos = $nuevo->conjurosIniciales($claseId, $pivotSubclassId, array_column($conjuros, 'id'));
                 $preparados = collect($conjuros)->where('preparado', true)->pluck('id');
                 foreach ($aprendidos as $hechizo) {

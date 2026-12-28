@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import api from '../../api';
-import { MONEDAS } from '../../terminos';
+import { terminosDe } from '../../terminos';
 import { botonCls, inputCls, primerError } from '../../utiles';
 import BuscadorObjetos from '../Characters/BuscadorObjetos';
 import { Aviso, BotonPunto, Campo, Desplegable, Seccion } from '../ui';
@@ -9,11 +9,12 @@ export default function Inventario({ pj, pide, guarda, ocupado }) {
     const [catalogo, setCatalogo] = useState(null);
     const [error, setError] = useState('');
     const { carga, ca } = pj.ficha;
+    const { monedas, moneda } = terminosDe(pj.apartado);
 
     async function abre() {
         setError('');
         try {
-            setCatalogo((await api.get('/creacion')).data.objetos);
+            setCatalogo((await api.get('/creacion', { params: { apartado: pj.apartado } })).data.objetos);
         } catch (e) {
             setError(primerError(e));
         }
@@ -27,8 +28,8 @@ export default function Inventario({ pj, pide, guarda, ocupado }) {
     return (
         <div className="space-y-5">
             <Seccion titulo="Dinero">
-                <div className={MONEDAS.length > 1 ? 'grid grid-cols-5 gap-1.5' : 'max-w-40'}>
-                    {MONEDAS.map(([clave, nombre]) => (
+                <div className={monedas.length > 1 ? 'grid grid-cols-5 gap-1.5' : 'max-w-40'}>
+                    {monedas.map(([clave, nombre]) => (
                         <Campo key={clave} etiqueta={nombre}>
                             <input key={pj.monedas[clave] ?? 0} type="number" inputMode="numeric" min={0} defaultValue={pj.monedas[clave] ?? 0} onBlur={(e) => guardaMoneda(clave, e.target.value)} className={`${inputCls} !px-1 text-center`} />
                         </Campo>
@@ -61,7 +62,7 @@ export default function Inventario({ pj, pide, guarda, ocupado }) {
             {error && <Aviso tono="error">{error}</Aviso>}
             {!catalogo ? <button type="button" onClick={abre} className={botonCls}>Añadir objetos</button> : (
                 <Seccion titulo="Añadir objetos" extra={<button type="button" onClick={() => setCatalogo(null)} className="text-xs max-md:text-sm max-md:min-h-11 max-md:px-2 text-suave">Cerrar</button>}>
-                    <BuscadorObjetos objetos={catalogo} accion="Añadir" onElige={(o) => pide('post', 'objetos', { item_id: o.id })} />
+                    <BuscadorObjetos objetos={catalogo} accion="Añadir" moneda={moneda} onElige={(o) => pide('post', 'objetos', { item_id: o.id })} />
                 </Seccion>
             )}
         </div>

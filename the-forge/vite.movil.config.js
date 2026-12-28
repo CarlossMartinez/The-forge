@@ -4,9 +4,10 @@ import { fileURLToPath } from 'node:url'
 import { defineConfig, normalizePath } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
+import FIREBASE from './movil/src/firebase-config.js'
 
 /**
- * La aplicación móvil: las mismas pantallas de src, pero sin servidor ni cuentas (ver movil/README.md).
+ * La aplicación móvil: las mismas pantallas de src, pero sin servidor propio (ver movil/README.md).
  */
 const ruta = (r) => normalizePath(fileURLToPath(new URL(r, import.meta.url)))
 
@@ -44,13 +45,16 @@ const tema = {
   },
 }
 
-// No carga ni manda nada fuera, salvo la imagen que cada uno ponga a su personaje
+// No carga ni manda nada fuera, salvo la imagen que cada uno ponga a su personaje y, si hay cuentas, lo que necesita Firebase
+const deFirebase = FIREBASE
+  ? ` script-src 'self' https://apis.google.com; frame-src https://${FIREBASE.authDomain}; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com;`
+  : ''
 const politica = {
   name: 'politica',
   apply: 'build',
   transformIndexHtml: () => [{
     tag: 'meta', injectTo: 'head-prepend',
-    attrs: { 'http-equiv': 'Content-Security-Policy', content: "default-src 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'" },
+    attrs: { 'http-equiv': 'Content-Security-Policy', content: `default-src 'self';${deFirebase} img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'` },
   }, { tag: 'meta', injectTo: 'head-prepend', attrs: { name: 'referrer', content: 'no-referrer' } }],
 }
 

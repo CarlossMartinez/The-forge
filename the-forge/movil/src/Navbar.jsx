@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import SelectorTema from '../../src/components/SelectorTema';
+import { HAY_CUENTAS } from './nube';
 
 const enlaceCls = 'inline-flex items-center min-h-11 px-3 text-sm text-suave hover:text-titulo transition-colors';
 
@@ -11,6 +12,7 @@ export default function Navbar() {
                 <Link to="/" className="inline-flex items-center min-h-11 font-serif text-lg font-bold uppercase tracking-wide text-acento">The Forge</Link>
                 <nav className="flex items-center">
                     <Link to="/" className={enlaceCls}>Personajes</Link>
+                    {HAY_CUENTAS && <Link to="/cuenta" className={enlaceCls}>Cuenta</Link>}
                     <SelectorTema />
                 </nav>
             </div>

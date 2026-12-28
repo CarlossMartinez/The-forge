@@ -39,8 +39,9 @@ export function AuthProvider({ children }) {
         }
     };
 
-    const loginWithGithub = async () => {
-        const res = await api.get('/auth/github');
+    // proveedor: 'google' o 'github'
+    const login = async (proveedor) => {
+        const res = await api.get(`/auth/${proveedor}`);
         window.location.href = res.data.url;
     };
 
@@ -58,7 +59,7 @@ export function AuthProvider({ children }) {
     };
 
     return (
-        <AuthContext.Provider value={{ user, loading, sinConexion, loginWithGithub, logout, fetchUser }}>
+        <AuthContext.Provider value={{ user, loading, sinConexion, login, logout, fetchUser }}>
             {children}
         </AuthContext.Provider>
     );

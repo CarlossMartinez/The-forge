@@ -1,0 +1,29 @@
+rules_version = '2';
+
+// Cada persona solo ve y cambia lo suyo, y solo si ha entrado con Google. Se pegan en Firebase: Firestore > Rules > Publish
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /usuarios/{uid}/personajes/{clave} {
+      function esSuyo() {
+        return request.auth != null && request.auth.uid == uid
+          && request.auth.token.firebase.sign_in_provider == 'google.com';
+      }
+
+      function esValido() {
+        let d = request.resource.data;
+        return d.keys().hasOnly(['datos', 'version', 'escrito', 'borrado', 'cambiado'])
+          && d.keys().hasAll(['datos', 'version', 'escrito', 'borrado', 'cambiado'])
+          && d.datos is string && d.datos.size() <= 200000
+          && d.version is int && d.version >= 1
+          && d.escrito is string && d.escrito.size() <= 50
+          && d.borrado is bool
+          && d.cambiado == request.time;
+      }
+
+      allow read, delete: if esSuyo();
+      allow create: if esSuyo() && esValido();
+      // Con la versión siguiente: un dispositivo que no ha visto el último cambio no puede pisarlo
+      allow update: if esSuyo() && esValido() && request.resource.data.version == resource.data.version + 1;
+    }
+  }
+}

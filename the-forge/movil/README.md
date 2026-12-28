@@ -1,6 +1,8 @@
 # The Forge en el móvil
 
-El creador de personajes y la ficha, sin servidor ni cuentas. Tiene dos apartados con sus propios personajes: **D&D**, con las reglas básicas, y **Dragon Ball**, con *Dragon Ball D&D Sourcebook: Remaster*, que además se puede consultar. Se instala desde el navegador, funciona sin conexión y guarda los personajes en el propio móvil.
+El creador de personajes y la ficha, sin servidor propio. Tiene dos apartados con sus propios personajes: **D&D**, con las reglas básicas, y **Dragon Ball**, con *Dragon Ball D&D Sourcebook: Remaster*, que además se puede consultar. Se instala desde el navegador, funciona sin conexión y guarda los personajes en el propio móvil.
+
+Con Firebase, además, quien quiera puede entrar con Google y tener los personajes en todos sus dispositivos. Está desactivado hasta que se rellena `movil/src/firebase-config.js`: los pasos están en [firebase/README.md](firebase/README.md).
 
 ## Publicarla gratis
 
@@ -31,7 +33,7 @@ Desde la carpeta `the-forge`:
 | --- | --- |
 | `npm run dev:movil` | La abre para desarrollar (sin modo sin conexión) |
 | `npm run build:movil` y `npm run preview:movil` | La compila y la enseña como quedará publicada |
-| `npm test` | Comprueba las reglas y las copias |
+| `npm test` | Comprueba las reglas, las copias y el guardado en la cuenta |
 | `npm run manual` | Dice qué versiones de los manuales lleva y si las reglas han cambiado |
 | `npm run manual -- dnd 1.1.0` | Crea la versión 1.1.0 del manual de D&D con las reglas actuales del servidor |
 | `npm run manual -- dragonball 2.1.0` | Lo mismo con el de Dragon Ball |

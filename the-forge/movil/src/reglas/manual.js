@@ -8,6 +8,7 @@ import { MUNDO } from '../mundo.js';
  */
 const datos = { dnd, dragonball }[MUNDO];
 export const VERSION_MANUAL = datos.version;
+export const VERSIONES = { dnd: dnd.version, dragonball: dragonball.version };
 export const CODIGO = datos.manual.manual_code;
 export const MANUAL = { manual_code: CODIGO, name: datos.manual.name, description: datos.manual.description };
 
